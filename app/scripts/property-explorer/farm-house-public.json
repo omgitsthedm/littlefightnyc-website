@@ -2274,12 +2274,12 @@
   "publicFixture": {
     "version": "farm-house-public-v1",
     "root": ".lifi/design-source/farm-house-public-v1",
-    "htmlSha256": "73bbd8d81539e185fdd5d4a266432c8a974fef95aba2bf422ce4867ec771845b",
+    "htmlSha256": "3e2c8128d46b25813911843bb5dc604cd77b1e8a1182b1a6162a84c1322fe932",
     "viewerSha256": "ce7fce1ea5cc4414043cec0e672dd0fec8c2be6fd986d8c71b45315a735125c0",
     "modelSha256": "8fabd0a509b643b172c2de14459262bd9d5dcf44c8fe4715e7d36f12a43c58ce"
   },
   "artifactHashes": {
-    "index.html": "73bbd8d81539e185fdd5d4a266432c8a974fef95aba2bf422ce4867ec771845b",
+    "index.html": "3e2c8128d46b25813911843bb5dc604cd77b1e8a1182b1a6162a84c1322fe932",
     "farm-house-viewer.js": "ce7fce1ea5cc4414043cec0e672dd0fec8c2be6fd986d8c71b45315a735125c0",
     "farm-house-adapter.js": "a53666047efd9820255ca153333095921d7cea2532ff6130de3436c4492be4d9",
     "farm-house-loader.js": "350aa3657f0cab9fb22c99b8bf49c17d2d48ec3afe0136bbf60177ef13b30a1b",

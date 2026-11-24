@@ -33,7 +33,7 @@ html, body {
 .veil__mark {
   margin: 0;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.34em;
   color: var(--ink-dim);
   text-align: center;
@@ -68,7 +68,7 @@ html, body {
 .intro__eyebrow {
   margin: 0 0 10px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
@@ -85,7 +85,7 @@ html, body {
 .intro__lede {
   margin: 0 0 14px;
   max-width: 54ch;
-  font-size: clamp(15px, 1.8vw, 18px);
+  font-size: clamp(16px, 1.8vw, 18px);
   font-weight: 500;
   line-height: 1.55;
 }
@@ -93,7 +93,7 @@ html, body {
 .intro__what {
   margin: 0 0 18px;
   max-width: 60ch;
-  font-size: clamp(13.5px, 1.5vw, 15.5px);
+  font-size: clamp(16px, 1.5vw, 16px);
   line-height: 1.6;
   color: var(--ink-dim);
 }
@@ -112,7 +112,7 @@ html, body {
   border: 1px solid rgba(246, 241, 234, 0.2);
   border-radius: 999px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -121,7 +121,7 @@ html, body {
 .intro__cue {
   margin: 0;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -192,7 +192,7 @@ html, body {
   transform: translate(-50%, -50%);
   margin: 0;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: clamp(10px, 1.4vw, 12px);
+  font-size: clamp(16px, 1.4vw, 16px);
   letter-spacing: 0.3em;
   color: rgba(246, 241, 234, 0.92);
   text-shadow: 0 1px 14px rgba(5, 3, 10, 0.8);
@@ -220,7 +220,7 @@ html, body {
   bottom: max(76px, 9.5vh);
   margin: 0;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: clamp(12px, 1.6vw, 15px);
+  font-size: clamp(16px, 1.6vw, 16px);
   letter-spacing: 0.2em;
   color: rgba(246, 241, 234, 0.85);
   font-variant-numeric: tabular-nums;
@@ -259,7 +259,7 @@ html, body {
 .outro__eyebrow {
   margin: 0 0 10px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
@@ -276,7 +276,7 @@ html, body {
 .outro__body {
   margin: 0 0 12px;
   max-width: 56ch;
-  font-size: clamp(14px, 1.6vw, 16.5px);
+  font-size: clamp(16px, 1.6vw, 16.5px);
   line-height: 1.6;
 }
 
@@ -291,7 +291,7 @@ html, body {
   background: var(--accent);
   color: #140b03;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
   transition: transform 0.15s ease, box-shadow 0.2s ease;
   box-shadow: 0 8px 30px rgba(255, 122, 26, 0.25);
@@ -353,7 +353,7 @@ html.lab-concept-embed .frame__tag { max-width: calc(100% - 32px); text-align: c
 @media (orientation: landscape) and (max-height: 480px) {
   html.lab-concept-embed .pin { height: 210svh; }
   html.lab-concept-embed .stage { min-height: 0; }
-  html.lab-concept-embed .frame__tag { font-size: 9px; }
+  html.lab-concept-embed .frame__tag { font-size: 16px; }
 }
 
 /* The shared return control is an overlay; keep the film below its 44px rail. */

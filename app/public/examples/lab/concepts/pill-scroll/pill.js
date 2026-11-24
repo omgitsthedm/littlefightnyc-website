@@ -31,9 +31,14 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const TESTMODE = new URLSearchParams(location.search).has('test');
 
 /* ---------- build the stack + ticks ---------- */
+// The page opens as soon as the frames a visitor can reach first are ready,
+// rather than holding the loading screen for all sixteen photographs.
+const OPENING_FRAMES = 4;
 const imgs = MOMENTS.map(([src], i) => {
   const im = new Image();
   im.decoding = 'async';
+  // The film opens on its first frames; the rest arrive behind them.
+  im.fetchPriority = i < OPENING_FRAMES ? 'high' : 'low';
   im.src = `assets/${src}`;
   im.alt = '';
   im.draggable = false;
@@ -48,12 +53,12 @@ const ticks = MOMENTS.map(() => {
 
 /* ---------- preload with progress ---------- */
 let loaded = 0;
-const setProgress = () => { veilFill.style.width = `${Math.round(5 + (loaded / MOMENTS.length) * 95)}%`; };
+const setProgress = () => { veilFill.style.width = `${Math.round(5 + Math.min(1, loaded / (reduceMotion ? MOMENTS.length : OPENING_FRAMES)) * 95)}%`; };
 const done = () => {
   veil.classList.add('is-done');
   start();
 };
-Promise.all(imgs.map((im) => new Promise((res) => {
+Promise.all(imgs.slice(0, reduceMotion ? imgs.length : OPENING_FRAMES).map((im) => new Promise((res) => {
   const fin = () => { loaded++; setProgress(); res(); };
   if (im.complete && im.naturalWidth) fin();
   else { im.onload = fin; im.onerror = fin; }

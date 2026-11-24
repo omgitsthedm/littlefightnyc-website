@@ -43,7 +43,7 @@
 .eyebrow {
   color: rgb(243 239 231 / 62%);
   font-family: var(--font-mono);
-  font-size: .84rem;
+  font-size: .875rem;
   letter-spacing: .17em;
   line-height: 1.45;
   text-transform: uppercase;
@@ -146,7 +146,7 @@
 
 .localState span {
   color: #6f6a5e;
-  font-size: .8rem;
+  font-size: .875rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -201,7 +201,7 @@
   display: flex;
   flex: 0 0 auto;
   font-family: var(--font-mono);
-  font-size: .78rem;
+  font-size: .875rem;
   letter-spacing: .06em;
   min-height: 38px;
   padding: .5rem .65rem;
@@ -260,7 +260,7 @@
 .posterCopy span {
   color: var(--studio-gold-bright);
   font-family: var(--font-mono);
-  font-size: .78rem;
+  font-size: .875rem;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -313,7 +313,7 @@
   color: rgb(244 240 231 / 60%);
   flex: 0 0 auto;
   font-family: var(--font-mono, inherit);
-  font-size: .78rem;
+  font-size: .875rem;
   letter-spacing: .16em;
   min-height: 44px;
   min-width: 44px;
@@ -530,7 +530,7 @@
 .sceneHint {
   color: rgb(244 240 231 / 72%);
   font-family: var(--font-mono, inherit);
-  font-size: .78rem;
+  font-size: .875rem;
   letter-spacing: .15em;
   padding: .55rem .1rem;
   text-shadow: 0 1px 12px rgb(0 0 0 / 82%);
@@ -572,7 +572,7 @@
   color: #6d665c;
   display: block;
   font-family: var(--font-mono);
-  font-size: .78rem;
+  font-size: .875rem;
   letter-spacing: .09em;
   margin-bottom: .18rem;
   text-transform: uppercase;
@@ -581,7 +581,7 @@
 .sceneFooter button {
   color: #39362f;
   flex: 0 0 auto;
-  font-size: .84rem;
+  font-size: .875rem;
 }
 
 .consequenceStrip {
@@ -604,7 +604,7 @@
 .consequenceStrip strong {
   color: #292720;
   display: block;
-  font-size: .84rem;
+  font-size: .875rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -624,7 +624,7 @@
 
 .continuityBar p {
   color: #b8b1a5;
-  font-size: .84rem;
+  font-size: .875rem;
   line-height: 1.4;
   max-width: 58ch;
 }
@@ -651,7 +651,7 @@
 .continuityBar button {
   border-color: #59544a;
   color: #d7d0c4;
-  font-size: .8rem;
+  font-size: .875rem;
 }
 
 .continuityBar button:disabled {
@@ -733,7 +733,7 @@
   bottom: 0;
   color: var(--studio-paper);
   font-family: var(--font-mono);
-  font-size: .78rem;
+  font-size: .875rem;
   left: 0;
   letter-spacing: .12em;
   padding: .3rem .5rem;
@@ -744,7 +744,7 @@
 .groupNote {
   color: #75705f;
   font-family: var(--font-display);
-  font-size: .71rem;
+  font-size: .875rem;
   font-style: italic;
   letter-spacing: .01em;
   line-height: 1.3;
@@ -766,7 +766,7 @@
 .groupHead h3 {
   color: #846b3b;
   font-family: var(--font-mono);
-  font-size: .8rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .14em;
   margin: 0;
@@ -775,7 +775,7 @@
 
 .groupHead span {
   color: #6f6a5e;
-  font-size: .82rem;
+  font-size: .875rem;
   font-style: italic;
   line-height: 1.3;
   min-width: 0;
@@ -803,7 +803,7 @@
   display: inline-flex;
   flex: 0 1 auto;
   font: inherit;
-  font-size: .8rem;
+  font-size: .875rem;
   font-weight: 620;
   gap: .32rem;
   line-height: 1.15;
@@ -900,7 +900,7 @@
 }
 
 .finishChoiceCloud .choiceBubble {
-  font-size: .78rem;
+  font-size: .875rem;
   gap: .3rem;
   justify-content: flex-start;
   padding-inline: .34rem;
@@ -921,7 +921,7 @@
 
 .materialLoading {
   color: #5d574f;
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.35;
   padding: .5rem;
 }
@@ -966,7 +966,7 @@
 .resolutionCard button {
   border-color: var(--studio-gold);
   justify-self: start;
-  font-size: .84rem;
+  font-size: .875rem;
 }
 
 .decisionFooter {
@@ -994,7 +994,7 @@
 .catalogTitle {
   color: #6d5426;
   font-family: var(--font-mono);
-  font-size: .8rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .14em;
   margin: 0 0 .1rem;
@@ -1033,7 +1033,7 @@
 .catalogSection summary span {
   color: #5d5849;
   font-family: var(--font-display);
-  font-size: .84rem;
+  font-size: .875rem;
   font-style: italic;
   min-width: 0;
   overflow: hidden;
@@ -1044,7 +1044,7 @@
 .catalogSection summary::after {
   content: '+';
   color: #6d5426;
-  font-size: .85rem;
+  font-size: .875rem;
   font-weight: 700;
   margin-left: auto;
 }
@@ -1073,7 +1073,7 @@
 .studiesLabel {
   color: #6d5426;
   font-family: var(--font-mono);
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -1091,7 +1091,7 @@
   border-radius: 50%;
   color: #6d5426;
   font: inherit;
-  font-size: .84rem;
+  font-size: .875rem;
   font-weight: 700;
   height: 44px;
   width: 44px;
@@ -1116,7 +1116,7 @@
 .studies em {
   color: #5d5849;
   flex-basis: 100%;
-  font-size: .78rem;
+  font-size: .875rem;
   font-style: italic;
   line-height: 1.45;
   margin-top: .3rem;
@@ -1132,7 +1132,7 @@
 .deepGroup h4 {
   color: #6d675a;
   font-family: var(--font-mono);
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .13em;
   margin: 0 0 .3rem;
@@ -1149,7 +1149,7 @@
 
 .deepRow > span {
   color: var(--studio-ink);
-  font-size: .8rem;
+  font-size: .875rem;
   font-weight: 620;
 }
 
@@ -1165,7 +1165,7 @@
   border-radius: 999px;
   color: var(--studio-ink);
   font: inherit;
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 620;
   min-height: 44px;
   min-width: 44px;
@@ -1185,7 +1185,7 @@
 }
 
 .decisionFooter button {
-  font-size: .78rem;
+  font-size: .875rem;
   line-height: 1.2;
 }
 
@@ -1208,7 +1208,7 @@
   margin: .4rem 0 1rem;
 }
 
-.legendStamp { border: 1px solid rgb(183 152 88 / 45%); color: rgb(243 239 231 / 62%); font-family: var(--font-mono); font-size: .7rem; letter-spacing: .14em; max-width: 100%; padding: .45rem .6rem; }
+.legendStamp { border: 1px solid rgb(183 152 88 / 45%); color: rgb(243 239 231 / 62%); font-family: var(--font-mono); font-size: .875rem; letter-spacing: .14em; max-width: 100%; padding: .45rem .6rem; }
 
 .legendTable {
   border: 1px solid rgb(183 152 88 / 35%);
@@ -1230,7 +1230,7 @@
 .legendCode {
   color: var(--studio-gold-bright);
   font-family: var(--font-mono);
-  font-size: .84rem;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: .1em;
 }
@@ -1309,11 +1309,11 @@
   padding: 1.1rem 1.15rem 1rem;
   transform: rotate(-1.6deg);
 }
-.facsimile .facsimileMark { border: 1px solid #b79858; color: #7b612c; font-family: var(--font-mono); font-size: .6rem; justify-self: start; letter-spacing: .16em; padding: .25rem .45rem; }
+.facsimile .facsimileMark { border: 1px solid #b79858; color: #7b612c; font-family: var(--font-mono); font-size: .875rem; justify-self: start; letter-spacing: .16em; padding: .25rem .45rem; }
 .facsimile strong { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; letter-spacing: -.03em; margin-top: .35rem; }
-.facsimile p { border-top: 1px solid #ddd3bf; display: grid; font-size: .78rem; gap: .15rem; grid-template-columns: 6.5rem 1fr; margin: 0; padding: .34rem 0 0; }
-.facsimile p span { color: #5f5844; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; }
-.facsimile em { color: #5f5844; font-family: var(--font-mono); font-size: .58rem; font-style: normal; letter-spacing: .14em; margin-top: .5rem; }
+.facsimile p { border-top: 1px solid #ddd3bf; display: grid; font-size: .875rem; gap: .15rem; grid-template-columns: 6.5rem 1fr; margin: 0; padding: .34rem 0 0; }
+.facsimile p span { color: #5f5844; font-family: var(--font-mono); font-size: .875rem; letter-spacing: .1em; text-transform: uppercase; }
+.facsimile em { color: #5f5844; font-family: var(--font-mono); font-size: .875rem; font-style: normal; letter-spacing: .14em; margin-top: .5rem; }
 
 .bridgeActions {
   display: flex;
@@ -1418,7 +1418,7 @@
 .mailFallback span {
   color: #d6bd82;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: .8rem;
+  font-size: .875rem;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -1445,7 +1445,7 @@
   bottom: .9rem;
   color: rgb(244 240 231 / 88%);
   font-family: var(--font-mono, inherit);
-  font-size: .78rem;
+  font-size: .875rem;
   letter-spacing: .13em;
   line-height: 1.6;
   max-width: min(23rem, 46%);
@@ -1468,6 +1468,7 @@
 
 .showcase button {
   cursor: pointer;
+  touch-action: manipulation;
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -1507,7 +1508,7 @@
   .studySlot > button:first-child {
     height: 32px;
     width: 32px;
-    font-size: .8rem;
+    font-size: .875rem;
   }
 
 
@@ -1639,7 +1640,7 @@
   }
 
   .previewState {
-    font-size: .72rem;
+    font-size: .875rem;
     min-height: 34px;
   }
 
@@ -1780,7 +1781,7 @@
   .mastheadNote {
     border-left: 0;
     border-top: 1px solid rgb(196 164 91 / 30%);
-    font-size: .8rem;
+    font-size: .875rem;
     line-height: 1.35;
     max-width: none;
     padding: .45rem 0 0;
@@ -1820,7 +1821,7 @@
   }
 
   .previewState {
-    font-size: .68rem;
+    font-size: .875rem;
     max-width: 110px;
     min-height: 32px;
     padding: .42rem .5rem;
@@ -1900,7 +1901,7 @@
   .roomControls button {
     color: rgb(244 240 231 / 78%);
     flex: 1 1 0;
-    font-size: .72rem;
+    font-size: .875rem;
     min-height: 44px;
     min-width: 44px;
     padding: .5rem .25rem;
@@ -1908,7 +1909,7 @@
   }
 
   .enterStudio {
-    font-size: .82rem;
+    font-size: .875rem;
     justify-content: center;
     left: auto;
     margin: .3rem .35rem;
@@ -1954,7 +1955,7 @@
   }
 
   .localState span {
-    font-size: .78rem;
+    font-size: .875rem;
   }
 
   .decisionHead > p:last-child {
@@ -1971,7 +1972,7 @@
   }
 
   .choiceBubble {
-    font-size: .78rem;
+    font-size: .875rem;
   }
 
   .decisionFooter {
@@ -1997,7 +1998,7 @@
   }
 
   .previewState {
-    font-size: .66rem;
+    font-size: .875rem;
     max-width: 120px;
     padding-inline: .45rem;
   }
@@ -2012,12 +2013,12 @@
   }
 
   .choiceBubble {
-    font-size: .8rem;
+    font-size: .875rem;
     padding-inline: .58rem;
   }
 
   .decisionFooter button {
-    font-size: .78rem;
+    font-size: .875rem;
     padding-inline: .5rem;
   }
 
@@ -2074,7 +2075,7 @@
   }
 
   .cameraControls button {
-    font-size: .68rem;
+    font-size: .875rem;
     letter-spacing: 0;
   }
 
@@ -2088,6 +2089,12 @@
     grid-column: auto;
     overflow-wrap: anywhere;
   }
+}
+
+/* Keep controls easy to hit in the compact layouts. */
+.showcase button:not(:disabled) {
+  min-block-size: 44px;
+  min-inline-size: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {

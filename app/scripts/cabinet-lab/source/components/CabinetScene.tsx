@@ -3888,6 +3888,9 @@ export default function CabinetScene({
       style={{ width: '100%', height: '100%' }}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.AgXToneMapping, preserveDrawingBuffer: true }}
       onCreated={({ gl }) => {
+        // The drawing surface is what a screen reader lands on; name it as the picture it is.
+        gl.domElement.setAttribute('role', 'img');
+        gl.domElement.setAttribute('aria-label', 'Live 3D view of the cabinet room. Drag to look around; the controls beside it change the finishes, layout and light.');
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
         // The single most expensive thing in this room, and it was invisible until it was
         // measured. A material with `transmission` makes three re-render the ENTIRE scene into a

@@ -817,7 +817,8 @@ function frame() {
   chipTrack();
   if (chipDirty) { chipDirty = false; renderChipStats(); }
   if (chipCitizen >= 0 && Math.floor(t * 2) % 2 === 0) renderChipStats();
-  finishPass.uniforms.uTime.value = t;
+  // Reduce Motion: hold the film grain on one frame instead of shimmering.
+  if (!reduceMotion) finishPass.uniforms.uTime.value = t;
   composer.render();
   hudStep(dt);
 

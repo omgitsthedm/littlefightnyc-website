@@ -146,7 +146,7 @@ img {
 .suite-label {
   margin: 0 0 18px;
   color: var(--suite-signal);
-  font: 600 14px/1 var(--suite-mono);
+  font: 600 16px/1 var(--suite-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -261,7 +261,7 @@ img {
 
 .suite-build__copy > span {
   color: var(--suite-signal);
-  font: 600 13px/1.2 var(--suite-mono);
+  font: 600 16px/1.2 var(--suite-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -514,4 +514,9 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The maker's signature follows the Lab's 16px floor. */
+html .lfc-embed {
+  --lfc-size: 16px;
 }

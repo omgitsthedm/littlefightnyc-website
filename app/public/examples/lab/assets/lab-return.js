@@ -129,6 +129,8 @@
     var current = currentConcept();
     if (!current || document.querySelector('.lab-concept-shell')) return;
 
+    // Each concept links this stylesheet from its head. This is the fallback
+    // for a page that does not, so the controls are never left unstyled.
     if (!document.querySelector('link[data-lab-concept-shell]')) {
       addAsset('link', {
         rel: 'stylesheet',
@@ -221,6 +223,64 @@
       status.textContent = 'Interactive demonstration. Any people, places, numbers, or business states shown here are illustrative unless the page says otherwise. This is not a client result or a promise.';
     }
 
+    // The notice opens in full, then rests as a small labelled control so it
+    // stops covering the scene. Its wording stays readable by assistive
+    // technology in both states and one press brings it back.
+    var noticeText = status.textContent.replace(/\s+/g, ' ').trim();
+    var noticeBody = document.createElement('span');
+    noticeBody.className = 'lab-disclosure__text';
+    noticeBody.id = 'lab-disclosure-text';
+    noticeBody.textContent = noticeText;
+    var noticeToggle = makeButton('lab-disclosure__toggle', '');
+    noticeToggle.setAttribute('aria-controls', noticeBody.id);
+    // Phosphor "info" (regular), MIT License, phosphoricons.com
+    noticeToggle.innerHTML = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg><span class="lab-disclosure__label">Illustrative demo</span>';
+    status.textContent = '';
+    status.append(noticeToggle, noticeBody);
+    status.classList.add('is-enhanced');
+    var noticeTimer = 0;
+
+    function publishNoticeOffset() {
+      // How far the open notice reaches past its resting height. A scene can
+      // translate its own title by this amount instead of sitting underneath.
+      var extra = status.classList.contains('is-compact')
+        ? 0
+        : Math.max(0, Math.ceil(status.getBoundingClientRect().height) - 46);
+      document.documentElement.style.setProperty('--lab-disclosure-offset', extra + 'px');
+    }
+
+    function setNotice(open) {
+      window.clearTimeout(noticeTimer);
+      status.classList.toggle('is-compact', !open);
+      noticeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      noticeToggle.setAttribute('aria-label', open
+        ? 'Illustrative demo. Hide this notice'
+        : 'Illustrative demo. Read the full notice');
+      publishNoticeOffset();
+    }
+
+    function restNoticeSoon(delay) {
+      window.clearTimeout(noticeTimer);
+      noticeTimer = window.setTimeout(function () {
+        if (status.matches(':hover') || status.contains(document.activeElement)) {
+          restNoticeSoon(2500);
+        } else {
+          setNotice(false);
+        }
+      }, delay);
+    }
+
+    noticeToggle.addEventListener('click', function () {
+      setNotice(status.classList.contains('is-compact'));
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !status.classList.contains('is-compact') && status.contains(document.activeElement)) {
+        setNotice(false);
+      }
+    });
+    setNotice(true);
+    restNoticeSoon(6000);
+
     replay.addEventListener('click', function () {
       var replayEvent = new CustomEvent('lab:replay', { cancelable: true });
       var shouldFallback = document.dispatchEvent(replayEvent);
@@ -247,8 +307,7 @@
     function measureShell() {
       document.documentElement.style.setProperty('--lab-shell-clearance',
         Math.ceil(window.innerHeight - shell.getBoundingClientRect().top + 8) + 'px');
-      document.documentElement.style.setProperty('--lab-disclosure-clearance',
-        Math.ceil(status.getBoundingClientRect().bottom + 14) + 'px');
+      publishNoticeOffset();
     }
     new ResizeObserver(measureShell).observe(shell);
     new ResizeObserver(measureShell).observe(status);

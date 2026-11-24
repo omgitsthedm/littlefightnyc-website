@@ -81,7 +81,7 @@ async function readTree(dir) {
   return (await Promise.all(entries.map(async (entry) => entry.isDirectory() ? readTree(resolve(dir, entry.name)) : [resolve(dir, entry.name)]))).flat();
 }
 async function verifyOutput() {
-  const required = ['index.html', 'farm-house-viewer.js', 'farm-house-adapter.js', 'farm-house-loader.js', 'lab-bootstrap.js', 'assets/farm-house.glb', 'assets/farm-house-load-experience.jpg', 'assets/materials/credits.json', 'CREDITS.txt', 'inside/index.html', 'inside/farm-house-inside.css', 'inside/farm-house-inside.js', 'inside/farm-house-inside-data.json'];
+  const required = ['index.html', 'farm-house-viewer.js', 'farm-house-adapter.js', 'farm-house-loader.js', 'lab-bootstrap.js', 'assets/farm-house.glb', 'assets/farm-house-load-experience.jpg', 'assets/farm-house-load-experience-portrait.jpg', 'assets/materials/credits.json', 'CREDITS.txt', 'inside/index.html', 'inside/farm-house-inside.css', 'inside/farm-house-inside.js', 'inside/farm-house-inside-data.json'];
   for (const relative of required) if (!existsSync(resolve(output, relative))) throw new Error(`Missing generated Farm House output: ${relative}`);
   const html = await readFile(resolve(output, 'index.html'), 'utf8');
   const viewer = await readFile(resolve(output, 'farm-house-viewer.js'), 'utf8');
@@ -121,6 +121,7 @@ if (check) {
   await writeFile(resolve(output, 'index.html'), fixture.html);
   await writeFile(resolve(output, 'farm-house-viewer.js'), fixture.viewer);
   await cp(resolve(packageRoot, 'assets/farm-house-load-experience.jpg'), resolve(output, 'assets/farm-house-load-experience.jpg'));
+  await cp(resolve(packageRoot, 'assets/farm-house-load-experience-portrait.jpg'), resolve(output, 'assets/farm-house-load-experience-portrait.jpg'));
   await cp(resolve(sourceRoot, 'assets/materials'), resolve(output, 'assets/materials'), { recursive: true });
   await writeFile(resolve(output, 'assets/farm-house.glb'), fixture.model);
   await writeFile(resolve(output, 'lab-bootstrap.js'), await readFile(resolve(packageRoot, 'src/lab-bootstrap.js')));

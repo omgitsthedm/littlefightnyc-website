@@ -669,7 +669,9 @@ export function CabinetShowcase() {
   const [lookCard, setLookCard] = useState<{ nonce: number; name: string; note: string } | null>(null);
   const [kiosk, setKiosk] = useState(false);
   const [kitReady, setKitReady] = useState(false);
-  const [motionOverride, setMotionOverride] = useState(false);
+  const [roomRequested, setRoomRequested] = useState(false);
+  const embedded = window.self !== window.top;
+  const liveRoom = roomRequested || (!reducedMotion && !embedded);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const onKitReady = useCallback(() => setKitReady(true), []);
   const lastActive = useRef(0);
@@ -778,11 +780,14 @@ export function CabinetShowcase() {
     // actually mount. A Reduce Motion visitor gets a 78KB still; pulling 2MB of kit, HDR and
     // textures behind it made their "still image" the heaviest page on the site.
     preload('./assets/looks/natural.webp', { as: 'image', fetchPriority: 'high' });
-    if (!sceneReady || (reducedMotion && !motionOverride)) return;
+    if (!sceneReady || !liveRoom) return;
     preload('./assets/kit.glb', { as: 'fetch', crossOrigin: 'anonymous' });
-    preload('./assets/materials/polyhaven/wood_floor_diff.webp', { as: 'image' });
-    preload('./assets/materials/polyhaven/marble_diff.webp', { as: 'image' });
-  }, [sceneReady, reducedMotion, motionOverride]);
+    // The scene's image loader requests these in anonymous CORS mode. A preload without the same
+    // mode is a different request to the browser: it downloaded both maps, never matched them to
+    // the loader, warned about it in the console and fetched each a second time.
+    preload('./assets/materials/polyhaven/wood_floor_diff.webp', { as: 'image', crossOrigin: 'anonymous' });
+    preload('./assets/materials/polyhaven/marble_diff.webp', { as: 'image', crossOrigin: 'anonymous' });
+  }, [sceneReady, liveRoom]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -915,11 +920,11 @@ export function CabinetShowcase() {
   }, [hydrated, persistenceReady, snapshot]);
 
   useEffect(() => {
-    if (!sceneReady || (reducedMotion && !motionOverride) || sceneFailed) return;
+    if (!sceneReady || !liveRoom || sceneFailed) return;
     setPreviewStatus('updating');
     const timer = window.setTimeout(() => setPreviewStatus('current'), 180);
     return () => window.clearTimeout(timer);
-  }, [selectionKey, sceneReady, reducedMotion, motionOverride, sceneFailed, sceneKey]);
+  }, [selectionKey, sceneReady, liveRoom, sceneFailed, sceneKey]);
 
   useEffect(() => {
     if (!touring) return;
@@ -1171,14 +1176,13 @@ export function CabinetShowcase() {
     window.scrollTo(0, 0);
   };
 
-  const liveRoom = !reducedMotion || motionOverride;
   const latestOutcome = lastTransaction?.classification?.compatibility.changes[0]?.reason
     ?? lastTransaction?.classification?.outcome.description
     ?? lastTransaction?.label
     ?? 'Nothing changed yet.';
 
   return (
-    <div className={styles.showcase}>
+    <main className={styles.showcase}>
       {/* The old full-screen hero was a second front door in front of an open one — David cut it.
           The studio is the page now; what survives of the hero is one slim masthead line: the h1
           the page still needs, and the boundary sentence the artifact gate greps for verbatim. */}
@@ -1346,8 +1350,8 @@ export function CabinetShowcase() {
                 </SceneBoundary>
               ) : (
                 <ScenePoster
-                  status={reducedMotion && !motionOverride
-                    ? 'Motion reduced. View in 3D when ready.'
+                  status={!liveRoom
+                    ? (reducedMotion ? 'Motion reduced. View in 3D when ready.' : 'Select View in 3D to explore the room.')
                     : sceneFailed
                       ? '3D unavailable. Try again below.'
                       : 'Loading 3D…'}
@@ -1431,14 +1435,14 @@ export function CabinetShowcase() {
               </div>
             </div>
 
-            {reducedMotion && !motionOverride && !sceneFailed ? (
+            {!liveRoom && !sceneFailed ? (
               <button
                 type="button"
                 data-ux-target
                 className={styles.enterStudio}
                 onClick={() => {
-                  setMotionOverride(true);
-                  setAnnouncement('Loading 3D. Motion stays reduced.');
+                  setRoomRequested(true);
+                  setAnnouncement(reducedMotion ? 'Loading 3D. Motion stays reduced.' : 'Loading the 3D room.');
                 }}
               >
                 View in 3D <span aria-hidden="true">+</span>
@@ -1497,7 +1501,7 @@ export function CabinetShowcase() {
                       propose(preset.selection, preset.name, 'overview');
                       // the demo's most expensive moment gets a beat of occasion — a lower-third
                       // title card over the canvas, UI layer only, skipped under reduced motion
-                      if (!reducedMotion || motionOverride) setLookCard({ nonce: Date.now(), name: preset.name, note: preset.description });
+                      if (liveRoom) setLookCard({ nonce: Date.now(), name: preset.name, note: preset.description });
                     }}
                   />
                 </span>
@@ -1852,6 +1856,6 @@ export function CabinetShowcase() {
         </p>
       </section>
 
-    </div>
+    </main>
   );
 }

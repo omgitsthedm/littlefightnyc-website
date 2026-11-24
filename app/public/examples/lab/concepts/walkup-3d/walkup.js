@@ -800,6 +800,8 @@ if (!reduceMotion) {
 }
 
 function steamLife(dt) {
+  // Reduce Motion: the vent rests as still puffs instead of looping.
+  if (reduceMotion) dt = 0;
   for (const p of puffs) {
     p.t += dt;
     if (p.t > p.dur) { p.t = 0; p.dur = rand(5, 7); p.sway = rand(1, 2.4); }
@@ -831,7 +833,11 @@ function computeFraming() {
   const hFov = Math.atan(Math.tan(vFov) * aspect);
   // Reader embeds are deliberately narrow. Give the full six-story silhouette
   // room there instead of letting the nearest facade crop out of view.
-  const margin = aspect < 0.8 ? 1.18 : aspect < 1 ? 1.06 : 0.98;
+  // A direct visit on a phone has the whole screen: the wide pavement may run
+  // off the sides so the building itself is large enough to read.
+  const embedded = document.documentElement.classList.contains('lab-concept-embed')
+    || window.self !== window.top || new URLSearchParams(location.search).has('embed');
+  const margin = aspect < 0.8 ? (embedded ? 1.18 : 0.8) : aspect < 1 ? 1.06 : 0.98;
   heroDist = (sphere * margin) / Math.tan(Math.min(vFov, hFov));
 }
 
@@ -1077,7 +1083,8 @@ function frame() {
     }
   }
 
-  finishPass.uniforms.uTime.value = t;
+  // Reduce Motion: hold the film grain on one frame instead of shimmering.
+  if (!reduceMotion) finishPass.uniforms.uTime.value = t;
   composer.render();
 
   if (!firstFrame) {

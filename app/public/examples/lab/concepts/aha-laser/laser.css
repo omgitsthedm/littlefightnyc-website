@@ -28,7 +28,7 @@ html, body {
 .intro__eyebrow, .outro__eyebrow {
   margin: 0 0 10px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--pink);
@@ -45,7 +45,7 @@ html, body {
 .intro__lede {
   margin: 0 0 14px;
   max-width: 54ch;
-  font-size: clamp(15px, 1.8vw, 18px);
+  font-size: clamp(16px, 1.8vw, 18px);
   font-weight: 500;
   line-height: 1.55;
 }
@@ -53,7 +53,7 @@ html, body {
 .intro__what {
   margin: 0 0 18px;
   max-width: 60ch;
-  font-size: clamp(13.5px, 1.5vw, 15.5px);
+  font-size: clamp(16px, 1.5vw, 16px);
   line-height: 1.6;
   color: var(--ink-dim);
 }
@@ -72,7 +72,7 @@ html, body {
   border: 1px solid rgba(255, 43, 214, 0.35);
   border-radius: 999px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -81,7 +81,7 @@ html, body {
 .intro__cue {
   margin: 0;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -103,7 +103,7 @@ html, body {
 .outro__body {
   margin: 0 0 12px;
   max-width: 56ch;
-  font-size: clamp(14px, 1.6vw, 16.5px);
+  font-size: clamp(16px, 1.6vw, 16.5px);
   line-height: 1.6;
 }
 
@@ -118,7 +118,7 @@ html, body {
   background: var(--pink);
   color: #2a0322;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
   transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
   box-shadow: 0 8px 30px rgba(255, 43, 214, 0.3);
@@ -225,7 +225,7 @@ html, body {
 .signroom__hint {
   margin: 0;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 16px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -382,7 +382,7 @@ html.lab-concept-embed .stagewrap { padding: 8px 12px 14px; }
 html.lab-concept-embed .signroom { min-height: calc(100svh - 22px); align-content: center; }
 html.lab-concept-embed .sign { border-radius: 16px; }
 html.lab-concept-embed .chain { min-width: 44px; min-height: 122px; right: clamp(12px, 5%, 28px); }
-html.lab-concept-embed .signroom__hint { margin: 0; font-size: 12px; }
+html.lab-concept-embed .signroom__hint { margin: 0; font-size: 16px; }
 
 @media (orientation: landscape) and (max-height: 480px) {
   html.lab-concept-embed .stagewrap { padding-block: 4px; }

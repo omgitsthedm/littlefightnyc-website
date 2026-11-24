@@ -225,7 +225,7 @@ const TEMPLATES = {
       <header class="site__hero wine-hero" data-m="1">
         <span class="wine-hero__ic">${ICONS.grapes}</span>
         <p class="site__kicker">${kit.kicker}</p>
-        <h1 class="site__headline">${kit.hero}</h1>
+        <h2 class="site__headline">${kit.hero}</h2>
         <p class="site__sub">${kit.sub}</p>
         <a class="site__cta" href="#">${kit.cta}</a>
       </header>
@@ -258,7 +258,7 @@ const TEMPLATES = {
       <header class="site__hero barber-hero" data-m="1">
         <div>
           <p class="site__kicker">${kit.kicker}</p>
-          <h1 class="site__headline">${kit.hero}</h1>
+          <h2 class="site__headline">${kit.hero}</h2>
           <p class="site__sub">${kit.sub}</p>
           <a class="site__cta" href="#">${kit.cta}</a>
         </div>
@@ -295,7 +295,7 @@ const TEMPLATES = {
       <header class="site__hero bake-hero" data-m="1">
         <div>
           <p class="site__kicker">${kit.kicker}</p>
-          <h1 class="site__headline">${kit.hero}</h1>
+          <h2 class="site__headline">${kit.hero}</h2>
           <p class="site__sub">${kit.sub}</p>
           <a class="site__cta" href="#">${kit.cta}</a>
         </div>
@@ -333,7 +333,7 @@ const TEMPLATES = {
       <header class="site__hero pil-hero" data-m="1">
         <div>
           <p class="site__kicker">${kit.kicker}</p>
-          <h1 class="site__headline">${kit.hero}</h1>
+          <h2 class="site__headline">${kit.hero}</h2>
           <p class="site__sub">${kit.sub}</p>
           <a class="site__cta" href="#">${kit.cta}</a>
         </div>

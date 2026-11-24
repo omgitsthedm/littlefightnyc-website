@@ -87,8 +87,8 @@ export function canvasToPdfBlob(canvas: HTMLCanvasElement, title: string): Blob 
 
   // The cross-reference table is byte-offset addressed, so it has to be written last.
   const xref = length;
-  const table = [LATIN1(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`)];
-  for (const offset of offsets) table.push(LATIN1(`${String(offset).padStart(10, '0')} 00000 n \n`));
+  const table = [LATIN1(`xref\n0 ${objects.length + 1}\n0000000000 65535 f\r\n`)];
+  for (const offset of offsets) table.push(LATIN1(`${String(offset).padStart(10, '0')} 00000 n\r\n`));
   table.push(LATIN1(
     `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info ${objects.length} 0 R >>\n`
     + `startxref\n${xref}\n%%EOF\n`,

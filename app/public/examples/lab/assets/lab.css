@@ -186,7 +186,7 @@ main,
 .lab-kicker {
   margin: 0 0 20px;
   color: var(--lab-signal);
-  font: 600 15px/1 var(--lab-mono);
+  font: 600 16px/1 var(--lab-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -447,7 +447,7 @@ main,
 
 .concept-card__type {
   color: var(--lab-signal);
-  font: 600 13px/1.2 var(--lab-mono);
+  font: 600 16px/1.2 var(--lab-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -776,4 +776,9 @@ main,
     transition-duration: 0.01ms !important;
   }
 
+}
+
+/* The maker's signature follows the Lab's 16px floor. */
+html .lfc-embed {
+  --lfc-size: 16px;
 }

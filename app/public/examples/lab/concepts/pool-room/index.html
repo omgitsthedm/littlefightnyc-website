@@ -14,6 +14,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="img/break-film-poster.webp" as="image" type="image/webp" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoObject","name":"The Pool Room","description":"A thirty-second cinematic film of a New York dive bar built in Blender, ending in a physics-solved billiards break.","thumbnailUrl":"https://littlefightnyc.com/examples/lab/concepts/pool-room/img/opening/12-room-hero.webp","contentUrl":"https://littlefightnyc.com/examples/lab/concepts/pool-room/break-film.mp4","url":"https://littlefightnyc.com/examples/lab/concepts/pool-room/","uploadDate":"2026-08-07T14:38:36-07:00","duration":"PT30S","inLanguage":"en","publisher":{"@type":"Organization","name":"Little Fight NYC","url":"https://littlefightnyc.com/","@id":"https://littlefightnyc.com/#organization","sameAs":["https://www.instagram.com/littlefightnyc/","https://www.facebook.com/littlefightnyc","https://www.pinterest.com/littlefightn/","https://www.google.com/maps/place/Little+Fight+NYC/data=!4m2!3m1!1s0x69a0f4f2cbb0e4f5:0x3cfe5b8554bef416","https://www.yelp.com/biz/little-fight-nyc-new-york","https://nextdoor.com/pages/little-fight-nyc-new-york-ny/"]},"@id":"https://littlefightnyc.com/examples/lab/concepts/pool-room/#video"},{"@type":"WebPage","@id":"https://littlefightnyc.com/examples/lab/concepts/pool-room/#webpage","url":"https://littlefightnyc.com/examples/lab/concepts/pool-room/","name":"The Pool Room | The Lab · Little Fight NYC","inLanguage":"en","isPartOf":{"@id":"https://littlefightnyc.com/#website"},"publisher":{"@id":"https://littlefightnyc.com/#organization"},"mainEntity":{"@id":"https://littlefightnyc.com/examples/lab/concepts/pool-room/#video"}}]}</script>
+<link rel="stylesheet" href="/examples/lab/assets/concept-shell.css" data-lab-concept-shell>
 <style>
   :root {
     color-scheme: dark;
@@ -58,7 +59,7 @@
     background: var(--black);
     color: var(--bone);
     font-family: var(--sans);
-    font-size: clamp(16px, 1.02vw + 13px, 19px);
+    font-size: clamp(16px, 1.02vw + 16px, 19px);
     line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -112,11 +113,11 @@
   }
   h1 { font-size: clamp(38px, 8.6vw, 132px); }
   h2 { font-size: clamp(30px, 5.4vw, 74px); letter-spacing: -.032em; }
-  h3 { font-size: clamp(19px, 1.5vw + 14px, 27px); letter-spacing: -.018em; line-height: 1.14; }
+  h3 { font-size: clamp(19px, 1.5vw + 16px, 27px); letter-spacing: -.018em; line-height: 1.14; }
 
   p { margin: 0 0 1.15em; }
   p:last-child { margin-bottom: 0; }
-  .lede { font-size: clamp(20px, 1.7vw + 15px, 33px); line-height: 1.36; letter-spacing: -.014em; }
+  .lede { font-size: clamp(20px, 1.7vw + 16px, 33px); line-height: 1.36; letter-spacing: -.014em; }
   .measure { max-width: 62ch; }
   .measure-tight { max-width: 46ch; }
   .dim { color: var(--bone-d); }
@@ -159,6 +160,7 @@
   @media (hover: hover) and (pointer: fine) {
     a.cta:hover { background: #F2B152; }
   }
+  a.quiet { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3em; }
   a.quiet {
     color: var(--bone); text-decoration: none;
     border-bottom: 1px solid var(--line);
@@ -185,6 +187,15 @@
   /* The film is the product. It gets the top of the page, full width, with
      nothing over it - no scrim, no headline, no gradient. The type follows. */
   .hero { background: var(--pitch); padding-top: clamp(16px,2.4vw,30px); }
+  /* Direct visit: the Lab notice rests in the top corner and the Lab bar is
+     fixed at the foot. Start the wordmark below the notice, and keep the whole
+     player, scrub bar included, above the bar on a short or wide screen. */
+  html:not(.lab-concept-embed) .hero { padding-top: var(--lab-disclosure-clearance, 72px); }
+  html:not(.lab-concept-embed) .hero video {
+    max-height: calc(100svh - var(--lab-shell-clearance, 84px) - var(--lab-disclosure-clearance, 72px) - 64px);
+    min-height: 180px;
+    object-fit: contain;
+  }
   .hero .wordmark { margin: 0 0 clamp(14px,1.8vw,22px); }
   /* Above the body::after grain, which is fixed at z-index 40 and otherwise
      lies over the whole viewport including this. The page keeps its emulsion
@@ -385,7 +396,7 @@
     gap: 6px 12px;
     padding: 8px 12px 10px;
   }
-  html.lab-concept-embed .hero-note { font-size: 11px; }
+  html.lab-concept-embed .hero-note { font-size: 16px; }
   html.lab-concept-embed .share-action { min-height: 44px; }
   @media (orientation: landscape) and (max-height: 480px) {
     html.lab-concept-embed .hero { padding-top: 56px; }
@@ -428,7 +439,7 @@
       <source src="break-film.mp4" type="video/mp4">
       <track kind="captions" src="break-film-captions.vtt" srclang="en" label="English sound captions">
       <track kind="descriptions" src="break-film-descriptions.vtt" srclang="en" label="English visual descriptions">
-      Your browser cannot play the film. <a href="break-film.mp4">Download the 23 MB MP4.</a>
+      Your browser cannot play the film. <a href="break-film.mp4">Download the 10 MB MP4.</a>
     </video>
   </div>
   <div class="wrap hero-strip">
@@ -451,7 +462,7 @@
 <div class="wrap film-access">
   <details>
     <summary>Audio description and film transcript</summary>
-    <p class="film-access-intro"><a class="quiet" href="break-film-audio-described.mp4">Open the audio-described film</a> (MP4, 23 MB). The original collision audio remains underneath concise spoken descriptions of every shot.</p>
+    <p class="film-access-intro"><a class="quiet" href="break-film-audio-described.mp4">Open the audio-described film</a> (MP4, 10 MB). The original collision audio remains underneath concise spoken descriptions of every shot.</p>
     <ol>
       <li><strong>0:00–0:05</strong> — Inside the dark bar, the camera looks through a diamond-latticed window at wet Lower East Side storefronts and a backwards neon OPEN sign. Quiet room tone plays.</li>
       <li><strong>0:05–0:10</strong> — The camera glides along rows of bottles, an old register, and fluorescent sections that stop on either side of it.</li>

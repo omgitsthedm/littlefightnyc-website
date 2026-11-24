@@ -26,7 +26,7 @@ html, body {
 .intro__eyebrow, .outro__eyebrow {
   margin: 0 0 10px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
@@ -43,7 +43,7 @@ html, body {
 .intro__lede {
   margin: 0 0 14px;
   max-width: 54ch;
-  font-size: clamp(15px, 1.8vw, 18px);
+  font-size: clamp(16px, 1.8vw, 18px);
   font-weight: 500;
   line-height: 1.55;
 }
@@ -51,7 +51,7 @@ html, body {
 .intro__what {
   margin: 0 0 18px;
   max-width: 60ch;
-  font-size: clamp(13.5px, 1.5vw, 15.5px);
+  font-size: clamp(16px, 1.5vw, 16px);
   line-height: 1.6;
   color: var(--ink-dim);
 }
@@ -70,7 +70,7 @@ html, body {
   border: 1px solid rgba(246, 241, 234, 0.2);
   border-radius: 999px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -92,7 +92,7 @@ html, body {
 .outro__body {
   margin: 0 0 12px;
   max-width: 56ch;
-  font-size: clamp(14px, 1.6vw, 16.5px);
+  font-size: clamp(16px, 1.6vw, 16.5px);
   line-height: 1.6;
 }
 
@@ -107,7 +107,7 @@ html, body {
   background: var(--accent);
   color: #140b03;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
   transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
   box-shadow: 0 8px 30px rgba(255, 122, 26, 0.25);
@@ -132,7 +132,7 @@ html, body {
 .rail__title {
   margin: 0 0 14px;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -183,7 +183,7 @@ html, body {
 }
 
 .rail__list span {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.45;
   color: var(--ink-dim);
 }
@@ -191,7 +191,7 @@ html, body {
 .rail__done {
   margin: 18px 0 0;
   padding-left: 24px;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--accent);
   font-weight: 600;
 }
@@ -246,7 +246,7 @@ html, body {
   background: rgba(15, 11, 22, 0.86);
   color: #f6f1ea;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -280,6 +280,11 @@ html, body {
 
 /* theme switch */
 .theme {
+  /* The drawn switch stays its size; the pressable area around it is 44px. */
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  min-height: 44px;
   border: 0;
   padding: 4px;
   margin: 0;
@@ -318,7 +323,7 @@ html, body {
   position: relative;
   border: 0;
   margin: 0;
-  padding: 6px;
+  padding: 9px;
   background: none;
   color: var(--app-ink);
   cursor: pointer;
@@ -339,7 +344,7 @@ html, body {
   border-radius: 999px;
   background: var(--accent);
   color: #140b03;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -361,10 +366,13 @@ html, body {
 }
 
 .tabs__base button, .tabs__active span {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
   padding: 9px 0;
   text-align: center;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -413,7 +421,7 @@ html, body {
   padding-top: 18px;
   text-align: center;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--app-dim);
@@ -424,7 +432,7 @@ html, body {
 .panel__empty {
   margin: 48px 0 0;
   text-align: center;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--app-dim);
 }
@@ -458,14 +466,14 @@ html, body {
 
 .row__info { flex: 1; min-width: 0; }
 
-.row__name { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
-.row__price { margin: 1px 0 0; font-size: 12.5px; color: var(--app-dim); }
+.row__name { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.row__price { margin: 1px 0 0; font-size: 16px; color: var(--app-dim); }
 
 /* heart */
 .heart {
   border: 0;
   background: none;
-  padding: 6px;
+  padding: 12px;
   cursor: pointer;
   color: var(--app-dim);
   -webkit-tap-highlight-color: transparent;
@@ -482,11 +490,12 @@ html, body {
   margin: 0;
   padding: 9px 14px;
   min-width: 74px;
+  min-height: 44px;
   border-radius: 999px;
   background: var(--app-ink);
   color: var(--app-bg);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   will-change: transform;
@@ -561,7 +570,7 @@ html, body {
   letter-spacing: 0.02em;
 }
 
-.sheet__hint { margin: 0; font-size: 11.5px; color: var(--app-dim); }
+.sheet__hint { margin: 0; font-size: 16px; color: var(--app-dim); }
 .sheet__hint b { color: var(--app-ink); }
 
 .sheet__items { padding: 4px 16px 0; overflow: hidden; }
@@ -569,7 +578,7 @@ html, body {
 .sheet__empty {
   margin: 26px 0;
   text-align: center;
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--app-dim);
 }
 
@@ -582,7 +591,7 @@ html, body {
   border-radius: 10px;
   background: var(--app-well);
   color: var(--app-dim);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   overflow: hidden;
@@ -615,7 +624,7 @@ html, body {
   align-items: baseline;
   padding: 10px 2px 12px;
   border-top: 1px solid var(--app-line);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .sheet__total b { font-size: 18px; }
@@ -625,7 +634,7 @@ html, body {
 .field > span {
   display: block;
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -640,7 +649,7 @@ html, body {
   background: var(--app-bg);
   color: var(--app-ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
   transition: border-color 200ms ease, background-color 450ms ease;
   will-change: transform;
@@ -654,7 +663,7 @@ html, body {
   height: 0;
   overflow: hidden;
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   font-style: normal;
   color: #e5484d;
   opacity: 0;
@@ -671,7 +680,7 @@ html, body {
   background: var(--accent);
   color: #140b03;
   font: inherit;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   will-change: transform;
@@ -727,7 +736,7 @@ html, body {
   font-size: 30px;
 }
 
-.sheet__confirm p { margin: 0; font-size: 14px; color: var(--app-dim); }
+.sheet__confirm p { margin: 0; font-size: 16px; color: var(--app-dim); }
 
 /* toast */
 .toast {
@@ -754,7 +763,7 @@ html, body {
 
 .toast[hidden] { display: none; }
 
-.toast p { margin: 0; font-size: 13.5px; font-weight: 500; }
+.toast p { margin: 0; font-size: 16px; font-weight: 500; }
 
 .toast button {
   border: 0;
@@ -762,7 +771,7 @@ html, body {
   padding: 4px 6px;
   color: var(--accent);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -905,10 +914,10 @@ html.lab-concept-embed .row__tile { width: 36px; height: 36px; font-size: 19px; 
 html.lab-concept-embed .row__info { align-self: center; min-width: 0; }
 html.lab-concept-embed .row__name {
   overflow-wrap: anywhere;
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.16;
 }
-html.lab-concept-embed .row__price { font-size: 11px; line-height: 1.2; }
+html.lab-concept-embed .row__price { font-size: 16px; line-height: 1.2; }
 html.lab-concept-embed .heart,
 html.lab-concept-embed .add { align-self: center; }
 

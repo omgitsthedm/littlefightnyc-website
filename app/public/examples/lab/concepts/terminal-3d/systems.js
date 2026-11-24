@@ -591,6 +591,8 @@ export function makeSystems(THREE, world, opts) {
 
   /* ---------- steam ---------- */
   function steamStep(dt) {
+    // Reduce Motion: the vents rest as still puffs instead of looping.
+    if (reduceMotion) dt = 0;
     for (const p of world.steamPuffs) {
       p.t += dt;
       if (p.t > p.dur) { p.t = 0; p.dur = rand(2.8, 4.2); }
@@ -606,9 +608,13 @@ export function makeSystems(THREE, world, opts) {
   const cCoolOn = new THREE.Color('#cfe2ff');
   const cOff = new THREE.Color('#141031');
   let winAcc = 0;
+  let windowsSettled = false;
   function windowsStep(dt, force) {
     winAcc += dt;
+    // Reduce Motion: lit windows change only when the visitor changes the hour.
+    if (reduceMotion && !force && windowsSettled) return;
     if (winAcc < 0.6 && !force) return;
+    windowsSettled = true;
     winAcc = 0;
     const ph = phaseName(state.dayT);
     const ratio = ph === 'DAY' ? ART.windowLitRatio.day : ph === 'NIGHT' ? ART.windowLitRatio.night : ph === 'DAWN' ? ART.windowLitRatio.dawn : ART.windowLitRatio.golden;
