@@ -91,34 +91,20 @@ function ensureGtagQueue() {
     };
 }
 
-// Visit counting follows the US opt-out norm: on until the visitor turns it
-// off in Privacy choices. Global Privacy Control turns it off, and visitors
-// whose browser clock is set to a European time zone keep the opt-in prompt,
-// because GDPR-style rules require a choice before any analytics cookie.
-// Advertising, Google Ads, and Meta are never defaulted on.
-function prefersOptInMeasurement() {
-  try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-    return zone.startsWith("Europe/") || zone === "Atlantic/Reykjavik" ||
-      zone === "Atlantic/Canary" || zone === "Atlantic/Madeira" || zone === "Atlantic/Azores";
-  } catch {
-    return true;
-  }
-}
-
-function defaultAnalyticsConsent(): AnalyticsConsent {
-  if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return "denied";
-  return prefersOptInMeasurement() ? null : "granted";
-}
+// An explicit choice is required everywhere, including when storage is
+// unavailable. Keep an in-page choice for browsers that reject storage.
+let analyticsChoice: AnalyticsConsent | undefined;
 
 export function getAnalyticsConsent(): AnalyticsConsent {
   if (typeof window === "undefined") return null;
+  if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return "denied";
+  if (analyticsChoice !== undefined) return analyticsChoice;
 
   try {
     const value = window.localStorage.getItem(ANALYTICS_STORAGE_KEY);
-    return value === "granted" || value === "denied" ? value : defaultAnalyticsConsent();
+    return value === "granted" || value === "denied" ? value : null;
   } catch {
-    return defaultAnalyticsConsent();
+    return null;
   }
 }
 
@@ -175,18 +161,21 @@ export function installConsentDefaults() {
 }
 
 export function saveAnalyticsConsent(consent: Exclude<AnalyticsConsent, null>) {
+  const effectiveConsent = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
+    ? "denied" : consent;
+  analyticsChoice = effectiveConsent;
   try {
-    window.localStorage.setItem(ANALYTICS_STORAGE_KEY, consent);
+    window.localStorage.setItem(ANALYTICS_STORAGE_KEY, effectiveConsent);
   } catch {
     // Hardened/private browsers may reject storage. The current page still
     // honors the choice through the event detail even when it cannot persist.
   }
 
-  updateGoogleAnalyticsConsent(consent);
+  updateGoogleAnalyticsConsent(effectiveConsent);
   updateGoogleAdsConsent();
   window.dispatchEvent(
     new CustomEvent<Exclude<AnalyticsConsent, null>>(CONSENT_CHANGE_EVENT, {
-      detail: consent,
+      detail: effectiveConsent,
     }),
   );
 }

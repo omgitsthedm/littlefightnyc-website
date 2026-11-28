@@ -22,6 +22,7 @@ if (!(await exists(manifestPath))) {
 }
 
 const manifest = failures.length ? "" : await readFile(manifestPath, "utf8");
+const agencyDoctrineSource = /^\s+source:\s*"(\/Users\/davidmarsh\/Code\/LiFi NYC\/agency-ops\/doctrine\/UNIVERSAL-WEBSITE-LAUNCH-AUDIT-AND-REMEDIATION-STANDARD\.md)"\s*$/m;
 
 const requiredPatterns = [
   ["schema version", /^schema_version:\s*1\s*$/m],
@@ -30,10 +31,7 @@ const requiredPatterns = [
   ["canonical repository", /^canonical_repo:\s*".+"\s*$/m],
   ["remote", /^remote:\s*"https:\/\/github\.com\/.+\.git"\s*$/m],
   ["production target", /^production_target:\s*"https:\/\/littlefightnyc\.com"\s*$/m],
-  [
-    "agency doctrine",
-    /^\s+source:\s*"\/Users\/davidmarsh\/Code\/LiFi NYC\/agency-ops\/doctrine\/UNIVERSAL-WEBSITE-LAUNCH-AUDIT-AND-REMEDIATION-STANDARD\.md"\s*$/m,
-  ],
+  ["agency doctrine", agencyDoctrineSource],
   ["agency doctrine version", /^\s+version:\s*"2026-08-10"\s*$/m],
   ["agency doctrine status", /^\s+status:\s*"PRESENT_VERIFIED_2026-08-10"\s*$/m],
   ["fast command", /^\s+quality_fast:\s*"npm run quality:fast"\s*$/m],
@@ -58,18 +56,9 @@ if (/(?:api[_-]?key|access[_-]?token|secret|password):\s*["']?[^"'{}\s][^\n]*/i.
   failures.push("quality manifest appears to contain a credential-like value");
 }
 
-const agencyDoctrine = path.resolve(
-  repoRoot,
-  "..",
-  "..",
-  "..",
-  "agency-ops",
-  "doctrine",
-  "UNIVERSAL-WEBSITE-LAUNCH-AUDIT-AND-REMEDIATION-STANDARD.md",
-);
-if (!(await exists(agencyDoctrine))) {
-  const message =
-    "agency website standard is unavailable at agency-ops/doctrine/UNIVERSAL-WEBSITE-LAUNCH-AUDIT-AND-REMEDIATION-STANDARD.md";
+const agencyDoctrine = manifest.match(agencyDoctrineSource)?.[1];
+if (agencyDoctrine && !(await exists(agencyDoctrine))) {
+  const message = `agency website standard is unavailable at ${agencyDoctrine}`;
   if (process.env.REQUIRE_QUALITY_CHARTER === "1") failures.push(message);
   else warnings.push(message);
 }

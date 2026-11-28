@@ -177,5 +177,12 @@ export async function openConsentNotices() {
 
 /** Reassert the native modal after SiteNotices has processed an open event. */
 export function ensureConsentDialog() {
-  if (noticesDialog && !noticesDialog.open) noticesDialog.showModal();
+  if (!noticesDialog) return;
+  // The visitor may have made a choice while the opening sequence was still
+  // settling. Never reopen an empty modal after that choice has dismissed it.
+  if (!noticesDialog.querySelector(".lf-consent")) {
+    if (noticesDialog.open) noticesDialog.close();
+    return;
+  }
+  if (!noticesDialog.open) noticesDialog.showModal();
 }
