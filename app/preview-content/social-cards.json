@@ -2176,10 +2176,10 @@
     "/vera/manual/": {
       "path": "/vera/manual/",
       "title": "Field manual — VERA",
-      "description": "What a landlord may charge to move in, the tells of a rental scam, and a viewing checklist, for New York City and nine New Jersey towns. Every rule links to its official source.",
+      "description": "What a landlord may charge to move in, how to spot a rental scam, and a viewing checklist, for New York City and nine New Jersey towns.",
       "headline": "What to check\nbefore you pay.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-manual-e0c5479818f2.jpg",
+      "image": "/assets/social/clay/vera-manual-0649761c3d46.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2190,10 +2190,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 179529,
+      "bytes": 170667,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: What to check before you pay. Little Fight NYC.",
-      "sha256": "7094871f0af70199c59b96931eac051d7dfba67d6ba143f93b84cfff361eb8ee",
-      "signature": "e0c5479818f2c4076924f187235c41db3077da5d449eeeeeba4f3c9d71549aaa"
+      "sha256": "0b0bb62592ccc83d67250f7e2c67517e85004b4b8c599c7729053fd16379f187",
+      "signature": "0649761c3d46549f8836f7e72ddf55f703fa833644886c6c14d1101077ceb4d0"
     },
     "/vera/archive/": {
       "path": "/vera/archive/",

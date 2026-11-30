@@ -169,7 +169,7 @@ async function main() {
   mkdirSync(join(DIST_VERA, 'manual'), { recursive: true });
   writeFileSync(join(DIST_VERA, 'manual', 'index.html'), page(
     'Field manual',
-    'What a landlord may charge to move in, the tells of a rental scam, and a viewing checklist, for New York City and nine New Jersey towns. Every rule links to its official source.',
+    'What a landlord may charge to move in, how to spot a rental scam, and a viewing checklist, for New York City and nine New Jersey towns.',
     intro + law + tells + checks + tools,
     MANUAL_REVIEWED
   ));
