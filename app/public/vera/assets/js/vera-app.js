@@ -1270,7 +1270,7 @@
         tourEntry(drop) +
         '<p class="drophead__lede">' +
           (drop.length
-            ? 'Out of <b>' + POOL.length + '</b> listings swept across Manhattan, Brooklyn, Queens and the Bronx. Each one here asks ' + money(C.FIT.maxRent) + ' or less, scored ' + C.FIT.minScore + ' or better, reads as a real listing, and sits in a building without a heavy HPD or DOB record.' +
+            ? 'Out of <b>' + POOL.length + '</b> listings swept across the five boroughs and nine New Jersey towns facing Manhattan. Each one here asks ' + money(C.FIT.maxRent) + ' or less, scored ' + C.FIT.minScore + ' or better, reads as a real listing, and sits in a building without a heavy HPD or DOB record.' +
               (carefulAll ? ' The engine still says go carefully on <b>' + carefulAll + '</b> of ' + clearedCount + '; each card names what to check first.' : '') +
               (beyondDrop ? ' The <b>' + drop.length + '</b> strongest are below; <a href="#/browse" data-view-jump="cleared">the other ' + beyondDrop + ' are here ↗</a>' : '')
             : 'Out of ' + POOL.length + ' swept, none passed every gate. The net stays out and the next sweep tries again.') +
@@ -1526,7 +1526,7 @@
     page.innerHTML =
       '<header class="pagehead"><p class="kicker">Four-borough market</p>' +
       '<h1 class="pagehead__title">The market, whole</h1>' +
-      '<p class="pagehead__lede">Everything VERA is watching across Manhattan, Brooklyn, Queens, and the Bronx under ' + money(C.FIT.maxRent) + ' — not just what cleared. The published market medians sit at ' + money(mk.manhattanMedian) + ' Manhattan / ' + money(mk.brooklynMedian) + ' Brooklyn (' + esc(mk.asOf) + '); this net hunts the floor beneath them.</p></header>' +
+      '<p class="pagehead__lede">Everything VERA is watching across the five boroughs and nine New Jersey towns under ' + money(C.FIT.maxRent) + ' — not just what cleared. The published market medians sit at ' + money(mk.manhattanMedian) + ' Manhattan / ' + money(mk.brooklynMedian) + ' Brooklyn (' + esc(mk.asOf) + '); this net hunts the floor beneath them.</p></header>' +
       '<div class="kpis">' +
         kpi('In the net', cval(f.length) + '<small>/' + POOL.length + '</small>', 'under current lens', '', 'browse') +
         newTonightKPI(sm, dc, fresh) +
