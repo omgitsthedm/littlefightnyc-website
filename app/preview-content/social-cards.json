@@ -7778,29 +7778,29 @@
   },
   "protectedDocuments": {
     "vera/brand/index.html": {
-      "baselineSha256": "77a1c188c1cb0c7d1345f6755534effc0d8373427bc19f84714b98b6b7a2b403",
+      "baselineSha256": "d8c20ef4b22abc561fe4d96cb21035a529cc7378fe3ab0f5fc54f5a0863bb3d7",
       "bodySha256": "c65899640214388a111779f68748ed1a52e27d80ba9ac2a0a1cf4113eccdc02b",
-      "sha256": "6af1cd7fc80e2b0ce8b2dc4fb1515573b11c8e3839546d8df9a6af1f4932ea76"
+      "sha256": "d8c20ef4b22abc561fe4d96cb21035a529cc7378fe3ab0f5fc54f5a0863bb3d7"
     },
     "vera/corrections/index.html": {
-      "baselineSha256": "3d4b8de5b7dc5e863b3a8021951648b8308546944700514a43d85e4997ee20d9",
+      "baselineSha256": "5584e782f463f26b9516d5a45490714c4a31a0ddd525299f35a5f378f716d9f7",
       "bodySha256": "46242dce6bfbce08026ec5a8507279e1f66d76bb7c6025cd9d5e02dc2f09c6e3",
-      "sha256": "c420d6f1040915a4a7d6fb0fd193e562c5618e9f29f8125575bec1bd3227cbec"
+      "sha256": "5584e782f463f26b9516d5a45490714c4a31a0ddd525299f35a5f378f716d9f7"
     },
     "vera/index.html": {
-      "baselineSha256": "f894ad39016a0ed028f9f56d8980ad119eba3ee732dd9b6e356d34d1e7260cc1",
-      "bodySha256": "39a7238c5d2e6cf33e4e7b7863f83bdc01e4a92377b8e8d486eef544365f7912",
-      "sha256": "50cc686864663bd6f6e5bdb0de1baa24a77d7b8ef8d58dae94678b0117015974"
+      "baselineSha256": "aba526baa4c5dbd7e2ec4766713c59252428176d28606d214e75bd230ac42a24",
+      "bodySha256": "a1d829d7aa8596730d62fa9c2d96647e4c2e7c1f6a8653cc89be534a1e378177",
+      "sha256": "aba526baa4c5dbd7e2ec4766713c59252428176d28606d214e75bd230ac42a24"
     },
     "vera/privacy/index.html": {
-      "baselineSha256": "0fbacfacd00da1f4f4b5b4f56a766e3f5f3266f032483bddf977df74f30f6ba4",
-      "bodySha256": "ab0138f717f1b4113503b3feba21367c4dee5c5fcd71c1f1b20806a066923a5c",
-      "sha256": "97e8620035b26de58dc6510f703bd57f83e3bc775a716d371260aa082c782ad4"
+      "baselineSha256": "29f0bd10908ce70543016597caa688123e249716002ff6bd4726dbe462613278",
+      "bodySha256": "536fb9fa6770c5e051803dba6da12f62756ff83b87645325ecb0e5f63c9e95af",
+      "sha256": "29f0bd10908ce70543016597caa688123e249716002ff6bd4726dbe462613278"
     },
     "vera/terms/index.html": {
-      "baselineSha256": "b2a5bdf3fc7e6ffcd4d496d530a722d527292fa77901c965876ec1ed1d615c37",
+      "baselineSha256": "29761e78bdb524ddc32486ca6a724f96b825617db5eef34a4aff4e19a4f3e869",
       "bodySha256": "2ccfde55ec3d4f13bdc2352d8ca303873a86d5e231907f7aac9a9cd1ee1b5b8d",
-      "sha256": "53f811595bca90c13bf2f3a1f9298f52b6b85604761b8802f4a2ab6deaabc10b"
+      "sha256": "29761e78bdb524ddc32486ca6a724f96b825617db5eef34a4aff4e19a4f3e869"
     }
   }
 }
