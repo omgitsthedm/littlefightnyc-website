@@ -86,8 +86,15 @@ mustNotContain("vera-app.js", app, "upheld on appeal July 2026");
 
 mustContain("vera-ledger.js", ledger, "actual cost or $20, whichever is less");
 mustContain("vera-ledger.js", ledger, "before or at the beginning of the tenancy");
-mustContain("vera-ledger.js", ledger, "For non-regulated apartments");
-mustContain("vera-ledger.js", ledger, "Rent-regulated apartments have different return rules");
+// The deposit-return rule is worded once, in the core, per state. New York: GOL 7-108(1-a)(e)
+// and 7-107(6). New Jersey: N.J.S.A. 46:8-21.1. The ledger must read it from there.
+mustContain("vera-core.js", core, "In New York the landlord has 14 days after you move out to return the deposit");
+mustContain("vera-core.js", core, "Rent-controlled apartments and some older stabilized leases follow different rules");
+mustContain("vera-core.js", core, "within 30 days after the lease ends");
+mustContain("vera-core.js", core, "https://pub.njleg.gov/Bills/2024/PL25/405_.HTM");
+mustContain("vera-ledger.js", ledger, "C.depositReturnRule(l)");
+mustContain("vera-ledger.js", ledger, "C.lawSourcesFor(l)");
+mustContain("vera-app.js", app, "C.depositReturnRule(selected)");
 mustNotContain("vera-ledger.js", ledger, "a broker fee wearing a disguise");
 mustNotContain("vera-ledger.js", ledger, "any money before lease signing");
 mustNotContain("vera-ledger.js", ledger, "before the lease is executed");
@@ -98,13 +105,13 @@ mustContain("vera-prerender.mjs", prerender, "Lawful rent and up to one month of
 mustContain("vera-prerender.mjs", prerender, "a broker representing the landlord, or publishing their listing with permission, cannot charge you");
 
 for (const asset of [
-  "./assets/css/vera.css?v=64",
+  "./assets/css/vera.css?v=66",
   "./assets/js/vera-boot.js?v=1",
-  "./assets/js/vera-core.js?v=54",
-  "./assets/js/vera-geo.js?v=60",
+  "./assets/js/vera-core.js?v=57",
+  "./assets/js/vera-geo.js?v=61",
   "./assets/js/vera-map.js?v=62",
-  "./assets/js/vera-ledger.js?v=61",
-  "./assets/js/vera-app.js?v=65",
+  "./assets/js/vera-ledger.js?v=63",
+  "./assets/js/vera-app.js?v=66",
 ]) {
   mustContain("vera/index.html cache contract", index, asset);
   mustContain("vera/sw.js cache contract", serviceWorker, asset.replace("./", "/vera/"));
@@ -135,7 +142,7 @@ const glyphBytes = glyphStats.reduce((total, entry) => total + entry.size, 0);
 if (glyphBytes > 105_000_000) {
   failures.push(`Atlas glyph bundle exceeds its 105,000,000-byte release cap (${glyphBytes})`);
 }
-mustContain("vera/sw.js cache contract", serviceWorker, "vera-shell-v19");
+mustContain("vera/sw.js cache contract", serviceWorker, "vera-shell-v22");
 mustNotContain("vera-core.js", core, "before the lease is executed");
 mustNotContain("vera-app.js", app, "before the lease is executed");
 mustNotContain("vera-prerender.mjs", prerender, "before the lease is executed");

@@ -51,7 +51,7 @@
   <p class="doc__kicker">Privacy</p>
   <h1>Your hunt stays yours.</h1>
   <p class="doc__lede">VERA has no accounts, advertising, analytics, or lead resale. Your saved hunt stays in this browser. If you choose to check an exact address, that address goes directly from your browser to NYC Planning’s GeoSearch service — not to Little Fight NYC.</p>
-  <p class="doc__meta">Effective 8 August 2026 · VERA is operated by Little Fight NYC</p>
+  <p class="doc__meta">Effective 30 November 2026 · VERA is operated by Little Fight NYC</p>
 
   <div class="callout">
     <p><strong>The short version.</strong> We do not ask who you are, set a VERA cookie, or run analytics or advertising scripts. Saved listings, notes, viewing checklists, preferences, commute anchors, income, and confirmed address matches live in your browser’s local storage. The optional address checker sends only the address you type directly to NYC Planning so you can confirm the building.</p>
@@ -76,11 +76,16 @@
   <p>Some public listings omit or blur the exact building. If you submit an address in VERA’s confirmation form, your browser requests up to three possible matches from the official <a href="https://geosearch.planninglabs.nyc/" rel="noopener noreferrer">NYC Planning GeoSearch</a> service. The request omits browser credentials and the referring page. NYC Planning still receives the address and normal connection data, such as your IP address and user agent, under its own privacy practices.</p>
   <p>Nothing is saved until you choose a candidate. The selected label, match confidence, BBL or BIN, and timestamp then stay in this browser. The confirmation does not alter VERA’s shared feed, score, ranking, or owner grade.</p>
 
+  <h2>The iPhone and iPad app</h2>
+  <p>The VERA app follows the same rules as this website. It has no account and no sign-in. It reads the same public feed this website reads, and Little Fight NYC runs no separate server for it.</p>
+  <p>Saved listings, notes, checklist ticks, filters, income, and past address checks stay on the device. They are not synced, backed up, or sent to Little Fight NYC, and deleting the app erases them.</p>
+  <p>If you check an address in the app, the address you type goes straight from your device to the public service that holds the record: NYC Planning’s GeoSearch and NYC Open Data for a New York City address, or the U.S. Census geocoder and New Jersey’s statewide parcel service (NJOGIS) for a New Jersey address. Each service receives the address and normal connection data, such as your IP address, under its own privacy practices.</p>
+
   <h2>What we publish</h2>
   <p>The console reads one sanitised public feed through <code>littlefightnyc.com/vera/data/public.json</code>. Before anything is published, the pipeline removes the private research layer — contact names, phone numbers, email addresses, working notes, and internal watch-list state — and neutralises subjective language about named owners. Building records, violation counts, litigation counts, and rent-stabilisation status remain because they come from public records.</p>
 
   <h2>Where the data comes from</h2>
-  <p>VERA indexes rental listings that are already publicly posted, and enriches them with New York City and State public records — including Housing Preservation and Development violation history, Department of Buildings records, housing-court signals, and rent-stabilisation registries. It displays selected published listing facts and photos for analysis and links every record back to its original source.</p>
+  <p>VERA indexes rental listings that are already publicly posted, and enriches New York City listings with New York City and State public records — including Housing Preservation and Development violation history, Department of Buildings records, housing-court signals, and rent-stabilisation registries. For listings in the New Jersey towns it covers, VERA shows the listing’s own facts and links to New Jersey’s public records; New Jersey does not publish violations as open data. It displays selected published listing facts and photos for analysis and links every record back to its original source.</p>
 
   <h2>Third parties</h2>
   <p>VERA makes only the network requests needed to operate: Netlify serves the site and its first-party public-feed endpoint and may log requests; GitHub hosts the sanitised publication behind that endpoint and may receive normal proxy request metadata; OpenFreeMap supplies map tiles; and listing-photo hosts receive image requests when published photos appear. Your browser does not contact a separate VERA host. Those photo requests suppress the VERA page referrer, but the image host still receives normal connection data such as your IP address and user agent. NYC Planning receives an address only when you submit the optional address check. Clicking an original listing takes you to that publisher’s site and privacy practices.</p>

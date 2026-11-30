@@ -2,7 +2,7 @@
   "id": "/vera/",
   "name": "VERA — NYC rental intelligence",
   "short_name": "VERA",
-  "description": "A free NYC rental lens with public-record checks, risk signals, and clearly labeled uncertainty.",
+  "description": "A free rental lens for New York City and the Jersey towns facing Manhattan, with public-record checks, risk signals and clearly labeled uncertainty.",
   "start_url": "/vera/#/today",
   "scope": "/vera/",
   "display": "standalone",

@@ -34,6 +34,11 @@ Open only what the task needs:
 
 Do not load history, recovery branches, evidence folders, or all Markdown at startup.
 
+## Shared VERA changelog
+
+- Before starting any VERA task, read [VERA’s Desktop changelog](</Users/davidmarsh/Desktop/VERA-App-Changelog.md>), including **Current state** and the latest entries. Follow **Updating this file together** when taking on shared files.
+- Before finishing that VERA task, re-read the latest entries and append a dated handoff with your name, what changed or what you found, checks and results, and any remaining work or next step. Refresh **Current state** if it changed and preserve the other agent’s entries.
+
 ## Source and safety
 
 - Application: `app/src/**`, `app/public/**`, `app/index.html`

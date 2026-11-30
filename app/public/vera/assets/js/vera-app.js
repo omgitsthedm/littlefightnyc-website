@@ -404,7 +404,7 @@
     cleared: C.isFullFit,
     fresh: C.isFresh,
     owner: C.isSmallOwner,
-    clean: function (l) { return (+l.hpd_risk_score || 0) < 40 && !(+l.serious_open_violations); },
+    clean: function (l) { return C.hasMatchedRecord(l) && l.hpd_risk_score != null && +l.hpd_risk_score < 40 && l.serious_open_violations === 0; },
     verify: C.needsVerify,
     scam: C.isScam,
   };
@@ -1116,12 +1116,12 @@
             '<h2 class="dropcard__name">' + esc(name) + '</h2>' +
             '<p class="dropcard__hood">' + C.icon('pin') + '<span>' + hoodLine + ' · ' + unit + '</span></p>' +
             '<dl class="dropcard__facts">' +
-              factCell('train', 'Subway',
+              factCell('train', C.transitRead(l, t).label,
                 t ? '≈' + t.mins + ' min walk' : 'No station matched',
                 t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
               factCell('cash', 'Move-in cash', '≈ ' + money(m.total),
-                'first month, deposit, ' + money(m.appFee) + ' screening · ' + esc(m.fee.short)) +
-              factCell('building', 'Building', 'Grade ' + stew.grade + ' · ' + esc(stew.word),
+                (m.jersey ? 'first month, a deposit of up to 1.5 months, up to ' + money(m.appFee) + ' to apply · ' : 'first month, deposit, ' + money(m.appFee) + ' screening · ') + esc(m.fee.short)) +
+              factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) : 'Not graded',
                 (stew.score != null ? stew.score + '/100 · ' : '') + esc(stewLine), 'steward steward--' + stew.grade) +
               factCell('owner', 'Landlord', esc(ownerName),
                 '<span class="tag ' + owner.cls + '">' + owner.label + '</span>', 'dropcard__owner') +
@@ -1608,7 +1608,7 @@
         browseTrustLine(l);
     } },
     { key: 'neighborhood', label: 'Hood', render: function (l) { return '<span class="t-dim">' + esc(l.neighborhood || '—') + '</span>'; } },
-    { key: 'transit_mins', label: 'Subway', render: function (l) { var t = C.nearestStation(l); return t ? '<span class="t-mono">≈' + t.mins + 'm</span> ' + C.lineBullets(t.lines) : '<span class="t-dim">—</span>'; } },
+    { key: 'transit_mins', label: 'Train', render: function (l) { var t = C.nearestStation(l); return t ? '<span class="t-mono">≈' + t.mins + 'm</span> ' + C.lineBullets(t.lines) : '<span class="t-dim">—</span>'; } },
     { key: 'unit_type', label: 'Unit', render: function (l) { return C.unitOf(l) === 'studio' ? 'Studio' : C.unitOf(l) === '1br' ? '1BR' : esc(l.unit_type || '—'); } },
     { key: 'likely_independent_landlord_score', label: 'Owner', render: function (l) { var o = C.ownerRead(l); return '<span class="tag ' + o.cls + '">' + o.label + '</span>'; } },
     { key: 'rent_stabilized_signal', label: 'Stab.', render: function (l) { var s = C.stabilized(l); return s ? '<span class="tag ' + s.cls + '">' + s.label + '</span>' : '<span class="t-dim">—</span>'; } },
@@ -1847,19 +1847,20 @@
 
   function atlasHeader(mapped, total) {
     return '<header class="workspacehead workspacehead--atlas">' +
-      '<div><p class="kicker">Four-borough lens</p><h1 class="workspacehead__title">Atlas</h1>' +
-      '<p class="workspacehead__lede">Open near downtown Manhattan, then move through Manhattan, Brooklyn, Queens and the Bronx. Switch to the evidence list at any time.</p></div>' +
+      '<div><p class="kicker">Five boroughs and the Jersey shore</p><h1 class="workspacehead__title">Atlas</h1>' +
+      '<p class="workspacehead__lede">Open near downtown Manhattan, then move through the five boroughs and the New Jersey towns facing Manhattan. Switch to the evidence list at any time.</p></div>' +
       '<div class="workspacehead__actions"><span class="workspace-count"><b>' + mapped + '</b> mapped · ' + total + ' in scope</span>' +
       '<div class="atlas-mode" role="group" aria-label="Atlas view"><button type="button" data-atlas-mode="map" aria-pressed="' + (state.atlasMode === 'map' ? 'true' : 'false') + '" class="' + (state.atlasMode === 'map' ? 'is-on' : '') + '">Map</button>' +
       '<button type="button" data-atlas-mode="list" aria-pressed="' + (state.atlasMode === 'list' ? 'true' : 'false') + '" class="' + (state.atlasMode === 'list' ? 'is-on' : '') + '">List</button></div></div>' +
     '</header>';
   }
 
-  var ATLAS_BOROUGHS = { manhattan: 1, brooklyn: 1, queens: 1, bronx: 1 };
+  /* Everything VERA covers: the five boroughs and the New Jersey shore towns. */
+  function inAtlasCoverage(listing) { return C.regionOf(listing) != null; }
 
   function atlasScope(listings) {
     return listings.filter(function (listing) {
-      if (!ATLAS_BOROUGHS[String(listing.borough || '').trim().toLowerCase()]) return false;
+      if (!inAtlasCoverage(listing)) return false;
       if (!hasValidLngLat(listing)) return true;
       return !!(window.__VERAG && window.__VERAG.ready && window.__VERAG.ready() && window.__VERAG.withinAtlasBoroughs && window.__VERAG.withinAtlasBoroughs(listing));
     });
@@ -1945,7 +1946,7 @@
         '<section class="workspace workspace--atlas" data-workspace="atlas">' + atlasHeader(geo0.length, f0.length) +
         '<div class="maplay maplay--vector atlas-layout atlas-layout--' + state.atlasMode + '">' +
           '<div class="panel mapwrap atlas-map-pane"><div class="veramap" data-veramap role="region" aria-label="Interactive street and building map of listings. Use List view for a text alternative." aria-describedby="vera-atlas-map-note"></div>' +
-            '<p class="atlas-map-note" id="vera-atlas-map-note"><strong>Street + building context.</strong> Atlas excludes Staten Island, New Jersey, and Nassau/Suffolk listings. Pins reflect feed coordinates; footprints are context, not a verified unit match. Some listings share one coordinate; List shows every record.</p>' +
+            '<p class="atlas-map-note" id="vera-atlas-map-note"><strong>Street + building context.</strong> Atlas covers the five boroughs and the nine New Jersey towns facing Manhattan. Listings outside that area are left off. Pins reflect feed coordinates; footprints are context, not a verified unit match. Some listings share one coordinate; List shows every record.</p>' +
             '<div class="mp-key">' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--point"></i>Listing coordinate</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--cluster">3</i>Listings grouped here; zoom in to separate</span>' +
@@ -2073,7 +2074,7 @@
           '<p class="panel__hint">' + placed.length + ' plotted' +
             (outside ? ' · ' + outside + ' outside the zone' : '') +
             (lost ? ' · ' + lost + ' without coordinates' : '') + '</p></div>' +
-          '<svg class="mp" data-sky="' + C.skyOf(sweepHour()) + '" viewBox="0 0 ' + M.VW + ' ' + M.VH + '" role="img" aria-label="Map of listings and subway stations">' +
+          '<svg class="mp" data-sky="' + C.skyOf(sweepHour()) + '" viewBox="0 0 ' + M.VW + ' ' + M.VH + '" role="img" aria-label="Map of listings and stations">' +
             '<rect class="mp-water" x="0" y="0" width="' + M.VW + '" height="' + M.VH + '"/>' +
             njPath + bkPath + landPath + parkPath +
             '<g class="mp-stns">' + stationDots + '</g>' +
@@ -2085,7 +2086,7 @@
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>Clears the bar</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--warn"></i>Needs verification</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Scam wall</span>' +
-            '<span class="mp-key__i"><i class="mp-swatch mp-swatch--stn"></i>Subway · tethered to nearest walk</span>' +
+            '<span class="mp-key__i"><i class="mp-swatch mp-swatch--stn"></i>Station · tethered to nearest walk</span>' +
           '</div>' +
         '</div>' +
         '<div class="panel atlas-list-pane"><div class="panel__head"><h2 class="panel__title">Closest to a train</h2><p class="panel__hint">tap to inspect</p></div>' +
@@ -2142,9 +2143,9 @@
       var daysSinceSigning = Math.floor((Date.now() - new Date(selectedCase.signedAt + 'T12:00:00Z')) / 864e5);
       var daysToRenewalWatch = 300 - daysSinceSigning;
       moveInWatch = '<aside class="movein-watch" aria-label="Move-in law watch"><b>Signed ' + esc(selectedCase.signedAt) + '</b>' +
-        (daysSinceSigning < 7 ? '<span>Day one: request the rent history; New York State mails it to the apartment.</span>' : '') +
+        (daysSinceSigning < 7 && !C.isJersey(selected) ? '<span>Day one: request the rent history; New York State mails it to the apartment.</span>' : '') +
         '<span>' + (daysToRenewalWatch > 0 ? 'Renewal watch in ' + daysToRenewalWatch + ' days.' : 'Renewal window: start the conversation.') + '</span>' +
-        '<span>For non-regulated units: deposit return and itemized deductions are due within ' + C.LAW.depositReturnDays + ' days of move-out. Regulated units have different return rules.</span></aside>';
+        '<span>' + esc(C.depositReturnRule(selected)) + '</span></aside>';
     }
 
     page.innerHTML =
@@ -2164,7 +2165,7 @@
               var name = addressOf(listing) || C.charName(listing);
               return '<button type="button" class="shortlist-row' + (listing === selected ? ' is-selected' : '') + '" data-hunt-select="' + esc(listing.listing_uid) + '" aria-pressed="' + (listing === selected ? 'true' : 'false') + '">' +
                 '<span class="shortlist-row__index">' + String(index + 1).padStart(2, '0') + '</span>' +
-                '<span class="shortlist-row__body"><b>' + esc(name) + '</b><span>' + money(listing.rent) + ' · ' + esc(listing.neighborhood || 'NYC') + '</span>' +
+                '<span class="shortlist-row__body"><b>' + esc(name) + '</b><span>' + money(listing.rent) + ' · ' + esc(listing.neighborhood || (C.isJersey(listing) ? 'New Jersey' : 'NYC')) + '</span>' +
                 '<small>' + (recordCase ? esc((STAGES.filter(function (stage) { return stage.id === recordCase.stage; })[0] || { label: 'Saved' }).label) : esc(listing.source_name || 'public listing')) + '</small></span>' +
                 '<span class="shortlist-row__score">' + (listing.overall_score != null ? num(listing.overall_score, 1) : '—') + '</span>' +
               '</button>';
@@ -2173,7 +2174,7 @@
           '</aside>' +
           '<article class="casebook" aria-labelledby="casebook-title">' +
             '<header class="casebook__head"><div><p class="kicker">Selected listing</p><h2 id="casebook-title">' + esc(addressOf(selected) || C.charName(selected)) + '</h2>' +
-              '<p>' + money(selected.rent) + ' · ' + esc(selected.neighborhood || 'NYC') + ' · ' + esc(selected.source_name || 'public listing') + '</p></div>' +
+              '<p>' + money(selected.rent) + ' · ' + esc(selected.neighborhood || (C.isJersey(selected) ? 'New Jersey' : 'NYC')) + ' · ' + esc(selected.source_name || 'public listing') + '</p></div>' +
               '<div class="casebook-score"><span>VERA score</span><b>' + (selected.overall_score != null ? num(selected.overall_score, 1) : '—') + '</b><em>' + esc(selected.recommendation || 'Review') + '</em></div></header>' +
             '<div class="casebook__tabs" aria-label="Casebook actions"><span class="casebook__current" aria-current="page">Casebook</span>' +
               '<button type="button" data-open="' + esc(selected.listing_uid) + '">Open full ledger</button></div>' +
@@ -2242,24 +2243,67 @@
   function updateManualTools(page) {
     $('[data-tool-rent-label]', page).textContent = money(toolRent);
     $('[data-tr-first]', page).textContent = money(toolRent);
-    $('[data-tr-dep]', page).textContent = money(toolRent * C.LAW.depositMaxMonths);
-    $('[data-tr-total]', page).textContent = money(toolRent + toolRent * C.LAW.depositMaxMonths + C.LAW.appFeeMax);
+    var law = manualLaw();
+    $('[data-tr-dep]', page).textContent = money(toolRent * law.depositMaxMonths);
+    $('[data-tr-total]', page).textContent = money(toolRent + toolRent * law.depositMaxMonths + law.appFeeMax);
     $('[data-tool-inc-label]', page).textContent = toolIncome ? money(toolIncome) : 'drag me';
     $('[data-tool-verdict]', page).innerHTML = manualVerdict(toolRent, toolIncome);
   }
 
+  /* The manual is read with no listing in hand, so it never shows one
+     state's rules without saying whose they are. */
+  var manualState = 'ny';
+  function manualJersey() { return manualState === 'nj'; }
+  function manualLaw() { return manualJersey() ? C.LAW_JERSEY : C.LAW; }
+  function manualLinks(list) {
+    return list.map(function (v) {
+      var url = trustedURL(v[1], 'citation');
+      return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v[0]) + C.icon('external') + '</b><span>' + esc(v[2]) + '</span></a>' : '';
+    }).join('');
+  }
+
   function renderManual(page) {
     var r = toolRent;
-    var deposit = r * C.LAW.depositMaxMonths;
-    var total = r + deposit + C.LAW.appFeeMax;
+    var nj = manualJersey();
+    var law = manualLaw();
+    var place = { borough: nj ? 'New Jersey' : 'Manhattan' };
+    var checks = C.checksFor(place);
+    var stateName = nj ? 'New Jersey' : 'New York';
+    var deposit = r * law.depositMaxMonths;
+    var total = r + deposit + law.appFeeMax;
+    var stateSwitch = '<div class="atlas-mode manual-state" role="group" aria-label="Which state’s rules">' +
+      '<button type="button" data-manual-state="ny" aria-pressed="' + (!nj) + '" class="' + (nj ? '' : 'is-on') + '">New York</button>' +
+      '<button type="button" data-manual-state="nj" aria-pressed="' + nj + '" class="' + (nj ? 'is-on' : '') + '">New Jersey</button></div>' +
+      '<p class="insp-fine manual-state__note">' + (nj ? 'New Jersey’s rules, for the nine towns VERA covers across the Hudson.' : 'New York’s rules, for all five boroughs.') + '</p>';
+    var moneyPanel = nj
+      ? '<div class="panel tool"><div class="panel__head"><h2 class="panel__title">What it really costs to move in</h2><p class="panel__hint">New Jersey law</p></div>' +
+          '<label class="slider"><span>Monthly rent <b data-tool-rent-label>' + money(r) + '</b></span>' +
+          '<input type="range" name="vera-tool-rent" min="1200" max="3000" step="50" value="' + r + '" data-tool-rent></label>' +
+          '<div class="ledger">' +
+            '<div class="ledger__row"><span>First month</span><b data-tr-first>' + money(r) + '</b></div>' +
+            '<div class="ledger__row"><span>Security <em>1.5 months max, by New Jersey law</em></span><b data-tr-dep>' + money(deposit) + '</b></div>' +
+            '<div class="ledger__row"><span>Application fee <em>screening included</em></span><b>up to $' + law.appFeeMax + '</b></div>' +
+            '<div class="ledger__row ledger__row--total"><span>Total before any broker fee <em>using the $' + law.appFeeMax + ' maximum</em></span><b data-tr-total>' + money(total) + '</b></div>' +
+          '</div>' +
+          '<p class="insp-fine">New York City’s FARE Act does not apply in New Jersey. Ask who pays the broker and how much, and get it in writing before you pay anything.</p>' +
+          '<h3 class="unlawful__h">Three things to check before you pay</h3>' +
+          '<ul class="unlawful">' +
+            '<li><b>A security deposit above one and a half months’ rent.</b> <i>N.J.S.A. 46:8-21.2.</i></li>' +
+            '<li><b>An application fee above $' + law.appFeeMax + ', screening included.</b> New Jersey has capped it since ' + esc(law.appFeeFrom) + '. One- and two-family houses and licensed agents who are not the landlord are outside the cap. <i>N.J.S.A. 46:8-18.1.</i></li>' +
+            '<li><b>Any charge that is not written into the lease.</b> Ask for every amount due, itemized, in writing.</li>' +
+          '</ul>' +
+          '<p class="insp-fine">' + esc(law.depositReturnRule) + '</p>' +
+        '</div>'
+      : null;
 
     page.innerHTML =
       '<header class="pagehead"><p class="kicker">Field manual</p>' +
       '<h1 class="pagehead__title">Know more than the other side</h1>' +
-      '<p class="pagehead__lede">New York rent law hands tenants hard numbers. Scammers hand them scripts. Both are learnable in one sitting.</p></header>' +
+      '<p class="pagehead__lede">Rent law hands tenants hard numbers. Scammers hand them scripts. Both are learnable in one sitting.</p></header>' +
+      stateSwitch +
 
       '<div class="grid grid--2">' +
-        '<div class="panel tool"><div class="panel__head"><h2 class="panel__title">What it really costs to move in</h2><p class="panel__hint">NY law, not vibes</p></div>' +
+        (moneyPanel || '<div class="panel tool"><div class="panel__head"><h2 class="panel__title">What it really costs to move in</h2><p class="panel__hint">New York law</p></div>' +
           '<label class="slider"><span>Monthly rent <b data-tool-rent-label>' + money(r) + '</b></span>' +
           '<input type="range" name="vera-tool-rent" min="1200" max="3000" step="50" value="' + r + '" data-tool-rent></label>' +
           '<div class="ledger">' +
@@ -2278,10 +2322,11 @@
             '<li><b>A screening charge above the actual cost or $' + C.LAW.appFeeMax + '.</b> A qualifying credit or background report from the last 30 days waives it. <i>NYS Real Property Law §238-a.</i></li>' +
             '<li><b>An extra holding, "good-faith," reservation, or key fee.</b> For a standard residential rental, a landlord cannot demand that extra payment before or at the beginning of the tenancy. Lawful rent and up to one month of security may still be due under the lease. <i>NYS Real Property Law §238-a.</i></li>' +
             '<li><b>Key money, or a tip for the super.</b> A payment to get the keys or move up the list is illegal however it is phrased. <i>Illegal in New York.</i></li>' +
-            '<li><b>A broker fee when the landlord hired the broker.</b> If they found the agent, they pay the agent. <i>FARE Act, ' + C.LAW.fareActFrom + '.</i></li>' +
+            '<li><b>A broker fee from the landlord’s broker.</b> A broker who represents the landlord, or who posted the listing with the landlord’s permission, cannot charge you. <i>FARE Act, ' + C.LAW.fareActFrom + '.</i></li>' +
           '</ul>' +
           '<p class="insp-fine">VERA reads every listing against these five and says so on the listing itself when one appears. Plenty of small owners ask out of habit rather than malice — you still do not have to pay it, and asking them to put the demand in writing usually ends it.</p>' +
-        '</div>' +
+          '<p class="insp-fine">' + esc(C.LAW.depositReturnRule) + '</p>' +
+        '</div>') +
         '<div class="panel tool"><div class="panel__head"><h2 class="panel__title">Will the paperwork clear you</h2><p class="panel__hint">the 40× convention</p></div>' +
           '<label class="slider"><span>Your annual income <b data-tool-inc-label>' + (toolIncome ? money(toolIncome) : 'drag me') + '</b></span>' +
           '<input type="range" name="vera-tool-income" min="0" max="200000" step="5000" value="' + toolIncome + '" data-tool-income></label>' +
@@ -2291,37 +2336,44 @@
       '</div>' +
 
       '<section class="manual-sec"><h2 class="manual-sec__title">Scam school</h2>' +
-      '<p class="manual-sec__lede">Sixteen tells, learned from other people\'s worst weeks. Flip through them once and the scripts stop working on you.</p>' +
+      '<p class="manual-sec__lede">' + C.TELLS.length + ' tells, learned from other people\'s worst weeks. Flip through them once and the scripts stop working on you.' +
+        (nj ? ' The tells that quote a fee rule or the FARE Act are quoting New York law. In New Jersey the application cap is $' + C.LAW_JERSEY.appFeeMax + ', and New York City’s FARE Act does not apply.' : '') + '</p>' +
       '<div class="telldeck">' + C.TELLS.map(function (t, i) {
         return '<button type="button" class="tell" data-tell="' + i + '" aria-expanded="false"><b>' + esc(t.t) + '</b><span class="tell__body" hidden>' + esc(t.d) + '</span></button>';
       }).join('') + '</div></section>' +
 
       '<section class="manual-sec"><h2 class="manual-sec__title">The viewing checklist</h2>' +
-      '<p class="manual-sec__lede">' + C.CHECKS.length + ' things to check standing in the apartment. Save a listing to your hunt and this list becomes tickable, per listing, remembered.</p>' +
-      C.checkGroups().map(function (g) {
-        return '<div class="cgroup"><h3>' + esc(g) + '</h3><ul>' + C.CHECKS.filter(function (x) { return x.group === g; }).map(function (x) {
+      '<p class="manual-sec__lede">' + checks.length + ' things to check standing in the apartment. The paperwork is ' + stateName + '’s. Save a listing to your hunt and this list becomes tickable, per listing, remembered.</p>' +
+      C.checkGroups(checks).map(function (g) {
+        return '<div class="cgroup"><h3>' + esc(g) + '</h3><ul>' + checks.filter(function (x) { return x.group === g; }).map(function (x) {
           return '<li><b>' + esc(x.label) + '</b><em>' + esc(x.why) + '</em></li>';
         }).join('') + '</ul></div>';
       }).join('') + '</section>' +
 
-      '<section class="manual-sec"><h2 class="manual-sec__title">Verify it yourself</h2>' +
-      '<p class="manual-sec__lede">The chain of proof runs deed → registration → licence → portfolio. Every link is public and free.</p>' +
-      '<div class="vtools">' + C.VERIFY_TOOLS.map(function (v) {
-        var url = trustedURL(v[1], 'citation');
-        return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v[0]) + ' ↗</b><span>' + esc(v[2]) + '</span></a>' : '';
-      }).join('') + '</div></section>' +
+      '<section class="manual-sec"><h2 class="manual-sec__title">Verify it yourself · ' + stateName + '</h2>' +
+      '<p class="manual-sec__lede">' + (nj
+        ? 'The chain of proof runs deed, registration, licence, rent office. Every link is public and free. Open a New Jersey listing and its own town’s rent office comes first.'
+        : 'The chain of proof runs deed, registration, licence, portfolio. Every link is public and free.') + '</p>' +
+      '<div class="vtools">' + manualLinks(C.verifyToolsFor(place)) + '</div></section>' +
 
-      '<section class="manual-sec"><h2 class="manual-sec__title">Read the law itself</h2>' +
+      '<section class="manual-sec"><h2 class="manual-sec__title">Read the law itself · ' + stateName + '</h2>' +
       '<p class="manual-sec__lede">These are the public sources behind the Field Manual. They are a starting point, not legal advice for a specific lease.</p>' +
-      '<div class="vtools" data-legal-sources>' + C.LAW_SOURCES.map(function (source) {
-        var url = trustedURL(source[1], 'citation');
-        return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(source[0]) + ' ↗</b><span>' + esc(source[2]) + '</span></a>' : '';
-      }).join('') + '</div></section>';
+      '<div class="vtools" data-legal-sources>' + manualLinks(C.lawSourcesFor(place)) + '</div></section>';
 
     page.classList.add('is-entered');
 
     /* Sliders update in place on input — a re-render mid-drag destroys the
        input under the pointer and turns the drag into one step per press. */
+    $$('[data-manual-state]', page).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('data-manual-state') === 'nj' ? 'nj' : 'ny';
+        if (next === manualState) return;
+        manualState = next;
+        renderManual(page);
+        var again = $('[data-manual-state="' + next + '"]', page);
+        if (again) again.focus();
+      });
+    });
     var rentEl = $('[data-tool-rent]', page);
     rentEl.addEventListener('input', function () {
       toolRent = +rentEl.value;
@@ -3429,7 +3481,8 @@
     var m = C.moveInMath(l);
     var url = location.origin + location.pathname + '#/listing/' + encodeURIComponent(uid);
     var text = name + ' · ' + money(l.rent) + '/mo · ≈' + money(m.total) + ' to move in' +
-      (t ? ' · ≈' + t.mins + ' min to the subway' : '') + ' · building grade ' + C.stewardOf(l).grade;
+      (t ? ' · ≈' + t.mins + ' min to ' + C.transitRead(l, t).kind : '') +
+      (C.gradeRead(C.stewardOf(l)).graded ? ' · building grade ' + C.stewardOf(l).grade : '');
     if (navigator.share) {
       navigator.share({ title: name + ' · VERA', text: text, url: url }).catch(function () {});
       return;
@@ -3523,9 +3576,9 @@
         '<h3 class="dropcard__name">' + esc(name) + '</h3>' +
         '<p class="dropcard__hood">' + C.icon('pin') + '<span>' + hood + ' · ' + unit + '</span></p>' +
         '<dl class="dropcard__facts">' +
-          factCell('train', 'Subway', t ? '≈' + t.mins + ' min walk' : 'No station matched', t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
+          factCell('train', C.transitRead(l, t).label, t ? '≈' + t.mins + ' min walk' : 'No station matched', t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
           factCell('cash', 'Move-in cash', '≈ ' + money(m.total), esc(m.fee.short)) +
-          factCell('building', 'Building', 'Grade ' + stew.grade + ' · ' + esc(stew.word), stew.score != null ? stew.score + '/100' : 'record thin', 'steward--' + stew.grade) +
+          factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) : 'Not graded', stew.score != null ? stew.score + '/100' : esc(C.gradeRead(stew).note), 'steward--' + stew.grade) +
           factCell('owner', 'Landlord', esc(ownerName), '<span class="tag ' + owner.cls + '">' + owner.label + '</span>') +
         '</dl>' +
         (flaw ? '<p class="dropcard__flaw">' + C.icon('warning') + '<span><b>Check first:</b> ' + esc(flaw) + '</span></p>' : '') +

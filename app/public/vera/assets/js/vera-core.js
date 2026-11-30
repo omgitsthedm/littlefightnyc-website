@@ -24,10 +24,17 @@
       'images.craigslist.org', 'photos.zillowstatic.com',
     ],
     citation: [
-      'a810-bisweb.nyc.gov', 'a836-acris.nyc.gov', 'appext20.dos.ny.gov',
+      'a810-bisweb.nyc.gov', 'a836-acris.nyc.gov', 'ag.ny.gov', 'appext20.dos.ny.gov',
       'geosearch.planninglabs.nyc', 'hcr.ny.gov', 'hpdonline.nyc.gov',
       'huggingface.co', 'portal.311.nyc.gov', 'whoownswhat.justfix.org',
       'www.nyc.gov', 'www.nysenate.gov', 'zola.planning.nyc.gov',
+      /* New Jersey: the state, the two county record rooms, and the nine
+         towns' own rent offices. Every one opened and loaded on 2026-11-28. */
+      'www.nj.gov', 'pub.njleg.gov', 'www-dobi.nj.gov', 'serviceportal.dca.nj.gov', 'evictionguide.dca.nj.gov',
+      'acclaim.hcnj.us', 'bclrs.co.bergen.nj.us', 'rentcontrol.jcnj.org',
+      'jerseycitynj-energovpub.tylerhost.net', 'www.jerseycitynj.gov', 'www.hobokennj.gov',
+      'www.ucnj.com', 'www.westnewyorknj.org', 'www.northbergen.org', 'www.guttenbergnj.org',
+      'www.fortleenj.org', 'www.edgewaternj.org',
     ],
   };
 
@@ -68,22 +75,26 @@
   /* ---------- focus areas ---------- */
 
   var AREAS = [
-    { id: 'dtm', label: 'Downtown MHTN', match: ['lower east side', 'east village', 'alphabet city', 'greenwich village', 'west village', 'soho', 'noho', 'nolita', 'little italy', 'chinatown', 'two bridges', 'tribeca', 'financial district', 'fidi', 'bowery', 'civic center', 'battery park', 'stuyvesant town', 'stuytown', 'gramercy', 'union square', 'flatiron', 'kips bay', 'murray hill'] },
-    { id: 'chelsea', label: 'Chelsea', match: ['chelsea', 'hudson yards', 'meatpacking'] },
-    { id: 'ues', label: 'Upper East Side', match: ['upper east side', 'yorkville', 'lenox hill', 'carnegie hill'] },
-    { id: 'uws', label: 'Upper West Side', match: ['upper west side', 'manhattan valley', 'lincoln square'] },
-    { id: 'harlem', label: 'Harlem', match: ['harlem', 'east harlem', 'spanish harlem', 'south harlem', 'central harlem', 'west harlem', 'manhattanville', 'hamilton heights', 'sugar hill'] },
-    { id: 'gpt', label: 'Greenpoint', match: ['greenpoint'] },
-    { id: 'wburg', label: 'Williamsburg', match: ['williamsburg'] },
-    { id: 'ewburg', label: 'E Williamsburg', match: ['east williamsburg', 'bushwick border'] },
+    { id: 'dtm', borough: 'manhattan', label: 'Downtown MHTN', match: ['lower east side', 'east village', 'alphabet city', 'greenwich village', 'west village', 'soho', 'noho', 'nolita', 'little italy', 'chinatown', 'two bridges', 'tribeca', 'financial district', 'fidi', 'bowery', 'civic center', 'battery park', 'stuyvesant town', 'stuytown', 'gramercy', 'union square', 'flatiron', 'kips bay', 'murray hill'] },
+    { id: 'chelsea', borough: 'manhattan', label: 'Chelsea', match: ['chelsea', 'hudson yards', 'meatpacking'] },
+    { id: 'ues', borough: 'manhattan', label: 'Upper East Side', match: ['upper east side', 'yorkville', 'lenox hill', 'carnegie hill'] },
+    { id: 'uws', borough: 'manhattan', label: 'Upper West Side', match: ['upper west side', 'manhattan valley', 'lincoln square'] },
+    { id: 'harlem', borough: 'manhattan', label: 'Harlem', match: ['harlem', 'east harlem', 'spanish harlem', 'south harlem', 'central harlem', 'west harlem', 'manhattanville', 'hamilton heights', 'sugar hill'] },
+    { id: 'gpt', borough: 'brooklyn', label: 'Greenpoint', match: ['greenpoint'] },
+    { id: 'wburg', borough: 'brooklyn', label: 'Williamsburg', match: ['williamsburg'] },
+    { id: 'ewburg', borough: 'brooklyn', label: 'E Williamsburg', match: ['east williamsburg', 'bushwick border'] },
   ];
 
   function areaOf(l) {
     var h = String(l.neighborhood || '').toLowerCase();
     if (!h) return null;
+    /* Every area sits in one borough. Queens has its own Murray Hill, in
+       Flushing, and it is not Downtown Manhattan. */
+    var region = regionOf(l);
     /* East Williamsburg must win before Williamsburg's substring does */
-    if (h.indexOf('east williamsburg') > -1) return 'ewburg';
+    if (h.indexOf('east williamsburg') > -1) return !region || region === 'brooklyn' ? 'ewburg' : null;
     for (var i = 0; i < AREAS.length; i++) {
+      if (region && region !== AREAS[i].borough) continue;
       for (var j = 0; j < AREAS[i].match.length; j++) {
         if (h.indexOf(AREAS[i].match[j]) > -1) return AREAS[i].id;
       }
@@ -136,11 +147,101 @@
     ['Jefferson St', 'L', 40.7066, -73.9229], ['DeKalb Av', 'L', 40.7037, -73.9181],
   ];
 
+  /* The Staten Island Railway, all 21 stations, from the MTA's own GTFS feed
+     (route SI, read 2026-11-27). The island has no subway. */
+  var ISLAND_STATIONS = [
+    ['St George', 'SI', 40.64375, -74.07364], ['Tompkinsville', 'SI', 40.63695, -74.07483], ['Stapleton', 'SI', 40.62792, -74.07516],
+    ['Clifton', 'SI', 40.62132, -74.0714], ['Grasmere', 'SI', 40.60312, -74.08409], ['Old Town', 'SI', 40.59661, -74.08737],
+    ['Dongan Hills', 'SI', 40.58885, -74.09609], ['Jefferson Av', 'SI', 40.58359, -74.10334], ['Grant City', 'SI', 40.57896, -74.1097],
+    ['New Dorp', 'SI', 40.57348, -74.11721], ['Oakwood Heights', 'SI', 40.56511, -74.12632], ['Bay Terrace', 'SI', 40.5564, -74.13691],
+    ['Great Kills', 'SI', 40.55123, -74.1514], ['Eltingville', 'SI', 40.5446, -74.16457], ['Annadale', 'SI', 40.54046, -74.17822],
+    ['Huguenot', 'SI', 40.53367, -74.19179], ['Prince\'s Bay', 'SI', 40.52551, -74.20006], ['Pleasant Plains', 'SI', 40.52241, -74.21785],
+    ['Richmond Valley', 'SI', 40.51963, -74.22914], ['Arthur Kill', 'SI', 40.51658, -74.2421], ['Tottenville', 'SI', 40.51276, -74.25196],
+  ];
+
+  /* Rail in the nine covered New Jersey towns: PATH from the Port Authority's
+     GTFS feed, the Hudson-Bergen Light Rail from NJ TRANSIT's own GIS layer
+     (both read 2026-11-27). Fort Lee, Edgewater, Guttenberg and West New York
+     have no station of their own. Same list the engine vendors. */
+  var JERSEY_STATIONS = [
+    ['Hoboken', 'PATH', 40.73586, -74.02922], ['Journal Square', 'PATH', 40.73301, -74.06289], ['Newport', 'PATH', 40.72699, -74.03383],
+    ['Grove Street', 'PATH', 40.71966, -74.04245], ['Exchange Place', 'PATH', 40.71676, -74.03238], ['Tonnelle Avenue', 'HBLR', 40.78733, -74.03126],
+    ['Bergenline Avenue', 'HBLR', 40.7826, -74.0229], ['Port Imperial', 'HBLR', 40.77598, -74.0128], ['Lincoln Harbor', 'HBLR', 40.76141, -74.024],
+    ['9th Street-Congress Street', 'HBLR', 40.74889, -74.03851], ['2nd Street', 'HBLR', 40.74175, -74.04281], ['Hoboken Terminal', 'HBLR', 40.73406, -74.0292],
+    ['Newport', 'HBLR', 40.72683, -74.03623], ['Harsimus Cove', 'HBLR', 40.72269, -74.03729], ['Harborside', 'HBLR', 40.71892, -74.03411],
+    ['Exchange Place', 'HBLR', 40.71603, -74.03409], ['Jersey Avenue', 'HBLR', 40.71499, -74.04848], ['West Side Avenue', 'HBLR', 40.71457, -74.08759],
+    ['Marin Boulevard', 'HBLR', 40.71444, -74.04325], ['Essex Street', 'HBLR', 40.71285, -74.03608], ['Martin Luther King Drive', 'HBLR', 40.71211, -74.07734],
+    ['Garfield Avenue', 'HBLR', 40.71058, -74.0711], ['Liberty State Park', 'HBLR', 40.71038, -74.05581], ['Richard Street', 'HBLR', 40.69916, -74.07864],
+    ['Danforth Avenue', 'HBLR', 40.69237, -74.08727],
+  ];
+
+  /* ---------- where a listing is ---------- */
+
+  /* The feed's borough is written by the engine from the listing's own map
+     pin, so it can be read here as fact. A New Jersey listing carries borough
+     "New Jersey" and its town as the neighborhood. */
+  var REGIONS = [
+    { id: 'manhattan', label: 'Manhattan' }, { id: 'brooklyn', label: 'Brooklyn' }, { id: 'queens', label: 'Queens' },
+    { id: 'bronx', label: 'The Bronx' }, { id: 'staten_island', label: 'Staten Island' }, { id: 'jersey', label: 'Jersey shore' },
+  ];
+  var JERSEY_TOWNS = ['Jersey City', 'Hoboken', 'Weehawken', 'Union City', 'West New York', 'Guttenberg', 'North Bergen', 'Edgewater', 'Fort Lee'];
+
+  function regionOf(l) {
+    var b = String((l && l.borough) || '').trim().toLowerCase();
+    if (b === 'manhattan' || b === 'brooklyn' || b === 'queens') return b;
+    if (b === 'bronx' || b === 'the bronx') return 'bronx';
+    if (b === 'staten island') return 'staten_island';
+    if (b === 'new jersey' || b === 'nj') return 'jersey';
+    return null;
+  }
+
+  function isJersey(l) { return regionOf(l) === 'jersey'; }
+
+  /* ---------- the nearest station ---------- */
+
+  /* A straight line does not see water. Measured that way, a listing beside
+     Hoboken Terminal is 2.1 km from Houston St on the 1 train, and a listing
+     on Staten Island's east shore can be nearer to Bay Ridge than to any
+     station on the island. Nobody walks either one. So the stations a listing
+     may be matched to are chosen by the shore it stands on:
+
+       New Jersey      PATH and the Hudson-Bergen Light Rail
+       Staten Island   the Staten Island Railway
+       everywhere else the subway */
+  function stationPool(l) {
+    var region = regionOf(l);
+    if (region === 'jersey') return JERSEY_STATIONS;
+    if (region === 'staten_island') return ISLAND_STATIONS;
+    return STATIONS;
+  }
+
+  var FALLBACK_REACH_METERS = 3200;
+  /* PATH is the train to Manhattan. Within a twenty-minute straight line it
+     is named even when a light rail stop is a block closer. */
+  var PATH_PREFERRED_METERS = 1600;
+  /* Two systems under one roof: Hoboken Terminal, Newport, Exchange Place. */
+  var SAME_COMPLEX_METERS = 350;
+
+  function metersBetween(lat, lng, lat2, lng2) {
+    var dy = (lat - lat2) * 111320;
+    var dx = (lng - lng2) * 111320 * Math.cos(lat * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function nearestIn(lat, lng, pool) {
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < pool.length; i++) {
+      var d = metersBetween(lat, lng, pool[i][2], pool[i][3]);
+      if (d < bestD) { bestD = d; best = pool[i]; }
+    }
+    return { station: best, meters: bestD };
+  }
+
   var transitCache = {};
 
   function nearestStation(l) {
     /* the engine's GTFS-derived read wins when published — 496 stations
-       and true line sets beat this file's 95-station fallback table */
+       and true line sets beat this file's fallback tables */
     if (l && l.transit && l.transit.station) {
       return { name: l.transit.station, lines: (l.transit.lines || []).join(' '), meters: null, mins: +l.transit.walk_mins || 1, published: true };
     }
@@ -148,24 +249,61 @@
     var key = l.listing_uid || (l.latitude + ',' + l.longitude);
     if (transitCache[key] !== undefined) return transitCache[key];
     var lat = +l.latitude, lng = +l.longitude;
-    var cosLat = Math.cos(lat * Math.PI / 180);
-    var best = null, bestD = Infinity;
-    for (var i = 0; i < STATIONS.length; i++) {
-      var s = STATIONS[i];
-      var dy = (lat - s[2]) * 111320;
-      var dx = (lng - s[3]) * 111320 * cosLat;
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (d < bestD) { bestD = d; best = s; }
+    var pool = stationPool(l);
+    var pick = nearestIn(lat, lng, pool);
+    var lines = pick.station ? pick.station[1] : '';
+    if (pool === JERSEY_STATIONS && pick.station) {
+      var path = nearestIn(lat, lng, pool.filter(function (s) { return s[1] === 'PATH'; }));
+      if (path.station && path.meters <= PATH_PREFERRED_METERS) pick = path;
+      var systems = [pick.station[1]];
+      pool.forEach(function (s) {
+        if (systems.indexOf(s[1]) === -1 && metersBetween(pick.station[2], pick.station[3], s[2], s[3]) <= SAME_COMPLEX_METERS) systems.push(s[1]);
+      });
+      lines = systems.join(' ');
     }
-    var out = best && bestD < 3200 ? { name: best[0], lines: best[1], meters: Math.round(bestD), mins: Math.max(1, Math.round(bestD / 80)) } : null;
+    var out = pick.station && pick.meters < FALLBACK_REACH_METERS
+      ? { name: pick.station[0], lines: lines, meters: Math.round(pick.meters), mins: Math.max(1, Math.round(pick.meters / 80)) }
+      : null;
     transitCache[key] = out;
     return out;
   }
 
+  /* PATH, the light rail and the Staten Island Railway are whole systems, not
+     lettered subway lines, so they are drawn as a worded tag and never as a
+     coloured bullet. */
+  var SYSTEM_TAGS = { PATH: 'PATH', HBLR: 'Light Rail', SI: 'SIR' };
+  /* The tag is short; the spoken name is whole. */
+  var SYSTEM_NAMES = { PATH: 'PATH train', HBLR: 'Hudson-Bergen Light Rail', SI: 'Staten Island Railway' };
+
   function lineBullets(lines) {
     return String(lines || '').split(/\s+/).filter(Boolean).slice(0, 6).map(function (ln) {
-      return '<i class="bul" style="background:' + (LINE_COLORS[ln] || '#555') + '">' + ln + '</i>';
+      if (SYSTEM_TAGS[ln]) return '<i class="bul bul--system" role="img" aria-label="' + SYSTEM_NAMES[ln] + '">' + SYSTEM_TAGS[ln] + '</i>';
+      return '<i class="bul" style="background:' + (LINE_COLORS[ln] || '#555') + '">' + esc(ln) + '</i>';
     }).join('');
+  }
+
+  /* What to call the thing at the end of the walk: "3 min to the subway",
+     "6 min to PATH". */
+  function stationKind(station) {
+    var lines = String((station && station.lines) || '').split(/\s+/);
+    if (lines.indexOf('PATH') > -1) return 'PATH';
+    if (lines.indexOf('HBLR') > -1) return 'the light rail';
+    if (lines.indexOf('SI') > -1) return 'the Staten Island Railway';
+    return 'the subway';
+  }
+
+  /* The same answer for a row heading and a sentence, read from the station
+     when it names its system and from the listing's own shore when it does
+     not. A New Jersey or Staten Island home is never told "Subway". */
+  function transitRead(l, station) {
+    var lines = String((station && station.lines) || '').split(/\s+/);
+    if (lines.indexOf('PATH') > -1) return { label: 'PATH', kind: 'PATH' };
+    if (lines.indexOf('HBLR') > -1) return { label: 'Light rail', kind: 'the light rail' };
+    if (lines.indexOf('SI') > -1) return { label: 'SIR', kind: 'the Staten Island Railway' };
+    var region = regionOf(l);
+    if (region === 'jersey') return { label: 'Rail', kind: 'the train' };
+    if (region === 'staten_island') return { label: 'SIR', kind: 'the Staten Island Railway' };
+    return { label: 'Subway', kind: 'the subway' };
   }
 
   /* ---------- listing lenses ---------- */
@@ -229,7 +367,7 @@
   }
 
   function hasMatchedRecord(l) {
-    return /^(matched|verified)/.test(String((l && l.verification_status) || '').toLowerCase());
+    return l && l.record_evidence_version === 2 && /^(matched|verified)/.test(String((l && l.verification_status) || '').toLowerCase());
   }
 
   function needsVerify(l) {
@@ -317,6 +455,7 @@
   function isFullFit(l) {
     var rec = String(l.recommendation || '').toLowerCase();
     if (rec !== 'pursue' && rec !== 'pursue cautiously') return false;
+    if (isScam(l) || (!isJersey(l) && (!hasMatchedRecord(l) || l.hpd_risk_score == null || l.dob_risk_score == null))) return false;
     if ((+l.overall_score || 0) < FIT.minScore) return false;
     var a = authenticity(l);
     if (a == null || a < FIT.minConfidence) return false;
@@ -335,6 +474,7 @@
     if (rec === 'manual review') return 'needs a human read';
     if ((+l.rent || 0) > FIT.maxRent) return 'over budget';
     if (!(+l.rent)) return 'no honest price';
+    if (!isJersey(l) && (!hasMatchedRecord(l) || l.hpd_risk_score == null || l.dob_risk_score == null)) return 'unverified';
     if ((+l.hpd_risk_score || 0) >= FIT.maxHpd || (+l.dob_risk_score || 0) >= FIT.maxDob) return 'building record';
     if ((authenticity(l) || 0) < FIT.minConfidence) return 'unverified';
     if ((+l.overall_score || 0) < FIT.minScore) return 'below the bar';
@@ -359,7 +499,22 @@
     return { src: 'HPD', url: 'https://hpdonline.nyc.gov/' };
   }
 
+  function stewardUnknown(why) {
+    return { grade: '?', word: 'unproven', score: null, failures: [], strengths: [], known: 0, sources: [], unknownWhy: why };
+  }
+
   function stewardOf(l) {
+    /* A grade is a judgment about one identified building, so it needs one.
+       When no record matched, the feed still carries numbers: the engine's
+       neutral placeholders (HPD 50, DOB 45, zero counts). Read as evidence
+       they made every unidentified building a "B, looked after, 72/100 from
+       5 city records": 209 of the 228 listings in the 2026-11-26 edition.
+       No matched record means no grade. New Jersey has no open violation
+       record at all, so its buildings are never graded. */
+    if (isJersey(l)) return stewardUnknown('New Jersey publishes no open violation record');
+    if (!hasMatchedRecord(l)) return stewardUnknown('no building record matched this listing');
+
+    if ([l.hpd_risk_score, l.serious_open_violations, l.heat_hot_water_complaints_3y, l.bedbug_reports_3y, l.litigation_count_3y, l.dob_risk_score].some(function (v) { return v == null; })) return stewardUnknown('partial records');
     var known = 0;
     var score = 100;
     var failures = [];
@@ -372,8 +527,8 @@
     if (hpd != null) {
       known++;
       score -= Math.min(45, (+hpd) * 0.45);
-      if (+hpd >= 65) fail('a heavy open-violation file', 'hpd');
-      else if (+hpd < 25) good('a clean violation record', 'hpd');
+      if (+hpd >= 65) fail('a high housing-risk score', 'hpd');
+      else if (+hpd < 25) good('a low housing-risk score', 'hpd');
     }
     var sv = +l.serious_open_violations || 0;
     if (l.serious_open_violations != null) {
@@ -389,7 +544,7 @@
     var bb = +l.bedbug_reports_3y || 0;
     if (l.bedbug_reports_3y != null) {
       known++;
-      if (bb > 0) { score -= Math.min(14, bb * 7); fail(bb + ' bedbug filing' + (bb > 1 ? 's' : ''), 'hpd'); }
+      if (bb > 0) { score -= Math.min(14, bb * 7); fail(bb + ' bedbug report' + (bb > 1 ? 's' : ''), '311'); }
     }
     var lit = +l.litigation_count_3y || 0;
     if (l.litigation_count_3y != null) {
@@ -400,19 +555,43 @@
     if (dob != null) {
       known++;
       score -= Math.min(12, (+dob) * 0.12);
-      if (+dob >= 65) fail('an ugly DOB complaint file', 'dob');
+      if (+dob >= 65) fail('a high housing-violation burden', 'hpd');
     }
 
-    if (!known) return { grade: '?', word: 'unproven', score: null, failures: [], strengths: [], known: 0, sources: [] };
+    if (!known) return stewardUnknown('the matched record carries no figures');
     score = Math.max(0, Math.round(score));
     var grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'E';
     var word = grade === 'A' ? 'a keeper' : grade === 'B' ? 'looked after' : grade === 'C' ? 'middling care' : grade === 'D' ? 'neglect showing' : 'they let it rot';
-    var srcs = [];
-    failures.concat(strengths).forEach(function (x) { if (srcs.indexOf(x.src) === -1) srcs.push(x.src); });
+    var srcs = ['HPD', '311'];
     return { grade: grade, word: word, score: score, failures: failures.slice(0, 3), strengths: strengths.slice(0, 2), known: known, sources: srcs };
   }
 
   function stewardText(list) { return list.map(function (x) { return x.t; }).join('; '); }
+
+  /* How a grade is said. No grade reads "Not graded" with its reason: never
+     a blank, and never something that could pass for a low mark. */
+  function gradeRead(stew) {
+    if (stew && stew.score != null && stew.grade && stew.grade !== '?') return { graded: true, label: 'Grade ' + stew.grade, note: stew.word };
+    return { graded: false, label: 'Not graded', note: (stew && stew.unknownWhy) || 'no building record to grade' };
+  }
+
+  /* A risk number means something only on a matched New York building.
+     Anywhere else the feed's figure is a placeholder or missing, so it reads
+     as no score. Display and sorting only: the gate reads the feed itself. */
+  function riskScore(l, key) {
+    if (!l || isJersey(l) || !hasMatchedRecord(l)) return null;
+    var v = l[key];
+    return v == null || v === '' || !isFinite(+v) ? null : +v;
+  }
+
+  /* Column sorting: a missing value goes last whichever way the column runs. */
+  function compareNilLast(a, b, dir) {
+    var an = a == null || a === '' || (typeof a === 'number' && isNaN(a));
+    var bn = b == null || b === '' || (typeof b === 'number' && isNaN(b));
+    if (an || bn) return an && bn ? 0 : an ? 1 : -1;
+    if (typeof a === 'string' || typeof b === 'string') return String(a).localeCompare(String(b)) * dir;
+    return ((+a) - (+b)) * dir;
+  }
 
   /* Spatial facts — never invent; parse only what the record states. */
   function spatialLine(l) {
@@ -439,12 +618,13 @@
     if (!a) return null;
     /* "230 e second st apt d" → "East Second Street" */
     a = a.replace(/\b(apt|unit|#|fl|floor|ste)\b.*$/, '').trim();
-    a = a.replace(/^\d+[\s-]*/, '');
+    a = a.replace(/^\d+(?:-\d+)?[a-z]?\s+/, '');
     a = a.replace(/\be\b/g, 'east').replace(/\bw\b/g, 'west').replace(/\bn\b/g, 'north').replace(/\bs\b/g, 'south');
     a = a.replace(/\bst\b/g, 'street').replace(/\bave?\b/g, 'avenue').replace(/\bblvd\b/g, 'boulevard').replace(/\brd\b/g, 'road').replace(/\bpl\b/g, 'place');
     a = a.replace(/\b(\d+)(st|nd|rd|th)?\b/g, function (m, d) { return ORDINALS[d] || m; });
     a = a.trim();
-    return a ? titleCase(a) : null;
+    /* A bare number ("319") is a fragment, not a street. It is never used as a place name. */
+    return a && /[a-z]/.test(a) ? titleCase(a) : null;
   }
 
   function charName(l) {
@@ -468,35 +648,66 @@
     depositMaxMonths: 1,
     appFeeMax: 20,
     depositReturnDays: 14,
+    /* General Obligations Law 7-108(1-a)(e), and 7-107(6) for stabilized units. */
+    depositReturnRule: 'In New York the landlord has 14 days after you move out to return the deposit with an itemized list of anything kept, or loses the right to keep any of it. Rent-controlled apartments and some older stabilized leases follow different rules.',
     fareActFrom: 'June 11, 2025',
     guarantorTypicalPct: 0.9,
     incomeRuleX: 40,
     guarantorRuleX: 80,
   };
 
+  /* New Jersey is a different state with its own numbers. From the state's
+     Truth in Renting guide (NJ DCA, updated 4 Aug 2025) and the statutes it
+     cites: a deposit of at most one and a half months' rent (N.J.S.A.
+     46:8-21.2), returned with its interest within 30 days after the tenancy
+     ends (46:8-21.1). The FARE Act is New York City law and stops at the river.
+     Since May 1, 2026 an application fee, screening included, is capped at
+     $50 (P.L.2025, c.405; N.J.S.A. 46:8-18.1). The cap leaves out one- and
+     two-family houses and licensed agents who are not the landlord, and the
+     state adjusts it for inflation each January from 2027: re-check
+     appFeeMax against the Division of Consumer Affairs' posted figure then. */
+  var LAW_JERSEY = {
+    depositMaxMonths: 1.5,
+    depositReturnDays: 30,
+    depositReturnRule: 'In New Jersey the deposit comes back with its interest, less any itemized deductions, within 30 days after the lease ends. If a fire, flood, condemnation or evacuation forced you out, it is due within 5 business days.',
+    appFeeMax: 50,
+    appFeeFrom: 'May 1, 2026',
+  };
+
   /* What the listing itself says about a broker fee. VERA repeats the
-     listing and never assumes the fee away: under the FARE Act the party who
-     hired the broker pays, so a listed fee is a question, not a verdict. */
+     listing and never assumes the fee away: under the FARE Act a broker who
+     represents the landlord or posted the listing cannot charge the tenant,
+     so a listed fee is a question, not a verdict. */
   function feeState(l) {
     var s = String((l && l.fee_status) || '').toLowerCase().replace(/[_-]+/g, ' ').trim();
+    var jersey = isJersey(l);
     if (s === 'no fee' || s === 'none') return { id: 'none', short: 'listing says no broker fee', row: '$0', rowNote: 'the listing says no fee' };
-    if (s === 'fee' || s === 'broker fee') return { id: 'listed', short: 'broker fee listed: ask who hired the broker', row: 'Listed', rowNote: 'FARE Act: not yours to pay if the landlord hired the broker' };
+    if (s === 'fee' || s === 'broker fee') {
+      return jersey
+        ? { id: 'listed', short: 'broker fee listed: ask how much', row: 'Listed', rowNote: 'New York’s FARE Act stops at the river. Ask who pays the broker, and get it in writing.' }
+        : { id: 'listed', short: 'broker fee listed: ask who the broker works for', row: 'Listed', rowNote: 'FARE Act: not yours to pay if the broker works for the landlord or posted the listing' };
+    }
     return { id: 'unknown', short: 'broker fee not stated: ask', row: 'Not stated', rowNote: 'ask before you pay anything' };
   }
 
   function moveInMath(l) {
     var rent = +l.rent || 0;
-    var deposit = rent * LAW.depositMaxMonths;
+    var jersey = isJersey(l);
+    var deposit = rent * (jersey ? LAW_JERSEY.depositMaxMonths : LAW.depositMaxMonths);
+    /* Each state caps what applying can cost: $20 for screening in New York,
+       $50 for the whole application in New Jersey. The cap is what is counted. */
+    var appFee = rent ? (jersey ? LAW_JERSEY.appFeeMax : LAW.appFeeMax) : 0;
     var vera = rent + deposit;              /* the lawful core; a broker fee is never added in */
     /* 15% of a year's rent, the old New York custom. */
     var brokerWorld = Math.round(rent * 12 * 0.15);
     var fee = feeState(l);
     return {
       fee: fee,
+      jersey: jersey,
       rent: rent,
       deposit: deposit,
-      appFee: rent ? LAW.appFeeMax : 0,
-      total: vera + (rent ? LAW.appFeeMax : 0),
+      appFee: appFee,
+      total: vera + appFee,
       brokerWorld: brokerWorld,
       saved: fee.id === 'none' ? brokerWorld : 0,
       annualIncomeNeeded: rent * LAW.incomeRuleX,
@@ -534,12 +745,33 @@
     { id: 'rider', group: 'Paper', label: 'If it may be stabilized, ask for the rent-stabilization rider', why: 'A stabilized vacancy or renewal lease must include the state rider. Missing it is a reason to verify the unit — not proof that the unit is unregulated.' },
     { id: 'stab', group: 'Paper', label: 'Ask the outgoing tenant for the rent history', why: 'HCR treats rent histories as confidential: it releases them to the legal tenant, owner, or an authorized representative. The history is mailed to the apartment, so an outgoing tenant can share theirs; once you are the legal tenant, request your own.' },
     { id: 'oddrent', group: 'Paper', label: 'Ask how the rent was set', why: 'An exact dollar-and-cent amount does not establish rent regulation. Ask about the unit’s status and check the lease, rider, and available rent history.' },
-    { id: 'lease', group: 'Paper', label: 'Read who pays the broker, in writing', why: 'Under the FARE Act, a landlord-hired broker cannot bill you a fee. Ask who hired the broker, get the fee terms in writing, and keep them with the lease.' },
+    { id: 'lease', group: 'Paper', label: 'Read who pays the broker, in writing', why: 'Under New York City’s FARE Act, a broker who represents the landlord or posted the listing cannot bill you a fee. Ask who the broker works for, get the fee terms in writing, and keep them with the lease.' },
   ];
 
-  function checkGroups() {
+  /* The same walk-through for a New Jersey apartment. The rooms are the same;
+     the paperwork is not. DOB, HCR's rent rider and the FARE Act are New York
+     law, so the Paper group swaps them for New Jersey's own rules. Every line
+     is drawn from the state's Truth in Renting guide (NJ DCA, updated
+     4 Aug 2025). The nine covered towns all have rent control ordinances,
+     per the state's 2026 rent control survey. */
+  var JERSEY_PAPER = [
+    { id: 'nj-legal', group: 'Paper', label: 'Is it a legal unit? (basement especially)', why: 'Ask the town’s building department whether this apartment is approved as a home. An illegal conversion may be unsafe; get qualified advice about your rights.' },
+    { id: 'nj-register', group: 'Paper', label: 'Ask for the landlord registration statement', why: 'New Jersey landlords must give each tenant a written registration statement naming the owner, the managing agent and an emergency contact, and post it in the building. Owner-occupied two-family homes are exempt.' },
+    { id: 'nj-rent', group: 'Paper', label: 'Ask whether the town’s rent control covers it', why: 'Every town VERA covers on this shore has a rent control ordinance, each with its own exemptions. The town’s rent office can tell you whether this unit is covered.' },
+    { id: 'nj-deposit', group: 'Paper', label: 'Get the deposit’s bank in writing', why: 'The deposit is capped at one and a half months’ rent. Within 30 days the landlord must tell you in writing which bank holds it, the type of account and the interest rate. Owner-occupied two- and three-family homes can be exempt.' },
+    { id: 'nj-flood', group: 'Paper', label: 'Ask whether it floods', why: 'Ask in writing whether the home is in a flood zone and whether it has flooded. New Jersey requires many landlords to disclose a flood zone before you sign.' },
+    { id: 'nj-lead', group: 'Paper', label: 'Built before 1978? Ask about lead paint', why: 'New Jersey requires most rentals built before 1978 to be inspected for lead paint hazards or treated for them, and federal law puts a lead disclosure form in the lease. Ask what was done and when.' },
+    { id: 'nj-truth', group: 'Paper', label: 'Ask for the Truth in Renting guide', why: 'In most buildings of three or more homes, the landlord must give every tenant the state’s Truth in Renting guide. It sets out your rights in New Jersey.' },
+    { id: 'nj-lease', group: 'Paper', label: 'Read who pays the broker, in writing', why: 'New York’s FARE Act does not reach New Jersey. Ask who the broker works for, who pays the fee and how much, and get it in writing before you sign.' },
+  ];
+  var NEW_YORK_PAPER_IDS = ['legal', 'rider', 'stab', 'oddrent', 'lease'];
+  var CHECKS_JERSEY = CHECKS.filter(function (c) { return NEW_YORK_PAPER_IDS.indexOf(c.id) === -1; }).concat(JERSEY_PAPER);
+
+  function checksFor(l) { return isJersey(l) ? CHECKS_JERSEY : CHECKS; }
+
+  function checkGroups(list) {
     var g = [], seen = {};
-    CHECKS.forEach(function (c) { if (!seen[c.group]) { seen[c.group] = 1; g.push(c.group); } });
+    (list || CHECKS).forEach(function (c) { if (!seen[c.group]) { seen[c.group] = 1; g.push(c.group); } });
     return g;
   }
 
@@ -553,12 +785,12 @@
     { t: 'One phone number, thirty listings', d: 'Search the phone number and email for other listings. Conflicting names or details are reasons to check further, not proof of fraud on their own.', k: 'who' },
     { t: 'A lease that looks completely legitimate', d: 'An electronic signature service does not prove ownership of an apartment. Confirm the unit, the person offering it, and their authority before signing or paying.', k: 'paper' },
     { t: '"I am out of the country"', d: 'If the owner is away, ask who can show the exact unit and prove they are allowed to rent it. Verify that person through a separate contact before sending money.', k: 'story' },
-    { t: 'Extra money before the tenancy', d: 'For a standard residential rental, the landlord cannot demand an extra holding, good-faith, reservation, or key fee before or at the beginning of the tenancy. Lawful rent and up to one month of security may still be due under the lease. Get every amount itemized and reject off-the-books extras.', k: 'law' },
+    { t: 'Extra money before the tenancy', d: 'In New York, for a standard residential rental, the landlord cannot demand an extra holding, good-faith, reservation, or key fee before or at the beginning of the tenancy. Lawful rent and up to one month of security may still be due under the lease. Get every amount itemized and reject off-the-books extras.', k: 'law' },
     { t: 'Zelle, Venmo, wire, gift cards', d: 'Verify the recipient and rental before sending money. Check the payment service’s recovery rules. Pressure to pay by gift card or another hard-to-recover method is a reason to stop and investigate.', k: 'money' },
-    { t: '"You hired me by emailing me"', d: 'The FARE Act bars making a rental depend on hiring a broker. A broker who posts a listing is presumed to have the landlord’s permission, though that presumption can be challenged. Ask for the fee terms in writing.', k: 'law' },
-    { t: 'A cheaper rent with a bigger fee', d: 'Ask for the gross rent, every fee, and who hired the broker in writing. A lower advertised rent does not make an otherwise unlawful broker fee lawful. Check the terms with DCWP or a qualified adviser.', k: 'law' },
-    { t: 'An application fee over $20', d: 'For a standard residential rental, credit and background checks are limited to the actual cost or $20, whichever is less. A qualifying report from the last 30 days waives that fee. The law has exceptions, including certain co-op ownership applications; check the source for your situation.', k: 'law' },
-    { t: 'A tip for the super', d: 'For a standard residential rental, a required extra payment to receive the keys may violate the fee rules. Ask for every charge in writing and check it against the official guidance.', k: 'law' },
+    { t: '"You hired me by emailing me"', d: 'New York City’s FARE Act bars making a rental depend on hiring a broker. A broker who posts a listing is presumed to have the landlord’s permission, though that presumption can be challenged. Ask for the fee terms in writing.', k: 'law' },
+    { t: 'A cheaper rent with a bigger fee', d: 'Ask for the gross rent, every fee, and who the broker works for in writing. In New York City, a lower advertised rent does not make an otherwise unlawful broker fee lawful: check the terms with DCWP or a qualified adviser.', k: 'law' },
+    { t: 'An application fee over $20', d: 'In New York, for a standard residential rental, credit and background checks are limited to the actual cost or $20, whichever is less. A qualifying report from the last 30 days waives that fee. The law has exceptions, including certain co-op ownership applications; check the source for your situation. In New Jersey the whole application, screening included, is capped at $50, except in one- and two-family houses or when a licensed agent who is not the landlord charges it.', k: 'law' },
+    { t: 'A tip for the super', d: 'In New York, for a standard residential rental, a required extra payment to receive the keys may violate the fee rules. Ask for every charge in writing and check it against the official guidance.', k: 'law' },
     { t: '"Let us just talk on the phone"', d: 'A phone call can be useful, but ask for the agreed rent, fees, and promises in writing. Save the reply with the listing and lease.', k: 'paper' },
     { t: 'Days on market reset to three', d: 'Compare the address, unit number, photos, and older listings. A new posting date may not show how long the apartment has been offered. Ask about any conflicting details.', k: 'dupe' },
     { t: 'The listing is already rented', d: 'A listing can stay online after a unit is rented. Confirm the exact unit and availability before arranging a viewing or sending an application.', k: 'dupe' },
@@ -573,41 +805,48 @@
      ================================================================ */
 
   function protections(l) {
+    /* All three are New York law. They say nothing about an apartment in New Jersey. */
+    if (isJersey(l)) return [];
     var units = +l.unit_count || null;
     var stab = !!l.official_rent_stabilized_list_hit || String(l.rent_stabilized_signal || '').toLowerCase() === 'likely';
     var out = [];
 
+    /* Real Property Law 211(3), 214 and 216. Coverage turns on the owner's
+       whole portfolio and on the unit, so a small building is unknown, never
+       "out", from a listing alone. */
     out.push({
       name: 'Good Cause Eviction',
-      gives: 'a right to renew, a cap on increases, and no no-cause non-renewal',
-      state: units == null ? 'unknown' : units <= 10 ? 'likely out' : 'likely in',
+      gives: 'a right to stay and renew unless the landlord has a legal reason, and a yearly limit on rent increases that a landlord must justify in court to go past',
+      state: units != null && units > 10 ? 'likely in' : 'unknown',
       why: units == null
-        ? 'Turns on whether the owner holds more than ten units statewide — not how big this building is. VERA cannot confirm the portfolio from this listing alone.'
+        ? 'Coverage turns on the owner as much as the building. Exempt are landlords whose owners hold ten or fewer units in the state, owner-occupied buildings of ten or fewer units, rent-regulated units, condos and co-ops, buildings first occupied in 2009 or later, and high-rent units. VERA cannot confirm those from this listing.'
         : units <= 10
-          ? 'Owners of ten or fewer units statewide are exempt. A small owner-direct building is very often exactly that.'
-          : 'Buildings this size usually sit inside coverage, unless the owner qualifies some other way.',
+          ? 'A building this small can fall outside Good Cause, but size alone does not decide it. It is exempt if the owner lives in it, or if everyone behind the owner holds ten or fewer units in the state.'
+          : 'This building is too big for the small-landlord and owner-occupied exemptions. It can still fall outside if the unit is rent-regulated, a condo or co-op, in a building first occupied in 2009 or later, or above the high-rent line.',
     });
 
+    /* The Rent Guidelines Board's building lists show only that a building
+       has at least one stabilized unit, so a hit is "possible" for this one. */
     out.push({
       name: 'Rent stabilization',
-      gives: 'a registered legal rent, guaranteed renewals, and board-set increases',
-      state: stab ? 'likely in' : units != null && units < 6 ? 'likely out' : 'unknown',
+      gives: 'a registered legal rent, a right to renew, and increases set by the Rent Guidelines Board',
+      state: stab ? 'possible' : units != null && units < 6 ? 'likely out' : 'unknown',
       why: stab
-        ? 'Signals point to a stabilized unit — which is the prize. HCR releases rent history only to the legal tenant, owner, or an authorized representative, and mails it to the apartment. Ask the outgoing tenant to share theirs; once you are the legal tenant, request your own. Ask for the required stabilization rider before you sign.'
+        ? 'Signals point to a stabilized building. The official lists name buildings with at least one stabilized apartment, not which apartments, so treat this unit as possible, not confirmed. HCR releases rent history only to the legal tenant, owner, or an authorized representative, and mails it to the apartment. Ask the outgoing tenant to share theirs; once you are the legal tenant, request your own. Ask for the required stabilization rider before you sign.'
         : units != null && units < 6
           ? 'Fewer than six units makes ordinary stabilization less likely, not impossible. Newer buildings can be regulated through tax benefits or other programs, so verify the unit before treating it as unregulated.'
           : 'Unit count is unconfirmed, so stabilization cannot be ruled in or out from the listing.',
     });
 
+    /* The city's old carve-out for buildings of five units or fewer is gone.
+       The Commission on Human Rights: most rentals are covered "regardless of
+       number of units in the property", with exceptions for small
+       owner-occupied buildings and units that are not publicly advertised. */
     out.push({
       name: 'Source-of-income protection',
-      gives: 'the right not to be refused for using a voucher',
-      state: units == null ? 'unknown' : units <= 5 ? 'likely out' : 'likely in',
-      why: units == null
-        ? 'Coverage depends on the size of the accommodation, which this listing does not state.'
-        : units <= 5
-          ? 'The city human-rights law carves out accommodations of five units or fewer.'
-          : 'Buildings above the carve-out are covered.',
+      gives: 'the right not to be turned away for paying with a voucher or other lawful income',
+      state: 'likely in',
+      why: 'City law covers most rentals whatever the size of the building. The exceptions are small owner-occupied buildings and units that were never publicly advertised.',
     });
 
     return out;
@@ -634,10 +873,112 @@
     ['NYS tenant rights guide', 'https://ag.ny.gov/publications/residential-tenants-rights-guide', 'Security deposits, return deadlines, and the distinction between regulated and non-regulated units.'],
     ['NYS fee and screening rule', 'https://www.nysenate.gov/legislation/laws/RPP/238-A', 'Application, screening, and pre-tenancy payment limits in Real Property Law §238-a.'],
     ['NYC broker-fee rule', 'https://www.nyc.gov/site/dca/about/FAQ-Broker-Fees.page', 'DCWP’s current FARE Act guidance and complaint path.'],
+    ['NYC source-of-income protection', 'https://www.nyc.gov/site/cchr/media/source-of-income.page', 'The Commission on Human Rights on who is covered and how to report a refusal.'],
     ['HCR rent-history access', 'https://hcr.ny.gov/most-common-rent-regulation-issues-tenants', 'Who can obtain a rent history and how HCR delivers it.'],
     ['HCR lease rider', 'https://hcr.ny.gov/fact-sheet-2', 'The required rider/addendum for stabilized vacancy and renewal leases.'],
     ['NYC stabilization guide', 'https://www.nyc.gov/pl/main/services/rent-increase-guide', 'Why building age and size are clues, not a complete status determination.'],
   ];
+
+  /* New Jersey has no HPD, DOB, ACRIS or 311. Its chain of proof runs through
+     the state licence search, the county deed room, the state's building
+     registry and the town's rent office. Every link opened and loaded on
+     2026-11-28. */
+  var VERIFY_TOOLS_JERSEY = [
+    ['NJ licence check', 'https://www-dobi.nj.gov/DOBI_LicSearch/recSearch.jsp', 'Every real estate agent and brokerage in New Jersey holds a state licence. Search the name before you send anything.'],
+    ['NJ building registry', 'https://serviceportal.dca.nj.gov/ultra-bhi-home/ultra-bhi-propertysearch/', 'For buildings of three or more homes: the registered owner and managing agent, and the state’s past inspections with their violation counts. No login needed.'],
+    ['Truth in Renting', 'https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r.pdf', 'The state’s own guide to tenant and landlord rights in New Jersey.'],
+  ];
+  var JERSEY_DEEDS = {
+    hudson: ['Hudson County deeds', 'https://acclaim.hcnj.us/AcclaimWeb/', 'Recorded deeds, mortgages and foreclosure filings. The buyer on the latest deed owns the building. Free: accept the conditions, no account needed.'],
+    bergen: ['Bergen County deeds', 'https://bclrs.co.bergen.nj.us/landrecords/', 'Recorded deeds, mortgages and foreclosure filings. On a phone, use the BrowserView web search. The newest filings can take weeks to appear.'],
+  };
+  var JERSEY_TOWN_COUNTY = {
+    'jersey city': 'hudson', hoboken: 'hudson', weehawken: 'hudson', 'union city': 'hudson', 'west new york': 'hudson',
+    guttenberg: 'hudson', 'north bergen': 'hudson', edgewater: 'bergen', 'fort lee': 'bergen',
+  };
+  var RENT_OFFICE_NOTE = 'The town’s rent control office can tell you whether this unit is covered. Exemptions apply.';
+  var JERSEY_TOWN_TOOLS = {
+    'jersey city': [
+      ['Jersey City rent control map', 'https://rentcontrol.jcnj.org/', 'Type the address to see whether the city lists the building as rent controlled. The list is preliminary: a building missing from it is not necessarily exempt.'],
+      ['Jersey City code cases', 'https://jerseycitynj-energovpub.tylerhost.net/apps/selfservice', 'The city’s permit portal. Open Public Search, choose Code Case and search the address for violation cases and inspections.'],
+      ['Jersey City rent office', 'https://www.jerseycitynj.gov/cityhall/housinganddevelopment/housingpreservation/landlordtenantrelations', RENT_OFFICE_NOTE],
+    ],
+    hoboken: [['Hoboken rent office', 'https://www.hobokennj.gov/departments/rent-leveling-and-stabilization-office', 'The town’s rent control office can tell you whether this unit is covered, and can calculate a unit’s legal rent.']],
+    'union city': [['Union City rent office', 'https://www.ucnj.com/Page/rent-control', RENT_OFFICE_NOTE]],
+    'west new york': [['West New York rent office', 'https://www.westnewyorknj.org/departments/rent-control/', RENT_OFFICE_NOTE]],
+    'north bergen': [['North Bergen rent office', 'https://www.northbergen.org/departments/rent-control', RENT_OFFICE_NOTE]],
+    guttenberg: [['Guttenberg rent board', 'https://www.guttenbergnj.org/departments/rent-control-board', RENT_OFFICE_NOTE]],
+    'fort lee': [['Fort Lee rent board', 'https://www.fortleenj.org/315/Rent-Leveling-Board', RENT_OFFICE_NOTE]],
+    edgewater: [['Edgewater rent board', 'https://www.edgewaternj.org/243/Rent-Leveling-Board', RENT_OFFICE_NOTE]],
+  };
+  var LAW_SOURCES_JERSEY = [
+    ['NJ landlord-tenant information', 'https://www.nj.gov/dca/home/landlord-tenant.shtml', 'The state’s tenant-rights page: the Truth in Renting guide, the rent control survey, flood notice rules and legal aid.'],
+    ['Truth in Renting', 'https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r.pdf', 'Deposits, registration statements, rent increases, repairs and eviction, in the state’s own words.'],
+    ['NJ application fee cap', 'https://pub.njleg.gov/Bills/2024/PL25/405_.HTM', 'The 2026 law that caps an application fee at $50, screening included, with its exceptions for one- and two-family houses and for licensed agents who are not the landlord.'],
+    ['NJ eviction guide', 'https://evictionguide.dca.nj.gov/en', 'The state’s guide to how an eviction works and where to find help.'],
+  ];
+
+  function jerseyTown(l) {
+    var hood = String((l && l.neighborhood) || '').trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(JERSEY_TOWN_COUNTY, hood) ? hood : null;
+  }
+
+  /* The deed room and rent office for the listing's own town come first,
+     then the statewide tools. */
+  function verifyToolsFor(l) {
+    if (!isJersey(l)) return VERIFY_TOOLS;
+    var town = jerseyTown(l);
+    var local = town ? [JERSEY_DEEDS[JERSEY_TOWN_COUNTY[town]]].concat(JERSEY_TOWN_TOOLS[town] || []) : [JERSEY_DEEDS.hudson, JERSEY_DEEDS.bergen];
+    return local.concat(VERIFY_TOOLS_JERSEY);
+  }
+
+  function lawSourcesFor(l) { return isJersey(l) ? LAW_SOURCES_JERSEY : LAW_SOURCES; }
+
+  /* What happens to the deposit at the end, under the listing's own state's law. */
+  function depositReturnRule(l) { return (isJersey(l) ? LAW_JERSEY : LAW).depositReturnRule; }
+
+  /* ================================================================
+     MORE ON THE RECORD — seven further city records about a matched
+     New York City building. A row appears only when the feed carries
+     that record: a missing record is unknown, never a clean result.
+     These rows are evidence to read. They move no grade and no score.
+     ================================================================ */
+
+  function moreRecords(l) {
+    if (!l || isJersey(l) || !hasMatchedRecord(l)) return [];
+    var rows = [];
+    function has(key) { return l[key] != null && l[key] !== ''; }
+    function add(label, value, tone, note) { rows.push({ label: label, value: value, tone: tone, note: note }); }
+    function open(n) { return +n === 0 ? 'None open' : String(+n); }
+    if (has('evictions_3y')) {
+      var ev = +l.evictions_3y;
+      add('Evictions carried out, 3 years', ev === 0 ? 'None on record' : String(ev), ev >= 3 ? 'bad' : ev > 0 ? 'warn' : 'good', 'City marshals');
+    }
+    if (has('bedbug_filing_infested_units')) {
+      var bb = +l.bedbug_filing_infested_units;
+      add('Bedbugs, owner’s last filing', bb === 0 ? 'None reported' : bb + (bb === 1 ? ' home' : ' homes') + ' with bedbugs', bb === 0 ? 'good' : 'warn',
+        'HPD bedbug report' + (has('bedbug_filing_date') ? ' · filed ' + l.bedbug_filing_date : ''));
+    }
+    if (has('rodent_inspection_result')) {
+      var rr = String(l.rodent_inspection_result);
+      var passed = rr.toLowerCase() === 'passed';
+      add('Rat inspection, latest', passed ? 'Passed' : rr, /rat activity/i.test(rr) ? 'bad' : passed ? 'good' : 'warn',
+        'Health Department' + (has('rodent_inspection_date') ? ' · ' + l.rodent_inspection_date : ''));
+    }
+    if (has('elevator_violations_open')) add('Elevator violations, open', open(l.elevator_violations_open), +l.elevator_violations_open === 0 ? 'good' : 'warn', 'Buildings Department');
+    if (has('boiler_violations_open')) add('Boiler violations, open', open(l.boiler_violations_open), +l.boiler_violations_open === 0 ? 'good' : 'warn', 'Buildings Department. Many are for a late yearly inspection filing.');
+    if (has('lead_violations_open')) add('Lead paint violations, open', open(l.lead_violations_open), +l.lead_violations_open === 0 ? 'good' : 'bad', 'HPD');
+    if (has('tax_lien_list_month')) {
+      add('Tax lien sale list', 'Listed ' + l.tax_lien_list_month, 'warn',
+        (l.tax_lien_list_cycle || 'Lien sale list') + (l.tax_lien_water_only === true ? ' · water debt only' : '') + '. Being listed means unpaid city charges at that time. Many owners pay before the sale.');
+    }
+    if (has('aep_status')) {
+      add('Alternative Enforcement Program', String(l.aep_status), /active/i.test(String(l.aep_status)) ? 'bad' : 'warn',
+        'HPD’s list of the most distressed buildings' + (has('aep_since') ? ' · selected ' + l.aep_since : ''));
+    }
+    if (l.conh_listed === true) add('No-harassment certification list', 'Listed', 'warn', 'HPD requires this owner to prove no tenant harassment before certain construction permits.');
+    return rows;
+  }
 
   /* Market context — published figures, cited so they can be checked. */
   var MARKET = {
@@ -809,14 +1150,22 @@
   window.__VERAC = {
     esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL,
     BRACKETS: BRACKETS, bracketOf: bracketOf, AREAS: AREAS, areaOf: areaOf,
-    LINE_COLORS: LINE_COLORS, STATIONS: STATIONS, nearestStation: nearestStation, lineBullets: lineBullets,
+    LINE_COLORS: LINE_COLORS, STATIONS: STATIONS, ISLAND_STATIONS: ISLAND_STATIONS, JERSEY_STATIONS: JERSEY_STATIONS,
+    STATION_REACH: { fallbackMeters: FALLBACK_REACH_METERS, pathPreferredMeters: PATH_PREFERRED_METERS, sameComplexMeters: SAME_COMPLEX_METERS },
+    stationPool: stationPool, nearestStation: nearestStation, lineBullets: lineBullets, stationKind: stationKind,
+    SYSTEM_TAGS: SYSTEM_TAGS, transitRead: transitRead, gradeRead: gradeRead, riskScore: riskScore, compareNilLast: compareNilLast,
+    REGIONS: REGIONS, JERSEY_TOWNS: JERSEY_TOWNS, regionOf: regionOf, isJersey: isJersey,
     ownerRead: ownerRead, isSmallOwner: isSmallOwner, authenticity: authenticity, isScam: isScam,
     hasMatchedRecord: hasMatchedRecord, needsVerify: needsVerify, exactAddressText: exactAddressText, addressCandidate: addressCandidate,
     srcCls: srcCls, isFresh: isFresh, stabilized: stabilized, riskCls: riskCls, unitOf: unitOf,
     FIT: FIT, isFullFit: isFullFit, whyPassed: whyPassed, charName: charName, streetOf: streetOf, titleCase: titleCase,
     stewardOf: stewardOf, stewardText: stewardText, spatialLine: spatialLine,
-    LAW: LAW, moveInMath: moveInMath, feeState: feeState, CHECKS: CHECKS, checkGroups: checkGroups, TELLS: TELLS,
+    LAW: LAW, LAW_JERSEY: LAW_JERSEY, moveInMath: moveInMath, feeState: feeState, CHECKS: CHECKS, checkGroups: checkGroups, TELLS: TELLS,
+    CHECKS_JERSEY: CHECKS_JERSEY, checksFor: checksFor,
     protections: protections, VERIFY_TOOLS: VERIFY_TOOLS, LAW_SOURCES: LAW_SOURCES, MARKET: MARKET,
+    VERIFY_TOOLS_JERSEY: VERIFY_TOOLS_JERSEY, JERSEY_DEEDS: JERSEY_DEEDS, JERSEY_TOWN_COUNTY: JERSEY_TOWN_COUNTY,
+    JERSEY_TOWN_TOOLS: JERSEY_TOWN_TOOLS, LAW_SOURCES_JERSEY: LAW_SOURCES_JERSEY,
+    jerseyTown: jerseyTown, verifyToolsFor: verifyToolsFor, lawSourcesFor: lawSourcesFor, depositReturnRule: depositReturnRule, moreRecords: moreRecords,
     portrait: portrait, hashOf: hashOf, skyOf: skyOf,
     MAP: { B: B, VW: VW, VH: VH, px: px, py: py, pt: pt, poly: poly, HUDSON: HUDSON, EASTRIVER: EASTRIVER, CENTRAL_PARK: CENTRAL_PARK, HOOD_PINS: HOOD_PINS },
   };

@@ -710,10 +710,10 @@ test(
     ).toEqual([]);
 
     await expect(page.locator(".workspacehead--atlas")).toContainText(
-      /four-borough.*Manhattan.*Brooklyn.*Queens.*Bronx/is,
+      /five boroughs.*Jersey shore.*Manhattan.*New Jersey towns/is,
     );
     const scope = await page.evaluate(() => {
-      const allowed = new Set(["manhattan", "brooklyn", "queens", "bronx"]);
+      const allowed = new Set(["manhattan", "brooklyn", "queens", "bronx", "the bronx", "staten island", "new jersey", "nj"]);
       const pool =
         (
           window as unknown as {
@@ -847,21 +847,22 @@ test(
 );
 
 test(
-  "VERA Atlas uses NYC geometry instead of borough labels for four-borough scope @vera-all-platforms",
+  "VERA Atlas uses map geometry instead of borough labels for its coverage @vera-all-platforms",
   async ({ page }) => {
     const fixture = JSON.parse(VERA_FEED_FIXTURE) as { pool: Array<Record<string, unknown>> };
     const source = fixture.pool[0];
-    const spoofedBrooklynOnStatenIsland = "spoofed-brooklyn-on-staten-island";
+    // Staten Island and the Jersey shore towns are covered now, so the spoof sits in Newark, which is not.
+    const spoofedBrooklynInNewark = "spoofed-brooklyn-in-newark";
     const spoofedBronxInConnecticut = "spoofed-bronx-in-connecticut";
     fixture.pool.push(
       {
         ...source,
         address_normalized: "1 Spoofed Borough Street",
         borough: "Brooklyn",
-        latitude: 40.520001,
-        listing_uid: spoofedBrooklynOnStatenIsland,
-        longitude: -74.209137,
-        title: "Spoofed Brooklyn on Staten Island",
+        latitude: 40.735657,
+        listing_uid: spoofedBrooklynInNewark,
+        longitude: -74.172367,
+        title: "Spoofed Brooklyn in Newark",
       },
       {
         ...source,
@@ -900,7 +901,7 @@ test(
           app.__VERAG?.placeRead({ latitude: 40.8448, longitude: -73.8648 })?.boro,
         ],
       };
-    }, [spoofedBrooklynOnStatenIsland, spoofedBronxInConnecticut]);
+    }, [spoofedBrooklynInNewark, spoofedBronxInConnecticut]);
     expect(scope.renderedSpoofs).toEqual([]);
     expect(scope.geometrySpoofs).toEqual([false, false]);
     expect(scope.boroughNames).toEqual(["Brooklyn", "Bronx"]);
@@ -2053,3 +2054,104 @@ test("VERA manifest is installable on desktop and iOS @vera-all-platforms", asyn
   );
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
 });
+
+test(
+  "VERA shows New Jersey, Staten Island and ugly listings their own rules without breaking @vera-desktop",
+  async ({ page }) => {
+    const fixture = JSON.parse(VERA_FEED_FIXTURE) as { pool: Array<Record<string, unknown>> };
+    const source = fixture.pool[0];
+    const longName = "An extraordinarily long listing title that a careless poster typed without ever stopping for breath or punctuation ".repeat(3);
+    fixture.pool.push(
+      { ...source, listing_uid: "nj-hoboken", borough: "New Jersey", neighborhood: "Hoboken", address_normalized: "221 Washington St",
+        latitude: 40.7359, longitude: -74.0275, rent: 3000, fee_status: "fee", transit: null, record_evidence_version: undefined,
+        verification_status: "partial_address_only", title: "Hoboken one bedroom" },
+      { ...source, listing_uid: "si-stgeorge", borough: "Staten Island", neighborhood: "St. George", address_normalized: "10 Bay St",
+        latitude: 40.6437, longitude: -74.0736, rent: 1800, transit: null, title: "St George studio" },
+      { ...source, listing_uid: "nyc-more", borough: "Brooklyn", record_evidence_version: 2, verification_status: "matched_public_records",
+        evictions_3y: 4, bedbug_filing_infested_units: 2, bedbug_filing_date: "2026-08-17",
+        rodent_inspection_result: "Failed for Rat Activity and Other Reason", rodent_inspection_date: "2026-10-01",
+        elevator_violations_open: 1, boiler_violations_open: 3, lead_violations_open: 2, tax_lien_list_month: "2025-06",
+        tax_lien_list_cycle: "Final Sale", tax_lien_water_only: true, aep_status: "AEP Active", aep_since: "2026-02-02", conh_listed: true },
+      // Ugly data: no rent, no place, no coordinates, a very long title, and markup in the text.
+      { listing_uid: "ugly", title: `${longName}<img src=x onerror=alert(1)>`, borough: "New Jersey",
+        neighborhood: "<b>Weehawken</b>", rent: null, source_name: "x".repeat(140) },
+    );
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("dialog", (dialog) => { errors.push(`dialog: ${dialog.message()}`); void dialog.dismiss(); });
+    await mockVeraData(page, undefined, JSON.stringify(fixture));
+
+    const inspector = page.locator(".inspector");
+    const openTab = async (uid: string, tab: string) => {
+      await page.goto(`/vera/#/listing/${uid}`, { waitUntil: "domcontentloaded" });
+      await waitForVera(page);
+      await expect(inspector).toHaveClass(/is-open/);
+      // Wait for this listing's own ledger before choosing a tab: the route changes without a reload.
+      await expect(inspector.locator(`[data-uid="${uid}"]`).first()).toBeAttached();
+      await page.evaluate((name) => (document.querySelector(`[data-tab="${name}"]`) as HTMLElement | null)?.click(), tab);
+    };
+
+    // New Jersey: New Jersey's money, tools and law. None of New York's.
+    await openTab("nj-hoboken", "money");
+    await expect(inspector).toContainText("Cash to move in · New Jersey rules");
+    await expect(inspector).toContainText("$4,500");
+    await expect(inspector).toContainText("capped at $50");
+    await expect(inspector).toContainText("$7,550");
+    await expect(inspector).toContainText("FARE Act does not apply in New Jersey");
+    await expect(inspector).toContainText("within 30 days after the lease ends");
+    await expect(inspector.locator("[data-protections='jersey']")).toBeVisible();
+    await expect(inspector.locator("[data-law-sources]")).toContainText("NJ application fee cap");
+    await expect(inspector).not.toContainText(/1 month max|whichever is less|Good Cause Eviction\s*likely/i);
+    const njAxe = await new AxeBuilder({ page }).include(".inspector").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(njAxe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+
+    await page.evaluate(() => (document.querySelector('[data-tab="overview"]') as HTMLElement | null)?.click());
+    await expect(inspector.locator(".bul--system").first()).toHaveText("PATH");
+    await expect(inspector).not.toContainText("Subway");
+    await page.evaluate(() => (document.querySelector('[data-tab="records"]') as HTMLElement | null)?.click());
+    await expect(inspector.locator("[data-not-graded]")).toBeVisible();
+    await expect(inspector.locator("[data-records='jersey']")).toContainText("Hudson County deeds");
+    await expect(inspector).not.toContainText(/HPD Online|Who Owns What/);
+    await page.evaluate(() => (document.querySelector('[data-tab="verify"]') as HTMLElement | null)?.click());
+    await expect(inspector).not.toContainText("NYC Planning");
+
+    // Staten Island is New York: New York's rules, the island's own railway.
+    await openTab("si-stgeorge", "money");
+    await expect(inspector).toContainText("Cash to move in · New York rules");
+    await page.evaluate(() => (document.querySelector('[data-tab="overview"]') as HTMLElement | null)?.click());
+    await expect(inspector.locator(".bul--system").first()).toHaveText("SIR");
+
+    // The seven extra city records, on a matched New York building only.
+    await openTab("nyc-more", "records");
+    const more = inspector.locator("[data-more-records]");
+    await expect(more).toContainText("Evictions carried out, 3 years");
+    await expect(more.locator(".rec")).toHaveCount(9);
+    await expect(more).toContainText("AEP Active");
+    const moreAxe = await new AxeBuilder({ page }).include(".inspector").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(moreAxe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+    await openTab("nj-hoboken", "records");
+    await expect(inspector.locator("[data-more-records]")).toHaveCount(0);
+
+    // Ugly data: every tab opens, nothing runs, nothing spills sideways.
+    for (const tab of ["overview", "money", "records", "owner", "visit", "verify"]) {
+      await openTab("ugly", tab);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `sideways scroll on ${tab}`).toBe(true);
+    }
+    expect(await page.locator(".inspector img[src='x']").count()).toBe(0);
+    await expect(inspector).toContainText("<b>Weehawken</b>");
+
+    // The Field Manual says whose rules it is showing, and switches.
+    await page.goto("/vera/#/manual", { waitUntil: "domcontentloaded" });
+    await waitForVera(page);
+    await expect(page.getByRole("button", { name: "New York", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "New Jersey", exact: true }).click();
+    await expect(page.getByRole("button", { name: "New Jersey", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "New Jersey", exact: true })).toBeFocused();
+    await expect(page.locator(".tool").first()).toContainText("1.5 months max, by New Jersey law");
+    await expect(page.locator("[data-legal-sources]")).toContainText("NJ application fee cap");
+    const manualAxe = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(manualAxe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+
+    expect(errors).toEqual([]);
+  },
+);

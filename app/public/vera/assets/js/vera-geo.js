@@ -1,36 +1,54 @@
-/* VERA geo — the real city. NYC DCP NTA2020 neighborhood polygons
-   (official open data, simplified to 22m, vendored at assets/geo/hoods.json).
-   Gives every listing an honest place: which polygon its coordinates truly
-   sit in, and a per-listing minimap of that block of the city. */
+/* VERA geo — the real ground. NYC DCP NTA2020 neighborhood polygons for the
+   five boroughs (official open data, simplified to 22m, vendored at
+   assets/geo/hoods.json), plus the municipal boundaries of the nine New
+   Jersey towns that face Manhattan (NJ Office of GIS, vendored at
+   assets/geo/nj-shore.json). Gives every listing an honest place: which
+   polygon its coordinates truly sit in, and a per-listing minimap of that
+   block. */
 (function () {
   'use strict';
 
   var C = window.__VERAC;
   var GEO = { loaded: false, hoods: [], byName: {} };
-  var BOROUGH_NAMES = { M: 'Manhattan', B: 'Brooklyn', Q: 'Queens', X: 'Bronx', S: 'Staten Island' };
-  var ATLAS_BOROUGH_CODES = { M: 1, B: 1, Q: 1, X: 1 };
+  var BOROUGH_NAMES = { M: 'Manhattan', B: 'Brooklyn', Q: 'Queens', X: 'Bronx', S: 'Staten Island', J: 'New Jersey' };
+  /* VERA's coverage: all five boroughs, and New Jersey only inside the nine
+     vendored towns (code J). */
+  var COVERAGE_CODES = { M: 1, B: 1, Q: 1, X: 1, S: 1, J: 1 };
+
+  function index(hoods) {
+    hoods.forEach(function (h) {
+      var bb = null;
+      h.r.forEach(function (ring) {
+        ring.forEach(function (p) {
+          if (!bb) bb = { s: p[0], n: p[0], w: p[1], e: p[1] };
+          else {
+            if (p[0] < bb.s) bb.s = p[0];
+            if (p[0] > bb.n) bb.n = p[0];
+            if (p[1] < bb.w) bb.w = p[1];
+            if (p[1] > bb.e) bb.e = p[1];
+          }
+        });
+      });
+      h.bb = bb;
+      GEO.byName[h.n.toLowerCase()] = h;
+      GEO.hoods.push(h);
+    });
+  }
 
   fetch('./assets/geo/hoods-full.json', { cache: 'force-cache' })
     .catch(function () { return fetch('./assets/geo/hoods.json', { cache: 'force-cache' }); })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      GEO.hoods = d.hoods || [];
-      GEO.hoods.forEach(function (h) {
-        var bb = null;
-        h.r.forEach(function (ring) {
-          ring.forEach(function (p) {
-            if (!bb) bb = { s: p[0], n: p[0], w: p[1], e: p[1] };
-            else {
-              if (p[0] < bb.s) bb.s = p[0];
-              if (p[0] > bb.n) bb.n = p[0];
-              if (p[1] < bb.w) bb.w = p[1];
-              if (p[1] > bb.e) bb.e = p[1];
-            }
-          });
-        });
-        h.bb = bb;
-        GEO.byName[h.n.toLowerCase()] = h;
-      });
+      index(d.hoods || []);
+      /* The Jersey towns are a second, small file so the city's own set stays
+         exactly as the city publishes it. If it does not load, a New Jersey
+         pin cannot be confirmed and stays off the map; New York is unharmed. */
+      return fetch('./assets/geo/nj-shore.json', { cache: 'force-cache' })
+        .then(function (r) { return r.json(); })
+        .then(function (d2) { index(d2.hoods || []); })
+        .catch(function () {});
+    })
+    .then(function () {
       GEO.loaded = true;
       document.dispatchEvent(new CustomEvent('vera:geo'));
     })
@@ -71,13 +89,15 @@
     return { name: h.n, boro: BOROUGH_NAMES[h.b] || null, agrees: agrees, hood: h };
   }
 
-  /* Atlas is a four-borough product boundary. A listing with coordinates is
-     admitted only when the vendored NYC Planning geometry says it is inside
-     Manhattan, Brooklyn, Queens, or the Bronx; feed labels are not authority. */
-  function withinAtlasBoroughs(l) {
+  /* The map's product boundary is VERA's coverage: the five boroughs and the
+     nine New Jersey towns facing Manhattan. A listing with coordinates is
+     admitted only when the vendored geometry says its pin is inside one of
+     them; feed labels are not authority. Newark, Bayonne, Nassau and the
+     rest stay out because no polygon here contains them. */
+  function withinCoverage(l) {
     if (!GEO.loaded || !hasValidLngLat(l)) return null;
     var hood = hoodAt(+l.latitude, +l.longitude);
-    return !!(hood && ATLAS_BOROUGH_CODES[hood.b]);
+    return !!(hood && COVERAGE_CODES[hood.b]);
   }
 
   function ringsPath(rings, px, py) {
@@ -86,12 +106,15 @@
     }).join(' ');
   }
 
-  function stationPoint(station) {
+  /* Looked up among the stations on the listing's own shore: "Newport" is a
+     PATH station and a light rail stop, and neither is in the subway table. */
+  function stationPoint(station, l) {
     if (!station) return null;
     var best = null;
     var wantedLines = String(station.lines || '').split(/\s+/).filter(Boolean);
-    for (var i = 0; i < C.STATIONS.length; i++) {
-      var candidate = C.STATIONS[i];
+    var pool = C.stationPool(l);
+    for (var i = 0; i < pool.length; i++) {
+      var candidate = pool[i];
       if (candidate[0] !== station.name) continue;
       /* A published station name can map to several entrances; choose the
          first table coordinate only when the feed did not publish one. */
@@ -161,7 +184,7 @@
     }).join('');
 
     var stn = C.nearestStation(l);
-    var station = stationPoint(stn);
+    var station = stationPoint(stn, l);
     var stnDot = '';
     if (station && station[2] > vb.s && station[2] < vb.n && station[3] > vb.w && station[3] < vb.e) {
       var first = String(stn.lines || station[1]).split(/\s+/)[0];
@@ -205,5 +228,7 @@
     return { polys: polys, labels: labels };
   }
 
-  window.__VERAG = { ready: function () { return GEO.loaded; }, hoodAt: hoodAt, placeRead: placeRead, withinAtlasBoroughs: withinAtlasBoroughs, minimap: minimap, atlasLand: atlasLand };
+  /* withinAtlasBoroughs is the older name for the same check; callers that
+     still use it get the current coverage. */
+  window.__VERAG = { ready: function () { return GEO.loaded; }, hoodAt: hoodAt, placeRead: placeRead, withinCoverage: withinCoverage, withinAtlasBoroughs: withinCoverage, minimap: minimap, atlasLand: atlasLand };
 })();

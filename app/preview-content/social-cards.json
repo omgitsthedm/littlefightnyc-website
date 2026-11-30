@@ -2132,10 +2132,10 @@
     "/vera/": {
       "path": "/vera/",
       "title": "VERA — NYC rental intelligence, on the record",
-      "description": "A free NYC rental lens that joins listings to public records, flags risk, shows uncertainty, and keeps every source record open for inspection.",
+      "description": "A free rental lens for New York City and the New Jersey towns facing Manhattan. It joins listings to public records, flags risk and shows its uncertainty.",
       "headline": "Every NYC apartment,\nchecked on the record.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-288b1617d4f2.jpg",
+      "image": "/assets/social/clay/vera-f4906d7c28c3.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2146,10 +2146,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 227234,
+      "bytes": 231139,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: Every NYC apartment, checked on the record. Little Fight NYC.",
-      "sha256": "253d109df7bea646ec0a27d3b48afcb3fde4e5827a8143bfb76dbb7b23704cc9",
-      "signature": "288b1617d4f2ef1664a4fef04861c245f6e92081ed8352068635220bed1b6467"
+      "sha256": "20b7c07b8b8ba157fd47687f281d29d9d32310e7542c12a000259da0cbf27f50",
+      "signature": "f4906d7c28c3119836741127a5fde635b489b3c249810eb7059880730472b455"
     },
     "/vera/privacy/": {
       "path": "/vera/privacy/",

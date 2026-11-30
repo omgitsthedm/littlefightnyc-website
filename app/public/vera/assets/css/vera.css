@@ -429,6 +429,15 @@ h1, h2, h3, h4 { text-wrap: balance; scroll-margin-top: 132px; }
   width: 15px; height: 15px; border-radius: 50%; color: #fff;
   font-family: var(--mono); font-size: var(--fs-floor); font-weight: 600; font-style: normal;
 }
+/* PATH, the light rail and the Staten Island Railway are whole systems, not
+   lettered lines: a worded square tag that fits its text, never a round bullet. */
+i.bul.bul--system {
+  width: auto; height: auto; min-height: 15px; padding: 1px 5px; border-radius: 0;
+  border: 1px solid var(--line2); background: transparent; color: var(--ink);
+  font-size: var(--fs-floor); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+}
+.manual-state { margin: 18px 0 6px; }
+.manual-state__note { margin: 0 0 14px; }
 
 .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 17px 14px; min-width: 0; }
@@ -1172,6 +1181,10 @@ body.lb-open { overflow: hidden; }
 .qualify { font-family: var(--mono); font-size: var(--fs-data); margin: 0 0 10px; padding: 6px 11px; border-radius: 7px; display: inline-block; }
 .qualify--good { color: var(--green); background: rgba(76,195,138,.08); }
 .qualify--warn { color: var(--amber); background: rgba(227,181,103,.08); }
+.rec { font-family: var(--mono); font-size: 12.5px; }
+.rec--good { color: var(--green); }
+.rec--warn { color: var(--amber); }
+.rec--bad { color: var(--red); }
 .t-under { color: var(--green); font-family: var(--mono); font-size: 12.5px; }
 .t-over { color: var(--amber); font-family: var(--mono); font-size: 12.5px; }
 .anchorbar input[type="number"] { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 14px; padding: 8px 10px; width: 150px; min-height: 38px; }

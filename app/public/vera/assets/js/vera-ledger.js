@@ -13,6 +13,26 @@
   function A() { return window.__VERA_APP; }
   function trustedURL(value, kind) { return C.trustedURL ? C.trustedURL(value, kind) : null; }
 
+  /* A list of public-record links. A link that is not on the trusted
+     citation list is not drawn at all. */
+  function toolLinks(list) {
+    return (list || []).map(function (v) {
+      var url = v && trustedURL(v[1], 'citation');
+      return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+        '<b>' + esc(v[0]) + C.icon('external') + '</b><span>' + esc(v[2]) + '</span></a>' : '';
+    }).join('');
+  }
+
+  function capFirst(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* Why there is no grade, in a full sentence. No grade is never a low grade. */
+  function notGradedLine(read) { return capFirst(read.note) + '. No grade is not a bad grade.'; }
+
+  /* System codes as words for plain text: "PATH", "Light Rail", "SIR". */
+  function lineWords(lines) {
+    return String(lines || '').split(/\s+/).filter(Boolean).map(function (ln) { return C.SYSTEM_TAGS[ln] || ln; }).join(' ');
+  }
+
   var openUid = null;
   var inspTab = 'overview';
   var inspReturnFocus = null;
@@ -371,12 +391,14 @@
         kvRow('Value', vr ? '<span class="' + (vr.under ? 't-under' : 't-over') + '">' + esc(vr.label) + '</span> <span class="t-dim">(' + esc(vr.src) + ')</span>' : null) +
         kvRow('Neighborhood', l.neighborhood
           ? esc(l.neighborhood) + (l.neighborhood_resolved_from_coords && l.neighborhood_source
-              ? ' <span class="t-dim">— posted as ' + esc(l.neighborhood_source) + ', placed by coordinates against the city’s boundaries</span>'
+              ? ' <span class="t-dim">— posted as ' + esc(l.neighborhood_source) + ', placed by coordinates against ' + (C.isJersey(l) ? 'the town’s boundaries' : 'the city’s boundaries') + '</span>'
               : '')
           : null) +
-        kvRow('Subway', tt ? '≈' + tt.mins + ' min walk · ' + C.lineBullets(tt.lines) + ' ' + esc(tt.name) : null) +
+        /* The row is named for the station it found: Subway, PATH, Light rail or SIR. */
+        kvRow(C.transitRead(l, tt).label, tt ? '≈' + tt.mins + ' min walk · ' + C.lineBullets(tt.lines) + ' ' + esc(tt.name) : null) +
         kvRow('First seen', timeago(l.first_seen_at)) + kvRow('Last seen', timeago(l.last_seen_at)) +
-        kvRow('Move-in cash', l.estimated_move_in_cash != null ? money(l.estimated_move_in_cash) : null) +
+        /* One move-in figure per listing: the same total the Money tab shows. */
+        kvRow('Move-in cash', +l.rent ? '≈ ' + money(C.moveInMath(l).total) : null) +
         kvRow('Fee status', esc(l.fee_status)) + kvRow('Sq ft', l.square_feet ? num(l.square_feet) : null) +
         kvRow('Source', esc(l.source_name)) + '</dl>';
       if (sourceURL) html += '<a class="insp-link" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Open the original listing ↗</a>';
@@ -413,10 +435,35 @@
       }
     } else if (inspTab === 'money') {
       var m = C.moveInMath(l);
+      /* The money follows the listing's own state. A New Jersey home is never
+         shown New York's caps, the FARE Act, or New York's three protections. */
+      var njMoney = m.jersey;
+      var stateName = njMoney ? 'New Jersey' : 'New York';
       if (!m.rent) {
         html += '<div class="insp-sec"><p>No rent published on this listing yet, so VERA will not guess at the money. That absence is itself a signal — a real listing leads with its price.</p></div>';
+      } else if (njMoney) {
+        var njLaw = C.LAW_JERSEY;
+        html += '<div class="insp-sec"><h3>Cash to move in · New Jersey rules</h3><div class="ledger ledger--tight">' +
+          '<div class="ledger__row"><span>First month</span><b>' + money(m.rent) + '</b></div>' +
+          '<div class="ledger__row"><span>Security <em>1.5 months max, by New Jersey law</em></span><b>' + money(m.deposit) + '</b></div>' +
+          '<div class="ledger__row"><span>Application fee <em>screening included, capped at $' + njLaw.appFeeMax + '</em></span><b>up to ' + money(m.appFee) + '</b></div>' +
+          '<div class="ledger__row' + (m.fee.id === 'none' ? ' ledger__row--zero' : '') + '"><span>Broker fee <em>' + esc(m.fee.rowNote) + '</em></span><b>' + esc(m.fee.row) + '</b></div>' +
+          '<div class="ledger__row ledger__row--total"><span>Total <em>using the $' + njLaw.appFeeMax + ' maximum' + (m.fee.id === 'none' ? '' : ', before any broker fee') + '</em></span><b>' + money(m.total) + '</b></div>' +
+          '</div><p class="insp-fine">' + (m.fee.id === 'none'
+            ? 'The listing says no broker fee. Get that in writing before you pay anything.'
+            : m.fee.id === 'listed'
+              ? 'This listing mentions a broker fee. New York City’s FARE Act does not apply in New Jersey. Ask who pays the broker and how much, and get it in writing before you pay anything.'
+              : 'This listing does not say whether a broker fee applies. Ask for every amount due at signing, in writing.') + '</p></div>' +
+          '<div class="insp-sec"><h3>What a landlord will ask you to prove</h3>' +
+          '<p>Annual income of about <b>' + money(m.annualIncomeNeeded) + '</b> is the 40× bar many landlords use. Short of it, a landlord may ask for a guarantor, often one who earns about <b>' + money(m.guarantorIncomeNeeded) + '</b>.</p>' +
+          '<p class="insp-fine">Income multiples are landlord convention, not law, and a New Jersey landlord may set a different bar. Ask which income records or guarantors this landlord accepts. The figures above are estimates, not approval rules.</p></div>' +
+          '<div class="insp-sec"><h3>Fees to check before you pay · New Jersey</h3><ul class="bad">' +
+          '<li>A security deposit above one and a half months’ rent (' + money(m.deposit) + ' here)</li>' +
+          '<li>An application fee above $' + njLaw.appFeeMax + ', screening included. New Jersey has capped it since ' + esc(njLaw.appFeeFrom) + '. One- and two-family houses and licensed agents who are not the landlord are outside the cap.</li>' +
+          '<li>Any charge that is not written into the lease</li>' +
+          '</ul><p class="insp-fine">Save the written request and compare it with the New Jersey sources below. ' + esc(C.depositReturnRule(l)) + '</p></div>';
       } else {
-        html += '<div class="insp-sec"><h3>Cash to move in</h3><div class="ledger ledger--tight">' +
+        html += '<div class="insp-sec"><h3>Cash to move in · New York rules</h3><div class="ledger ledger--tight">' +
           '<div class="ledger__row"><span>First month</span><b>' + money(m.rent) + '</b></div>' +
           '<div class="ledger__row"><span>Security <em>1 month max, by law</em></span><b>' + money(m.deposit) + '</b></div>' +
           '<div class="ledger__row"><span>Screening <em>actual cost or $20, whichever is less</em></span><b>up to ' + money(m.appFee) + '</b></div>' +
@@ -425,34 +472,50 @@
           '</div>' + (m.fee.id === 'none'
             ? '<p class="insp-save">You keep roughly <b>' + money(m.saved) + '</b> that the old 15%-of-a-year broker fee would have taken.</p>'
             : '<p class="insp-fine">' + (m.fee.id === 'listed'
-              ? 'This listing mentions a broker fee. Since ' + esc(C.LAW.fareActFrom) + ', the FARE Act puts that fee on whoever hired the broker. Ask in writing who that was before you pay anything.'
+              ? 'This listing mentions a broker fee. Since ' + esc(C.LAW.fareActFrom) + ', a broker who represents the landlord or posted the listing cannot charge you under New York City’s FARE Act. Ask in writing who the broker works for before you pay anything.'
               : 'This listing does not say whether a broker fee applies. Ask for every amount due at signing, in writing.') + '</p>') + '</div>' +
           '<div class="insp-sec"><h3>What a landlord will ask you to prove</h3>' +
           '<p>Annual income of about <b>' + money(m.annualIncomeNeeded) + '</b> (the 40× convention). Short of that, a guarantor is usually asked to show <b>' + money(m.guarantorIncomeNeeded) + '</b>, or an institutional guarantor will stand in for roughly <b>' + money(m.guarantorCost) + '</b> once.</p>' +
           '<p class="insp-fine">Income multiples are landlord convention, not law. Ask which income records or guarantors the landlord accepts. The figures above are estimates, not approval rules.</p></div>' +
-          '<div class="insp-sec"><h3>Fees to check before you pay</h3><ul class="bad">' +
+          '<div class="insp-sec"><h3>Fees to check before you pay · New York</h3><ul class="bad">' +
           '<li>More than ' + money(m.deposit) + ' in security or prepaid rent</li>' +
           '<li>A screening charge above the actual cost or $' + C.LAW.appFeeMax + ' — waived if you bring a qualifying credit or background report from the last 30 days</li>' +
-          '<li>A broker fee, if the landlord hired the broker (FARE Act, since ' + C.LAW.fareActFrom + ')</li>' +
+          '<li>A broker fee from a broker who represents the landlord or posted the listing (FARE Act, since ' + C.LAW.fareActFrom + ')</li>' +
           '<li>An extra "good faith," holding, reservation, or key fee before or at the beginning of the tenancy</li>' +
           '<li>Key money, or a "tip for the super" to get the keys</li>' +
-          '</ul><p class="insp-fine">Save the written request and compare it with the official sources. For non-regulated apartments, the landlord must return the deposit and an itemized list of deductions within ' + C.LAW.depositReturnDays + ' days of move-out. Rent-regulated apartments have different return rules. Ask 311 where to report a fee you believe is unlawful.</p></div>';
+          '</ul><p class="insp-fine">Save the written request and compare it with the official sources. ' + esc(C.depositReturnRule(l)) + ' Ask 311 where to report a fee you believe is unlawful.</p></div>';
       }
-      html += '<div class="insp-sec"><h3>What you give up here</h3>' +
-        '<p class="insp-fine">Renting from an owner does not tell you which laws cover the apartment. Building size, rental history, and exemptions matter. These are starting points to check, not a decision about your rights.</p>' +
-        C.protections(l).map(function (p) {
-          var cls = p.state === 'likely in' ? 'is-good' : p.state === 'likely out' ? 'is-bad' : 'is-unk';
-          return '<div class="prot ' + cls + '"><span class="prot__state">' + p.state + '</span>' +
-            '<b>' + esc(p.name) + '</b><span class="prot__gives">' + esc(p.gives) + '</span>' +
-            '<span class="prot__why">' + esc(p.why) + '</span></div>';
-        }).join('') + '</div>';
+      if (njMoney) {
+        /* The three protections VERA reads are New York law. An empty box
+           would look like a clean result, so say what is true instead. */
+        html += '<div class="insp-sec" data-protections="jersey"><h3>Protections</h3>' +
+          '<p class="insp-fine">Good Cause Eviction, rent stabilization and source-of-income protection are New York protections. This home is in New Jersey, which has its own tenant law. Start with the state’s sources below.</p></div>';
+      } else {
+        html += '<div class="insp-sec" data-protections="new-york"><h3>What you give up here</h3>' +
+          '<p class="insp-fine">Renting from an owner does not tell you which laws cover the apartment. Building size, rental history, and exemptions matter. These are starting points to check, not a decision about your rights.</p>' +
+          C.protections(l).map(function (p) {
+            var cls = p.state === 'likely in' || p.state === 'possible' ? 'is-good' : p.state === 'likely out' ? 'is-bad' : 'is-unk';
+            return '<div class="prot ' + cls + '"><span class="prot__state">' + p.state + '</span>' +
+              '<b>' + esc(p.name) + '</b><span class="prot__gives">' + esc(p.gives) + '</span>' +
+              '<span class="prot__why">' + esc(p.why) + '</span></div>';
+          }).join('') + '</div>';
+      }
+      html += '<div class="insp-sec" data-law-sources><h3>Read the law itself · ' + stateName + '</h3>' +
+        '<p class="insp-fine">The public sources behind the numbers on this tab. A starting point, not legal advice for a specific lease.</p>' +
+        '<div class="vtools">' + toolLinks(C.lawSourcesFor(l)) + '</div></div>';
     } else if (inspTab === 'visit') {
       var cs = app.caseOf(l.listing_uid);
+      /* The walk-through for this listing's own state. The rooms are the
+         same; the paperwork is New York's or New Jersey's. */
+      var checks = C.checksFor(l);
+      var paperState = C.isJersey(l) ? 'New Jersey' : 'New York';
       if (!cs) {
-        html += '<div class="insp-sec"><p>Save this listing to your hunt and the viewing checklist becomes yours — ' + C.CHECKS.length + ' things to check while you are standing in the apartment, ticked off and remembered per listing.</p>' +
+        html += '<div class="insp-sec"><p>Save this listing to your hunt and the viewing checklist becomes yours — ' + checks.length + ' things to check while you are standing in the apartment, ticked off and remembered per listing.</p>' +
           '<button type="button" class="bigbtn" data-stage="saved" data-uid="' + esc(l.listing_uid) + '">＋ Save to my hunt</button></div>';
       } else {
-        var done = Object.keys(cs.checks || {}).filter(function (k) { return cs.checks[k]; }).length;
+        /* Only ticks on this list count, so the tally can never pass its total. */
+        var ticked = cs.checks || {};
+        var done = checks.filter(function (x) { return !!ticked[x.id]; }).length;
         /* the learning loop: after seeing it (or passing), one question */
         if (cs.stage === 'toured' || cs.stage === 'dead' || cs.stage === 'applied') {
           html += '<div class="insp-sec"><h3>Was it as advertised?</h3><div class="outcomes">' +
@@ -463,11 +526,11 @@
         }
         html += '<div class="insp-sec"><h3>Your notes</h3>' +
           '<textarea class="notes" name="vera-tour-notes" autocomplete="off" data-note="' + esc(l.listing_uid) + '" aria-label="Private tour notes" placeholder="e.g. Radiator has a valve; neighbor says the super is quick…">' + esc(cs.notes || '') + '</textarea></div>' +
-          '<div class="insp-sec"><h3>Checklist <span class="cprog">' + done + ' / ' + C.CHECKS.length + '</span></h3>' +
-          '<div class="cbar"><span style="width:' + Math.round(done / C.CHECKS.length * 100) + '%"></span></div>' +
-          C.checkGroups().map(function (g) {
-            return '<p class="cgh">' + esc(g) + '</p>' + C.CHECKS.filter(function (x) { return x.group === g; }).map(function (x) {
-              var on = !!(cs.checks || {})[x.id];
+          '<div class="insp-sec"><h3>Checklist <span class="cprog">' + done + ' / ' + checks.length + '</span></h3>' +
+          '<div class="cbar"><span style="width:' + Math.round(done / checks.length * 100) + '%"></span></div>' +
+          C.checkGroups(checks).map(function (g) {
+            return '<p class="cgh">' + esc(g) + (g === 'Paper' ? ' · ' + paperState : '') + '</p>' + checks.filter(function (x) { return x.group === g; }).map(function (x) {
+              var on = !!ticked[x.id];
               return '<label class="ck ' + (on ? 'is-on' : '') + '"><input type="checkbox" data-check="' + x.id + '" data-uid="' + esc(l.listing_uid) + '"' + (on ? ' checked' : '') + '>' +
                 '<span><b>' + esc(x.label) + '</b><em>' + esc(x.why) + '</em></span></label>';
             }).join('');
@@ -475,17 +538,28 @@
       }
     } else if (inspTab === 'records') {
       var stw = C.stewardOf(l);
-      html += '<div class="steward steward--big steward--' + stw.grade + '"><b class="steward__grade">' + stw.grade + '</b>' +
-        '<span class="steward__body"><span class="steward__word">Stewardship: ' + esc(stw.word) + (stw.score != null ? ' · ' + stw.score + '/100 from ' + stw.known + ' city records (' + (stw.sources || []).join(' · ') + ')' : '') + '</span>' +
-        (stw.failures.length ? '<span class="steward__line steward__line--bad">' + stw.failures.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
-        (stw.strengths.length ? '<span class="steward__line steward__line--good">' + stw.strengths.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
-        '</span></div>';
+      var gradeRead = C.gradeRead(stw);
+      var recJersey = C.isJersey(l);
+      var recMatched = C.hasMatchedRecord(l);
+      if (gradeRead.graded) {
+        html += '<div class="steward steward--big steward--' + stw.grade + '"><b class="steward__grade">' + stw.grade + '</b>' +
+          '<span class="steward__body"><span class="steward__word">Stewardship: ' + esc(stw.word) + (stw.score != null ? ' · ' + stw.score + '/100 from ' + stw.known + ' city records (' + (stw.sources || []).join(' · ') + ')' : '') + '</span>' +
+          (stw.failures.length ? '<span class="steward__line steward__line--bad">' + stw.failures.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
+          (stw.strengths.length ? '<span class="steward__line steward__line--good">' + stw.strengths.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
+          '</span></div>';
+      } else {
+        /* No grade is said in words, with its reason: never a letter, never
+           a blank, never something that could pass for a low mark. */
+        html += '<div class="steward steward--big steward--none" data-not-graded><span class="steward__body">' +
+          '<span class="steward__word">' + esc(gradeRead.label) + '</span>' +
+          '<span class="steward__line">' + esc(notGradedLine(gradeRead)) + '</span></span></div>';
+      }
       /* Counts without a denominator mislead. Seven violations across 799
          apartments is a very different building from three across 89, and
          the raw numbers above cannot show that. This changes no score — it
          gives the reader the denominator the numbers deserve. */
       var units = +l.unit_count || 0;
-      if (units > 0) {
+      if (recMatched && !recJersey && units > 0) {
         var sOpen = +l.serious_open_violations || 0;
         var heat3 = +l.heat_hot_water_complaints_3y || 0;
         var per = function (n) { return n === 0 ? 'none' : (n / units).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + ' per apartment'; };
@@ -495,21 +569,51 @@
       }
 
       html += '<p class="insp-fine">Landlord? Think a record here is wrong? <a href="/vera/corrections/">How corrections work ↗</a></p>';
-      html += '<dl class="kv">' +
-        kvRow('BBL', esc(l.bbl)) + kvRow('BIN', esc(l.bin)) +
-        kvRow('HPD risk', '<span class="risk ' + C.riskCls(l.hpd_risk_score) + '">' + num(l.hpd_risk_score) + '</span>') +
-        kvRow('DOB risk', l.dob_risk_score != null ? '<span class="risk ' + C.riskCls(l.dob_risk_score) + '">' + num(l.dob_risk_score) + '</span>' : null) +
-        kvRow('Serious open violations', l.serious_open_violations != null ? String(l.serious_open_violations) : null) +
-        kvRow('Serious violations · 3y', l.serious_violations_3y != null ? String(l.serious_violations_3y) : null) +
-        kvRow('Heat/hot-water complaints · 3y', l.heat_hot_water_complaints_3y != null ? String(l.heat_hot_water_complaints_3y) : null) +
-        kvRow('Bedbug reports · 3y', l.bedbug_reports_3y != null ? String(l.bedbug_reports_3y) : null) +
-        kvRow('Litigation · 3y', l.litigation_count_3y != null ? String(l.litigation_count_3y) : null) +
-        kvRow('Court signal', esc(l.court_signal)) +
-        kvRow('Registration', esc(l.registration_signal)) +
-        kvRow('Stabilized list', l.official_rent_stabilized_list_hit ? 'On the official list ✓' : esc(l.rent_stabilized_signal)) +
-        kvRow('Lookup', esc(l.public_record_lookup_status)) +
-        kvRow('Lookup source', esc(l.public_record_lookup_source)) + '</dl>';
-      if (l.rent_stabilized_notes) html += '<div class="insp-sec"><h3>Stabilization notes</h3><p>' + esc(l.rent_stabilized_notes) + '</p></div>';
+      if (recJersey) {
+        /* HPD, DOB, ACRIS and 311 are New York City's. A New Jersey home gets
+           New Jersey's own records, never an empty New York table. */
+        html += '<div class="insp-sec" data-records="jersey"><h3>No city file to read here</h3>' +
+          '<p>HPD, DOB, ACRIS and 311 are New York City records. New Jersey has none of them and does not publish violations as open data. So VERA shows no violation or complaint counts for this building.</p>' +
+          '<p class="insp-fine">Check the building yourself with New Jersey’s own records.</p>' +
+          '<div class="vtools">' + toolLinks(C.verifyToolsFor(l)) + '</div></div>';
+        html += '<dl class="kv">' + kvRow('Lookup', esc(l.public_record_lookup_status)) +
+          kvRow('Lookup source', esc(l.public_record_lookup_source)) + '</dl>';
+      } else if (!recMatched) {
+        /* Without a matched building the feed still carries placeholder
+           figures. Shown as a record they would read as a clean file. */
+        html += '<div class="insp-sec" data-records="unmatched"><p>No building record matched this listing, so there are no violation or complaint counts to show. The Verify tab has the tools to check the address yourself.</p></div>';
+        html += '<dl class="kv">' + kvRow('Lookup', esc(l.public_record_lookup_status)) +
+          kvRow('Lookup source', esc(l.public_record_lookup_source)) + '</dl>';
+      } else {
+        var hpdRisk = C.riskScore(l, 'hpd_risk_score'), dobRisk = C.riskScore(l, 'dob_risk_score');
+        html += '<dl class="kv">' +
+          kvRow('BBL', esc(l.bbl)) + kvRow('BIN', esc(l.bin)) +
+          kvRow('HPD risk', hpdRisk != null ? '<span class="risk ' + C.riskCls(hpdRisk) + '">' + num(hpdRisk) + '</span>' : '<span class="t-dim">No score</span>') +
+          kvRow('DOB risk', dobRisk != null ? '<span class="risk ' + C.riskCls(dobRisk) + '">' + num(dobRisk) + '</span>' : null) +
+          kvRow('Serious open violations', l.serious_open_violations != null ? String(l.serious_open_violations) : null) +
+          kvRow('Serious violations · 3y', l.serious_violations_3y != null ? String(l.serious_violations_3y) : null) +
+          kvRow('Heat/hot-water complaints · 3y', l.heat_hot_water_complaints_3y != null ? String(l.heat_hot_water_complaints_3y) : null) +
+          kvRow('Bedbug reports · 3y', l.bedbug_reports_3y != null ? String(l.bedbug_reports_3y) : null) +
+          kvRow('Litigation · 3y', l.litigation_count_3y != null ? String(l.litigation_count_3y) : null) +
+          kvRow('Court signal', esc(l.court_signal)) +
+          kvRow('Registration', esc(l.registration_signal)) +
+          kvRow('Stabilized list', l.official_rent_stabilized_list_hit ? 'On the official list ✓' : esc(l.rent_stabilized_signal)) +
+          kvRow('Lookup', esc(l.public_record_lookup_status)) +
+          kvRow('Lookup source', esc(l.public_record_lookup_source)) + '</dl>';
+        /* More on the record: evictions, bedbug filings, rat inspections,
+           lift and boiler violations, lead paint, liens, enforcement lists.
+           Only the records the feed carries are drawn. */
+        var moreRows = C.moreRecords(l);
+        if (moreRows.length) {
+          html += '<div class="insp-sec" data-more-records><h3>More on the record</h3><dl class="kv">' +
+            moreRows.map(function (r) {
+              return kvRow(r.label, '<span class="rec rec--' + (r.tone === 'bad' ? 'bad' : r.tone === 'good' ? 'good' : 'warn') + '">' + esc(r.value) + '</span>' +
+                ' <span class="t-dim">' + esc(r.note) + '</span>');
+            }).join('') + '</dl>' +
+            '<p class="insp-fine">These rows inform. They do not change the grade above. A record that is not shown was not available, which is not the same as clean.</p></div>';
+        }
+        if (l.rent_stabilized_notes) html += '<div class="insp-sec"><h3>Stabilization notes</h3><p>' + esc(l.rent_stabilized_notes) + '</p></div>';
+      }
       if (l.public_record_notes) html += '<div class="insp-sec"><h3>Record notes</h3><p>' + esc(l.public_record_notes) + '</p></div>';
     } else if (inspTab === 'owner') {
       /* the chain of proof — deed → registration → licence → portfolio */
@@ -526,21 +630,30 @@
         kvRow('Broker', esc(l.broker_name)) + '</dl>' +
         '<div class="insp-sec"><h3>The chain of proof</h3>' +
         '<p class="insp-fine">Whoever collects your deposit should appear somewhere on this chain. A property manager acting for the owner is normal; a name that matches nothing is not. Mismatch means "ask for proof of authority" — not necessarily scam.</p>' +
-        '<ol class="chain">' +
-          '<li><b>Deed</b> — ACRIS names the legal owner of record.</li>' +
-          '<li><b>Registration</b> — HPD lists the head officer, managing agent, and site contact. Real people, by law.</li>' +
-          '<li><b>Entity</b> — an LLC on the deed resolves at the NYS DOS entity search; the mortgage signature page often names the human who signed.</li>' +
-          '<li><b>Portfolio</b> — Who Owns What links every building sharing those contacts. Over ten units statewide changes your legal protections above.</li>' +
-        '</ol>' +
-        '<div class="vtools">' + C.VERIFY_TOOLS.slice(0, 4).map(function (v) {
-          var url = trustedURL(v[1], 'citation');
-          return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v[0]) + ' ↗</b><span>' + esc(v[2]) + '</span></a>' : '';
-        }).join('') + '</div></div>';
+        (C.isJersey(l)
+          /* New Jersey's chain runs through the county deed room, the
+             registration statement, the state licence search and the town's
+             rent office. ACRIS, HPD and Who Owns What are New York's. */
+          ? '<ol class="chain" data-chain="jersey">' +
+              '<li><b>Deed</b>: the county’s deed room names the legal owner of record.</li>' +
+              '<li><b>Registration</b>: New Jersey landlords must give each tenant a written registration statement naming the owner, the managing agent and an emergency contact. For buildings of three or more homes, the state’s building registry lists the registered owner and managing agent.</li>' +
+              '<li><b>Licence</b>: every real estate agent and brokerage in New Jersey holds a state licence. Search the name before you send anything.</li>' +
+              '<li><b>Rent office</b>: the town’s rent control office can tell you whether this unit is covered.</li>' +
+            '</ol>' +
+            '<div class="vtools">' + toolLinks(C.verifyToolsFor(l)) + '</div></div>'
+          : '<ol class="chain" data-chain="new-york">' +
+              '<li><b>Deed</b> — ACRIS names the legal owner of record.</li>' +
+              '<li><b>Registration</b> — HPD lists the head officer, managing agent, and site contact. Real people, by law.</li>' +
+              '<li><b>Entity</b> — an LLC on the deed resolves at the NYS DOS entity search; the mortgage signature page often names the human who signed.</li>' +
+              '<li><b>Portfolio</b> — Who Owns What links every building sharing those contacts. Over ten units statewide changes your legal protections above.</li>' +
+            '</ol>' +
+            '<div class="vtools">' + toolLinks(C.verifyToolsFor(l).slice(0, 4)) + '</div></div>');
       /* The portfolio: what this owner does to their OTHER tenants. A
          building's own file says how this address is kept; this says who
-         keeps it, and how they behave everywhere else they hold. */
+         keeps it, and how they behave everywhere else they hold. Who Owns
+         What reads New York City registrations only. */
       var pf = l.landlord_portfolio;
-      if (pf && pf.bldgs) {
+      if (pf && pf.bldgs && !C.isJersey(l)) {
         var portfolioURL = trustedURL('https://whoownswhat.justfix.org/', 'citation');
         var evict = +pf.totalevictions || 0;
         var vpu = +pf.openviolationsperresunit || 0;
@@ -653,15 +766,16 @@
           '<p class="insp-fine">' + (postedAddress
             ? 'The post carries an address, but VERA did not get a strong enough public-record match to attach a building automatically. Confirm the address before you apply. '
             : 'The post does not carry a usable house number, so there is no building to look up yet. Ask for the exact address before you apply. ') +
-          'VERA can resolve the address against NYC Planning, ' +
-          'then hand you the building identifiers without changing the published listing or its score.</p>' +
-          app.addressCheckMarkup(l) +
-          '<h4 class="vtools__head">Or open the public records yourself</h4>' +
-          '<div class="vtools">' + C.VERIFY_TOOLS.map(function (v) {
-            var url = trustedURL(v[1], 'citation');
-            return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-              '<b>' + esc(v[0]) + ' ↗</b><span>' + esc(v[2]) + '</span></a>' : '';
-          }).join('') + '</div></div>';
+          (C.isJersey(l)
+            /* The address check reads New York City's directory. It has
+               nothing to say about a New Jersey address, so it is not offered. */
+            ? 'This home is in New Jersey, so there is no New York City building record to attach. Use New Jersey’s own records below.</p>' +
+              '<h4 class="vtools__head">Open the public records yourself</h4>'
+            : 'VERA can resolve the address against NYC Planning, ' +
+              'then hand you the building identifiers without changing the published listing or its score.</p>' +
+              app.addressCheckMarkup(l) +
+              '<h4 class="vtools__head">Or open the public records yourself</h4>') +
+          '<div class="vtools">' + toolLinks(C.verifyToolsFor(l)) + '</div></div>';
       }
     }
 
@@ -681,11 +795,17 @@
     'Is this unit rent-stabilized — and will the lease carry the state rider?',
     'Who do I call at 2am when something breaks, and how fast do they answer?',
   ];
+  /* The fourth question is about New York's rent stabilization. In New
+     Jersey the same question is about the town's rent control. */
+  var JERSEY_QUESTION = 'Does the town’s rent control cover this unit, and where is the landlord’s registration statement?';
 
   function buildFieldKit(l) {
     var app = A();
     var stw = C.stewardOf(l);
     var m = C.moveInMath(l);
+    var nj = C.isJersey(l);
+    var grade = C.gradeRead(stw);
+    var matched = C.hasMatchedRecord(l) && !nj;
     var host = document.getElementById('fieldkit') || document.createElement('div');
     host.id = 'fieldkit';
     /* The printed sheet is its own document and rightly carries an <h1>, but
@@ -697,7 +817,7 @@
     var kv = function (k, v) { return v == null || v === '' ? '' : '<tr><th>' + k + '</th><td>' + v + '</td></tr>'; };
     host.innerHTML =
       '<h1>' + esc(app.addressOf(l) || C.charName(l)) + '</h1>' +
-      '<p class="fk-sub">' + esc(money(l.rent)) + ' · ' + esc(l.neighborhood || '') + ' · steward grade ' + esc(stw.grade) + ' (' + esc(stw.word) + ')' + '</p>' +
+      '<p class="fk-sub">' + esc(money(l.rent)) + ' · ' + esc(l.neighborhood || '') + ' · ' + (grade.graded ? 'steward grade ' + esc(stw.grade) + ' (' + esc(stw.word) + ')' : 'building not graded: ' + esc(grade.note)) + '</p>' +
       '<p class="fk-link">littlefightnyc.com/vera/#/listing/' + esc(l.listing_uid) + '</p>' +
       (stw.failures.length ? '<p class="fk-warn">On the record: ' + esc(C.stewardText(stw.failures)) + '</p>' : '') +
       /* If the post itself demanded something unlawful, it belongs on the
@@ -714,19 +834,27 @@
         ? '<p class="fk-cues"><b>Caution:</b> ' + esc(l.scam_cues_found.map(function (c) { return c.says; }).join('; ')) + '</p>'
         : '') +
       '<table>' +
-        kv('Cash to keys', 'up to ' + money(m.total) + ' (first ' + money(m.rent) + ' + deposit ' + money(m.deposit) + ' + up to $' + m.appFee + ' screening)') +
-        kv('Illegal to ask', 'deposit over one month · screening above actual cost or $20 · broker fee when the landlord hired them · extra holding, reservation, or key fee') +
-        kv('HPD / DOB risk', C.num(l.hpd_risk_score) + ' / ' + C.num(l.dob_risk_score)) +
-        kv('Heat complaints 3y', l.heat_hot_water_complaints_3y) +
-        kv('Bedbugs 3y', l.bedbug_reports_3y) +
-        kv('Litigation 3y', l.litigation_count_3y) +
-        kv('Stabilization', l.official_rent_stabilized_list_hit ? 'on the official list' : (l.rent_stabilized_signal || 'unknown')) +
+        (nj
+          ? kv('Cash to keys', 'up to ' + money(m.total) + ' (first ' + money(m.rent) + ' + deposit of up to ' + money(m.deposit) + ' + up to $' + m.appFee + ' to apply), before any broker fee') +
+            kv('Check before you pay', 'deposit over one and a half months’ rent · application fee over $' + m.appFee + ', screening included (one- and two-family houses and licensed agents who are not the landlord are outside the cap) · any charge not written into the lease') +
+            kv('Building record', 'New Jersey does not publish violations as open data, so there are no counts to carry in')
+          : kv('Cash to keys', 'up to ' + money(m.total) + ' (first ' + money(m.rent) + ' + deposit ' + money(m.deposit) + ' + up to $' + m.appFee + ' screening)') +
+            kv('Illegal to ask', 'deposit over one month · screening above actual cost or $20 · broker fee from the landlord’s or the listing’s broker · extra holding, reservation, or key fee') +
+            (matched
+              ? kv('HPD / DOB risk', C.num(l.hpd_risk_score) + ' / ' + C.num(l.dob_risk_score)) +
+                kv('Heat complaints 3y', l.heat_hot_water_complaints_3y) +
+                kv('Bedbugs 3y', l.bedbug_reports_3y) +
+                kv('Litigation 3y', l.litigation_count_3y)
+              : kv('Building record', 'no building record matched, so there are no counts to carry in')) +
+            kv('Stabilization', l.official_rent_stabilized_list_hit ? 'on the official list' : (l.rent_stabilized_signal || 'unknown'))) +
       '</table>' +
       '<h2>Five questions to ask out loud</h2><ol>' +
-        FIVE_QUESTIONS.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+        FIVE_QUESTIONS.map(function (q, i) { return '<li>' + esc(nj && i === 3 ? JERSEY_QUESTION : q) + '</li>'; }).join('') + '</ol>' +
       '<h2>The viewing checklist</h2><ul class="fk-checks">' +
-        C.CHECKS.map(function (c) { return '<li>☐ ' + esc(c.label) + '</li>'; }).join('') + '</ul>' +
-      '<h2>Verify the counterparty</h2><p class="fk-chain">Deed: a836-acris.nyc.gov · Registration: hpdonline.nyc.gov · Portfolio: whoownswhat.justfix.org · Licence: dos.ny.gov · Heat outages: portal.311.nyc.gov · Legal unit: a810-bisweb.nyc.gov</p>' +
+        C.checksFor(l).map(function (c) { return '<li>☐ ' + esc(c.label) + '</li>'; }).join('') + '</ul>' +
+      '<h2>Verify the counterparty</h2><p class="fk-chain">' + (nj
+        ? esc(C.verifyToolsFor(l).map(function (v) { var u = trustedURL(v[1], 'citation'); return u ? v[0] + ': ' + new URL(u).hostname : ''; }).filter(Boolean).join(' · '))
+        : 'Deed: a836-acris.nyc.gov · Registration: hpdonline.nyc.gov · Portfolio: whoownswhat.justfix.org · Licence: dos.ny.gov · Heat outages: portal.311.nyc.gov · Legal unit: a810-bisweb.nyc.gov') + '</p>' +
       /* The page is carried to the viewing, which is where an unverified
          listing finally gets an address. Telling someone to look up six
          records and giving them nowhere to write the one thing they need
