@@ -42,6 +42,11 @@ UI = APP / 'preview-ui'
 PRODUCTION = '--production' in sys.argv
 OUT = APP / ('dist' if PRODUCTION else 'preview-dist')
 ORIGIN = 'https://littlefightnyc.com'
+LANDING_LANGUAGES = {
+    '/': ('en-US', 'English'),
+    '/es/': ('es', 'Español'),
+    '/zh/': ('zh', '中文'),
+}
 E = lambda value: escape(str(value or ''), quote=True)
 load = lambda name: json.loads((CONTENT / name).read_text())
 OUT.mkdir(exist_ok=True)
@@ -435,7 +440,16 @@ def normalize(p):
         if m.get('websiteProject'):
             # These existing market routes have a focused website offer. Their
             # authored sections retain links to the supporting local guides.
-            q['sections'] = p['sections']
+            q['sections'] = list(p['sections'])
+            if p.get('marketType') == 'hub':
+                linked = {ref['href'] for section in q['sections'] for ref in section.get('links', [])}
+                guides = []
+                for topic in topics:
+                    route = p['path'] + 'answers/' + topic['id'] + '/'
+                    if route in pages and route not in linked and indexable(route):
+                        guides.append({'label': pages[route]['heading'], 'href': route})
+                if guides:
+                    q['sections'].append({'heading': 'Help with office technology', 'links': guides})
             q['heroSlugs'] = m['websiteProject']['proofSlugs']
         q['faqs']=m.get('faqs',[])
     slug=p['path'].strip('/').split('/')[-1]
@@ -617,6 +631,21 @@ def article(p):
         body+=('<div class="answer-composition">' if simple_answer else '')+section_body
     if q.get('sourceDepth'):
         body+=render_legacy_sections(q['sourceDepth'],display,link)
+    if path == '/library/':
+        body += sections_html([{'heading':'Looking up a term?', 'links':[
+            {'label':'Website and software glossary', 'href':'/glossary/'}]}])
+    if path == '/services/':
+        body += sections_html([{'heading':'Where should I start?', 'links':[
+            {'label':'Find help by the problem you need to solve', 'href':'/how-we-help/'}]}])
+    if path == '/markets/':
+        body += sections_html([{'heading':'Outside these regions?', 'links':[
+            {'label':'How a remote website project works across the United States', 'href':'/nationwide/'}]}])
+    if path == '/contact/':
+        body += ('<section class="story-section"><h2>Already working with us?</h2><div>'
+                 +link('Get help with an existing project or a billing question', '/clients/')
+                 +'<nav class="group-references" aria-label="Little Fight in other languages">'
+                  '<a href="/es/" lang="es" hreflang="es">Información en español</a>'
+                  '<a href="/zh/" lang="zh" hreflang="zh">中文服务介绍</a></nav></div></section>')
     if path in ['/nationwide/']:
         body+='<section class="story-section story-section--plain"><nav class="industry-links" aria-label="Websites by business type">'+''.join(link(label,url) for label,url in INDUSTRIES)+'</nav></section>'
     if path.startswith('/industries/') and path != '/industries/' and not slugs:
@@ -774,12 +803,18 @@ def hero_preload():
             'imagesizes="(max-width:600px) 90vw, (max-width:1000px) 70vw, 720px" fetchpriority="high">')
 
 def head(q, home=False):
-    title=E(q.get('title','Little Fight NYC')); desc=E(q.get('description','Custom websites for independent businesses nationwide.'));path=q['path']
+    title=E(q.get('title','Little Fight NYC')); desc=E(q.get('description','Custom websites for independent businesses nationwide.'))
+    path = q.get('canonicalPath', q['path'])
+    alternates = ''
+    if path in LANDING_LANGUAGES:
+        alternates = ''.join(
+            f'<link rel="alternate" hreflang="{code}" href="{ORIGIN}{route}">'
+            for route, (code, _) in LANDING_LANGUAGES.items()
+        ) + f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}/">'
     visual=case_visuals.get(path.strip('/').split('/')[-1],{}) if path.startswith('/case-studies/') else {}
     lab = lab_by_path.get(q.get('canonicalPath', path))
     card = social_card(q, reader_family(q), visual.get('desktop'),
                        {'src':lab_tile_image(lab), 'alt':lab.get('tileImageAlt') or lab['name']} if lab else None)
-    share_meta = social_tags(q, card)
     graph=[{'@type':'Organization','@id':ORIGIN+'/#organization','name':'Little Fight NYC','founder':{'@id':DAVID_ID},'url':ORIGIN+'/', 'telephone':'+16463600318','email':'hello@littlefightnyc.com','logo':ORIGIN+'/icon-512.png','image':ORIGIN+'/icon-512.png','sameAs':PROFILE_URLS}, {'@type':'WebSite','@id':ORIGIN+'/#website','name':'Little Fight NYC','url':ORIGIN+'/', 'publisher':{'@id':ORIGIN+'/#organization'}},{'@type':'WebPage','@id':ORIGIN+path+'#webpage','url':ORIGIN+path,'name':q.get('title'),'description':q.get('description'),'isPartOf':{'@id':ORIGIN+'/#website'},'publisher':{'@id':ORIGIN+'/#organization'}}]
     if path=='/':graph.append(LOCAL_BUSINESS)
     website_project = (q.get('marketContent') or {}).get('websiteProject')
@@ -869,9 +904,10 @@ def head(q, home=False):
                       'publisher':{'@id':ORIGIN+'/#organization'},
                       **({'dateModified':ARTICLE_UPDATES[path]} if path in ARTICLE_UPDATES else {}),
                       'inLanguage':q.get('language','en')})
+    share_meta = social_tags(q, card, is_article=any(node.get('@type') == 'Article' for node in graph))
     ld=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c')
-    robots = ('index, follow, max-image-preview:large' if indexable(path) else 'noindex, follow') if PRODUCTION else 'noindex, nofollow, noarchive'
-    return f'''<!doctype html><html lang="{E(q.get('language','en'))}"{' data-home-boot' if home else ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="{robots}"><meta name="theme-color" content="#ff7839">{'<meta name="p:domain_verify" content="f52fa32a67054314cc05deefc672b8db">' if home else ''}<link rel="canonical" href="{ORIGIN}{E(q.get("canonicalPath",path))}">{share_meta}<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="preload" href="/assets/mineral/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>{'<script src="/site-boot.js"></script>' if home else ''}<link rel="stylesheet" href="/{'home' if home else 'site'}.css">{hero_preload() if home and os.environ.get("LFNYC_CLAY_HERO_PREVIEW", "1") == "1" else ""}{'<noscript><link rel="stylesheet" href="/sculpture-static.css"></noscript>' if home else ''}<script type="application/ld+json">{ld}</script>{'<script defer src="/mosaic-layout.js"></script>' if home else ''}<script defer src="/tile-motion.js"></script>{'<script defer src="/tile-effects.js"></script>' if home else ''}<script defer src="/website-story.js"></script><script defer src="/clay-icons.js"></script>{'<script defer src="/clay-cutouts.js"></script>' if CLAY_LIBRARY else ''}{'<script defer src="/clay-hero.js"></script>' if home and os.environ.get('LFNYC_CLAY_HERO_PREVIEW', '1') == '1' else ''}<script defer src="/search-relevance.js"></script><script defer src="/site.js"></script><script defer src="/steam-mark.js"></script>{BRIDGE}</head>'''
+    robots = ('index, follow, max-image-preview:large' if indexable(q['path']) else 'noindex, follow') if PRODUCTION else 'noindex, nofollow, noarchive'
+    return f'''<!doctype html><html lang="{E(q.get('language','en'))}"{' data-home-boot' if home else ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="{robots}"><meta name="theme-color" content="#ff7839">{'<meta name="p:domain_verify" content="f52fa32a67054314cc05deefc672b8db">' if home else ''}<link rel="canonical" href="{ORIGIN}{E(path)}">{alternates}{share_meta}<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="preload" href="/assets/mineral/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>{'<script src="/site-boot.js"></script>' if home else ''}<link rel="stylesheet" href="/{'home' if home else 'site'}.css">{hero_preload() if home and os.environ.get("LFNYC_CLAY_HERO_PREVIEW", "1") == "1" else ""}{'<noscript><link rel="stylesheet" href="/sculpture-static.css"></noscript>' if home else ''}<script type="application/ld+json">{ld}</script>{'<script defer src="/mosaic-layout.js"></script>' if home else ''}<script defer src="/tile-motion.js"></script>{'<script defer src="/tile-effects.js"></script>' if home else ''}<script defer src="/website-story.js"></script><script defer src="/clay-icons.js"></script>{'<script defer src="/clay-cutouts.js"></script>' if CLAY_LIBRARY else ''}{'<script defer src="/clay-hero.js"></script>' if home and os.environ.get('LFNYC_CLAY_HERO_PREVIEW', '1') == '1' else ''}<script defer src="/search-relevance.js"></script><script defer src="/site.js"></script><script defer src="/steam-mark.js"></script>{BRIDGE}</head>'''
 
 def topbar(home=False):
     question_link='<a class="start-button" href="/tech-audit/" data-reader-link><span>Get help</span><span class="help-button__plus" aria-hidden="true">+</span></a>'
@@ -914,15 +950,23 @@ def help_panel():
             '<a href="mailto:hello@littlefightnyc.com">Email</a></p></div></dialog>')
 
 
-def site_footer():
-    profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer" aria-label="Little Fight NYC on {E(p["platform"])} (opens in a new tab)">{E(p["label"])}</a>' for p in BUSINESS_PROFILES)
-    return '<footer class="site-footer"><nav class="utility-nav" aria-label="More Little Fight">'+''.join(link(label,url) for label,url in [('Answers','/library/'),('Your business','/industries/'),('Reviews','/reviews/'),('About','/about/')])+('<button class="privacy-control" type="button" data-production-open-consent>Privacy choices</button>' if PRODUCTION else link('Privacy choices','/legal/'))+'</nav>'+'<nav class="utility-nav" aria-label="Little Fight NYC profiles">'+profiles+'</nav><nav class="utility-nav utility-nav--places" aria-label="Where we work"><span class="utility-nav__label">Where we work</span>'+''.join(link(label,url) for label,url in WHERE_WE_WORK)+'</nav></footer>'
+def site_footer(path=None):
+    languages = ''
+    if path in LANDING_LANGUAGES:
+        choices = ''.join(
+            f'<a href="{route}" hreflang="{code}" lang="{code}">{label}</a>'
+            for route, (code, label) in LANDING_LANGUAGES.items() if route != path
+        )
+        label = {'/': 'Other languages', '/es/': 'Otros idiomas', '/zh/': '其他语言'}[path]
+        languages = f'<nav class="utility-nav" aria-label="{label}">{choices}</nav>'
 
-def shell_end(home=False):
-    privacy = site_footer()
+    profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer" aria-label="Little Fight NYC on {E(p["platform"])} (opens in a new tab)">{E(p["label"])}</a>' for p in BUSINESS_PROFILES)
+    return '<footer class="site-footer"><nav class="utility-nav" aria-label="More Little Fight">'+''.join(link(label,url) for label,url in [('Answers','/library/'),('Your business','/industries/'),('Reviews','/reviews/'),('About','/about/')])+('<button class="privacy-control" type="button" data-production-open-consent>Privacy choices</button>' if PRODUCTION else link('Privacy choices','/legal/'))+'</nav>'+'<nav class="utility-nav" aria-label="Little Fight NYC profiles">'+profiles+'</nav>'+languages+'<nav class="utility-nav utility-nav--places" aria-label="Where we work"><span class="utility-nav__label">Where we work</span>'+''.join(link(label,url) for label,url in WHERE_WE_WORK)+'</nav></footer>'
+
+def shell_end(home=False, path=None):
     menu = '''<dialog id="explore-menu" aria-labelledby="explore-title"><div class="menu-panel"><button type="button" class="menu-close" aria-label="Close services and search">×</button><h2 id="explore-title">What brings you here?</h2><label class="sr-only" for="preview-search">Search questions, services and work</label><input id="preview-search" type="search" autocomplete="off" placeholder="Websites, booking, email, tech support…"><div id="search-results" aria-live="polite"></div><button class="motion pill" id="motion-toggle" aria-pressed="false" aria-label="Pause animations and image rotation"><span class="motion-label">Pause motion &amp; slideshows</span> <span aria-hidden="true">◌</span></button><nav class="preview-filters" aria-label="Explore by service"><button data-filter="web">Websites</button><button data-filter="it">Tech support</button><button data-filter="software">Software</button><button data-filter="consulting">Consulting</button><button data-filter="all" aria-pressed="true">All tiles</button></nav><nav class="menu-links">'''+''.join(link(label,url) for label,url in [('Website design','/services/custom-local-websites/'),('For your business','/industries/'),('See our work','/examples/'),('Read our reviews','/reviews/'),('Ask us a question','/tech-audit/')])+'''</nav></div></dialog>'''
     reader = '<dialog id="detail" aria-labelledby="detail-title"><section class="detail-window lf-reader reader-longform">'+workbench_header(family=None, contacts=channels(), dialog=True)+'<div id="detail-body" class="detail-body"></div><nav class="reader-navigation" aria-label="Reader navigation"><button type="button" id="reader-previous">Previous</button><button type="button" id="reader-hub">Back to home +</button><button type="button" id="reader-next">Next +</button></nav></section></dialog></body></html>'
-    return ('' if home else privacy) + menu + reader
+    return ('' if home else site_footer(path)) + menu + reader
 
 for path,p in pages.items():
     if path=='/':continue
@@ -937,7 +981,7 @@ for path,p in pages.items():
     template = ' data-reader-template="website-service"' if path == '/services/custom-local-websites/' else (' data-reader-template="anchor-service"' if path in anchor_paths else (' data-reader-template="combined-story"' if p.get('_homeGroup') else ''))
     template += ' data-home-path="'+E(home_context.get(path,path))+'"'
     route_class = ' workbench-page--services' if path == '/services/' else ''
-    write(output_path+'index.html',head(q)+f'<body class="{page_class}"><a class="skip-to-finder" href="#detail-title">Skip to content</a><div class="workbench-page{route_class}" data-reader-family="{E(family)}">'+workbench_header(family=family, contacts=channels(contact_intent(path),path))+f'<main class="lf-reader reader-longform" data-page-content data-reader-family="{E(family)}" data-content-id="{E(p.get("id") or path.strip("/"))}"{layout}{template}>{body}</main></div>'+shell_end())
+    write(output_path+'index.html',head(q)+f'<body class="{page_class}"><a class="skip-to-finder" href="#detail-title">Skip to content</a><div class="workbench-page{route_class}" data-reader-family="{E(family)}">'+workbench_header(family=family, contacts=channels(contact_intent(path),path))+f'<main class="lf-reader reader-longform" data-page-content data-reader-family="{E(family)}" data-content-id="{E(p.get("id") or path.strip("/"))}"{layout}{template}>{body}</main></div>'+shell_end(path=path))
 
 class Links(HTMLParser):
     def __init__(self):super().__init__();self.tiles=[]
@@ -1004,7 +1048,7 @@ write('homepage-inventory.json',json.dumps(homepage_inventory,ensure_ascii=False
 q={'path':'/','title':'Small Business Website Design | Little Fight NYC','description':'Custom websites for small and medium businesses in New York City, Phoenix and Martha’s Vineyard. See real client work. First 30 minutes free.'}
 # The homepage paints immediately; only the tile canvas waits for its layout (site-boot.css).
 boot=''
-home=head(q,True)+'<body class="mosaic-home">'+boot+'<a class="skip-to-finder" href="#canvas">Skip to the tiles</a><div class="app-shell">'+topbar(True)+sculptural_hero()+'<main class="topic-canvas" id="canvas" aria-label="Explore Little Fight NYC by topic">'+mosaic+'</main>'+site_footer()+contact_dock()+'</div>'+shell_end(True)+help_panel()
+home=head(q,True)+'<body class="mosaic-home">'+boot+'<a class="skip-to-finder" href="#canvas">Skip to the tiles</a><div class="app-shell">'+topbar(True)+sculptural_hero()+'<main class="topic-canvas" id="canvas" aria-label="Explore Little Fight NYC by topic">'+mosaic+'</main>'+site_footer('/')+contact_dock()+'</div>'+shell_end(True)+help_panel()
 write('index.html',home)
 rows=[{'path':p,'title':normalize(x)['heading'],'description':normalize(x)['description'],'questions':[section['heading'] for section in x.get('_homeGroup',{}).get('sections',x.get('sections',[])) if section.get('heading')], 'homePath':home_context.get(p,p), 'family':{'web':'Websites','it':'Tech support','consulting':'Consulting','software':'Custom software','brand':'Little Fight NYC'}[reader_family(x)]} for p,x in pages.items() if p!='/' and p not in lab_by_embed_path]
 write('search-index.json',json.dumps(rows,ensure_ascii=False,separators=(',',':')))

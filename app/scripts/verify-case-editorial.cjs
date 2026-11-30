@@ -29,7 +29,7 @@ const labs = JSON.parse(fs.readFileSync(path.join(app, 'preview-content', 'labs.
 const workIndexClientSlugs = [
   'easy-tiger', 'hair-by-rachel-charles', 'the-tarot-hotline', 'grand-funding-llc',
   'the-break-room', 'stephenie-powers', 'clearhelp', 'logan-loans', 'cc-films',
-  'chromatic-painting-design', 'hiraya-group',
+  'chromatic-painting-design', 'hiraya-group', 'legacy-music-group',
 ];
 const workIndexConceptSlugs = ['army-navy-bags', 'brothers-pizzeria', 'deckspace'];
 const workIndexProductSlugs = [];
@@ -62,8 +62,10 @@ async function check(name, task) {
 }
 
 function pathname(value) { return new URL(value, base).pathname; }
-function isPublic(caseStudy) {
-  return caseStudy.publicType === 'Website design' || caseStudy.publicType === 'Little Fight product';
+function hasLiveWebsiteAction(caseStudy) {
+  return caseStudy.linkPolicy !== 'case-only'
+    && (['Website design', 'Little Fight product'].includes(caseStudy.publicType)
+      || (caseStudy.publicType === 'Public platform' && Boolean(caseStudy.publicUrl)));
 }
 
 async function makePage(browser, viewport, options = {}) {
@@ -180,11 +182,9 @@ async function ensureReader(page, route) {
 }
 
 async function verifyPublicCaseShareCards(page) {
-  const publicClients = cases.filter(caseStudy =>
-    caseStudy.type.startsWith('Client work') && caseStudy.type.toLowerCase().includes('public work, live')
-  );
-  assert.equal(publicClients.length, 12, 'Expected twelve public client cases for dedicated share cards');
-  for (const caseStudy of publicClients) {
+  for (const slug of workIndexClientSlugs) {
+    const caseStudy = cases.find(record => record.slug === slug);
+    assert.ok(caseStudy, `Expected a public project story for ${slug}`);
     const social = JSON.parse(fs.readFileSync(path.join(__dirname, '../preview-content/social-cards.json'), 'utf8')).cards[`/case-studies/${caseStudy.slug}/`];
     assert.equal(social.artSource, portfolioDelivery.media[caseStudy.slug]?.desktop?.src, `${caseStudy.slug}: share card must use the verified client screenshot`);
     const expectedSocial = social.image;
@@ -200,7 +200,7 @@ async function verifyPublicCaseShareCards(page) {
     assert.match(response.headers.get('content-type') || '', /^image\//, `${caseStudy.slug}: share-card content type`);
     report.shareCards.push({ slug: caseStudy.slug, ogImage, localAsset: localAsset.pathname, contentType: response.headers.get('content-type') });
   }
-  return '10 public client cases have dedicated, locally resolving og:image cards';
+  return `${workIndexClientSlugs.length} client case studies have dedicated, locally resolving share images`;
 }
 
 async function assertCaseBriefClearsStickyChrome(page, viewport) {
@@ -228,7 +228,7 @@ async function verifyStaticFallback(browser) {
     assert.equal(await page.locator('main[data-page-content]').count(), 1, 'No-JS work index needs static main content');
     assert.match((await page.locator('h1').first().innerText()).trim(), /^Our work\.?$/, 'No-JS work index needs the concise public heading');
     assert.equal(await page.locator('a.work-project[href^="/case-studies/"]').count(), workIndexClientSlugs.length,
-      'No-JS work index needs its nine curated public client cards');
+      'No-JS work index needs every curated client case card');
     assert.equal(await page.locator('#our-products a.work-project').count(), workIndexProductSlugs.length,
       'No-JS work index keeps product project cards aligned with the curated catalog');
     assert.equal(await page.locator('#design-concepts a[href^="/case-studies/"]').count(), workIndexConceptSlugs.length,
@@ -256,7 +256,7 @@ async function run() {
     const { context, page } = await makePage(browser, { width: 1440, height: 940 });
     try {
       await go(page, '/examples/');
-      await check('work index has nine public client cards, three design concepts, its current product route, and VERA reader card', async () => {
+      await check('work index has the curated client and concept cards, product routes, and VERA reader', async () => {
         assert.match((await page.locator('h1').first().innerText()).trim(), /^Our work\.?$/, 'Work index keeps a concise public heading');
         assert.equal(await page.locator('#client-work a.work-project').count(), workIndexClientSlugs.length, 'Public client card count');
         assert.equal(await page.locator('#our-products a.work-project').count(), workIndexProductSlugs.length, 'Little Fight product card count');
@@ -267,7 +267,7 @@ async function run() {
         const vera = page.locator('a.work-vera[href="/vera/"][data-reader-link]');
         assert.equal(await vera.count(), 1, 'VERA needs one reader-card route');
         assert.equal(await vera.getAttribute('data-document-link'), null, 'VERA must not hard-navigate away from the reader');
-        return '9 public client cards; 0 product cards; 3 design concepts; VERA reader card';
+        return `${workIndexClientSlugs.length} client cards, ${workIndexProductSlugs.length} product cards, ${workIndexConceptSlugs.length} design concepts and the VERA reader`;
       });
       await check('work index loads each project image and every Lab thumbnail', async () => {
         await assertImagesLoaded(page, '.work-project-image img', 'work index project imagery');
@@ -295,7 +295,8 @@ async function run() {
           await go(page, `/case-studies/${caseStudy.slug}/`);
           const actions = page.locator('a.case-primary');
           const count = await actions.count();
-          if (isPublic(caseStudy)) {
+          assert.equal(await page.locator('.case-story a[href=""]').count(), 0, `${caseStudy.slug}: no empty link destinations`);
+          if (hasLiveWebsiteAction(caseStudy)) {
             assert.ok(count >= 1, `${caseStudy.slug}: public record needs a live action`);
             for (let index = 0; index < count; index += 1) {
               const action = actions.nth(index);
@@ -305,10 +306,21 @@ async function run() {
               assert.match(await action.getAttribute('rel') || '', /noopener/, `${caseStudy.slug}: live action isolates opener`);
             }
           } else {
-            assert.equal(count, 0, `${caseStudy.slug}: design concept must not claim a live external action`);
+            assert.equal(count, 0, `${caseStudy.slug}: case-only and concept pages cannot claim a live website action`);
+          }
+          if (caseStudy.slug === 'legacy-music-group') {
+            assert.equal(caseStudy.linkPolicy, 'case-only', 'Legacy is a restoration case study');
+            assert.equal(await page.locator('.case-story a[href*="legacy-music-group.netlify.app"]').count(), 0,
+              'The internal Legacy case must never send visitors to the temporary host');
+          }
+          if (caseStudy.slug === 'venuecircuit') {
+            const platform = 'https://venuecircuit.app/';
+            assert.equal(await actions.first().getAttribute('href'), platform, 'The public platform has the verified website action');
+            assert.equal(await page.locator('.case-mobile-story .case-text-link').getAttribute('href'), platform,
+              'The phone example opens the same public platform');
           }
         }
-        return 'all 15 case routes checked against their public presentation';
+        return `All ${cases.length} case routes checked against their public presentation`;
       });
       await check('case stories keep public labels and omit private project notes or status history', async () => {
         for (const caseStudy of cases) {
@@ -321,9 +333,9 @@ async function run() {
           assert.doesNotMatch(copy, /project notes|project context|behind the scenes|private work|current status|build history|next milestone|last verified/i, `${caseStudy.slug}: internal project tracking leaked into public story`);
           assert.doesNotMatch(copy, /client work\s*—|public work, live/i, `${caseStudy.slug}: internal catalog type leaked into public story`);
         }
-        return '15 public stories use curated facts and plain public labels';
+        return `${cases.length} public stories use curated facts and plain public labels`;
       });
-      await check('twelve public client cases have case-specific social cards that resolve locally', () => verifyPublicCaseShareCards(page));
+      await check('each curated client case has its own share image that resolves locally', () => verifyPublicCaseShareCards(page));
 
       await go(page, '/examples/');
       await check('work index passes full Axe including color contrast', () => auditAxe(page, '/examples/'));

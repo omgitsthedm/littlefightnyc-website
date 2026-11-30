@@ -201,6 +201,50 @@ async function run() {
 
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
+    await check('Language choices, page identity and browser Back follow the active reader', async () => {
+      const { context, state } = await makeContext(browser);
+      const page = await openPage(context, state, '/es/');
+      const metadata = () => page.evaluate(() => {
+        const head = document.head;
+        const graph = [...head.querySelectorAll('script[type="application/ld+json"]')]
+          .flatMap(node => JSON.parse(node.textContent)['@graph'] || []);
+        return {
+          language: document.documentElement.lang,
+          canonical: head.querySelector('link[rel="canonical"]').href,
+          pages: graph.filter(node => node['@type'] === 'WebPage').map(node => node.url),
+          alternates: Object.fromEntries([...head.querySelectorAll('link[rel="alternate"][hreflang]')]
+            .map(link => [link.hreflang, link.href]))
+        };
+      });
+      const spanish = await metadata();
+      assert.equal(spanish.language, 'es');
+      assert.equal(spanish.canonical, publicOrigin + '/es/');
+      assert.deepEqual(spanish.pages, [spanish.canonical]);
+      assert.deepEqual(spanish.alternates, {
+        'en-US': publicOrigin + '/', es: publicOrigin + '/es/',
+        zh: publicOrigin + '/zh/', 'x-default': publicOrigin + '/'
+      });
+      await page.locator('footer a[href="/about/"]').click();
+      await page.locator('#detail[open]').waitFor();
+      const about = await metadata();
+      assert.equal(about.language, 'en');
+      assert.equal(about.canonical, publicOrigin + '/about/');
+      assert.deepEqual(about.pages, [about.canonical]);
+      assert.deepEqual(about.alternates, {});
+      await page.goBack();
+      await page.locator('#detail').waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.documentElement.lang === 'es');
+      assert.deepEqual(await metadata(), spanish);
+      await page.locator('footer a[hreflang="zh"]').click();
+      await page.waitForURL(publicOrigin + '/zh/');
+      const chinese = await metadata();
+      assert.equal(chinese.language, 'zh');
+      assert.deepEqual(chinese.alternates, spanish.alternates);
+      assert.deepEqual(chinese.pages, [publicOrigin + '/zh/']);
+      await closeContext(context, state);
+      return 'ES, English reader, browser Back and Chinese each retained the matching metadata';
+    });
+
     await check('US first visit and privacy signals keep vendors off until consent', async () => {
       for (const [label, options] of [
         ['fresh Phoenix visitor', { timezoneId: 'America/Phoenix' }],

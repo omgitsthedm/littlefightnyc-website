@@ -1181,22 +1181,22 @@
     },
     "/case-studies/legacy-music-group/": {
       "path": "/case-studies/legacy-music-group/",
-      "title": "Legacy Music Group | Design concept",
-      "description": "A music-company design concept with paths for artists, services, booking, company context, and reference material.",
+      "title": "Legacy Music Group Website Restoration | Little Fight NYC",
+      "description": "How Little Fight restored the original Dallas recording studio website and its paths to engineers, studio services and booking.",
       "headline": "Legacy Music Group",
       "label": "Our work",
       "color": "#92bfff",
       "mode": "screen",
-      "image": "/assets/social/clay/case-studies-legacy-music-group-24f1793ec847.jpg",
+      "image": "/assets/social/clay/case-studies-legacy-music-group-beac0d8bc254.jpg",
       "artAlt": "Legacy Music Group design concept artwork published by Little Fight NYC.",
       "artSource": "/assets/portfolio-20261007/legacy-music-group-desktop.webp",
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 211462,
+      "bytes": 215041,
       "alt": "Legacy Music Group design concept artwork published by Little Fight NYC. Text: Legacy Music Group Little Fight NYC.",
-      "sha256": "83518b1c3a4e5494983f813b9818460be3263e5272cf9fa899299dbed6a1ea2d",
-      "signature": "24f1793ec847055730203c6f153baf2652973249718acf739d3e3aadf09c9890"
+      "sha256": "c87304c3ba6ee9de6ef172a67ab283408ab99d6c85d61bb79be1e7434e309fe4",
+      "signature": "beac0d8bc2548c69fb1fe369f499e753c6df1d6319851aa7f505ae4e7c58e4a9"
     },
     "/case-studies/deckspace/": {
       "path": "/case-studies/deckspace/",
@@ -1941,22 +1941,22 @@
     },
     "/industries/law-firms/": {
       "path": "/industries/law-firms/",
-      "title": "Website Design for Law Firms Nationwide | Little Fight NYC",
-      "description": "Custom law-firm websites with clear practice areas, attorney details, and a considered first-contact path. Your firm approves the facts and intake wording.",
+      "title": "Law Firm Website Design in NYC & Nationwide | Little Fight NYC",
+      "description": "We build websites for law firms in NYC and nationwide. Show clients which cases you handle and how to reach the right attorney. Your firm approves the copy.",
       "headline": "Websites for law firms, written for people under pressure.",
       "label": "Websites",
       "color": "#92bfff",
       "mode": "browser",
-      "image": "/assets/social/clay/industries-law-firms-502f10b4fd99.jpg",
+      "image": "/assets/social/clay/industries-law-firms-36c78e84e2ed.jpg",
       "artAlt": "A handmade clay browser frame displaying the Chromatic Painting and Design website.",
       "artSource": "/assets/portfolio-20261007/chromatic-painting-design-desktop.webp",
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 286700,
+      "bytes": 286523,
       "alt": "A handmade clay browser frame displaying the Chromatic Painting and Design website. Text: Websites for law firms, written for people under pressure. Little Fight NYC.",
-      "sha256": "6a0711821e289c21c399040755563babfe6e91636ec21cebb483bb730f3858c8",
-      "signature": "502f10b4fd9995d6fc039a6a00e8bba949f45da7bc836b847cd7e872dfb8cbaf"
+      "sha256": "9bca0f9a677c0d985b41919def292d2f817d51ea85b70ecfc830928c23af416d",
+      "signature": "36c78e84e2ed454b0ea010a54d20b6b0cfb6a32b86c8556f297f63e67b126493"
     },
     "/industries/medical-wellness-practices/": {
       "path": "/industries/medical-wellness-practices/",
@@ -2036,22 +2036,22 @@
     },
     "/industries/salons-wellness/": {
       "path": "/industries/salons-wellness/",
-      "title": "Websites & Tech for Salons and Wellness | Little Fight NYC",
+      "title": "Salon Website Design with Square Booking | Little Fight NYC",
       "description": "Custom websites for salons, stylists, and wellness studios. Show your work, explain your services, and connect clients to the booking tool you already use.",
       "headline": "Salon websites that make booking clear.",
       "label": "Websites",
       "color": "#92bfff",
       "mode": "browser",
-      "image": "/assets/social/clay/industries-salons-wellness-a9cc19a4f145.jpg",
+      "image": "/assets/social/clay/industries-salons-wellness-bd867156e149.jpg",
       "artAlt": "A handmade clay browser frame displaying the Chromatic Painting and Design website.",
       "artSource": "/assets/portfolio-20261007/chromatic-painting-design-desktop.webp",
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 282039,
+      "bytes": 282072,
       "alt": "A handmade clay browser frame displaying the Chromatic Painting and Design website. Text: Salon websites that make booking clear. Little Fight NYC.",
-      "sha256": "791b209ee3e00bf8e437a1ed1f0c8e6d05625b45f544b4674ae0e3f90af5a367",
-      "signature": "a9cc19a4f1456e389c602cc13196c698b70637b154bb3c6814cf96985772ddfc"
+      "sha256": "e64506c42672e1148033ae3ac1363d971ad655a4917f52c40a58be57cdd88f04",
+      "signature": "bd867156e149a8cc2676947f02d0804653338d396b7d2a720fb6100fc96fa86b"
     },
     "/es/": {
       "path": "/es/",
@@ -5535,21 +5535,21 @@
     "/markets/arizona/phoenix/": {
       "path": "/markets/arizona/phoenix/",
       "title": "Phoenix Website Design & Development | Little Fight NYC",
-      "description": "Custom website design and development for Phoenix businesses. See our salon and contractor work, then tell us about your project. First 30 minutes free.",
+      "description": "Website design for Phoenix small businesses. See two salon websites with Square booking and local contractor work. First 30 minutes free.",
       "headline": "Websites for Phoenix businesses.",
       "label": "Websites",
       "color": "#92bfff",
-      "mode": "clay",
-      "image": "/assets/social/clay/markets-arizona-phoenix-c8b9d55be325.jpg",
-      "artAlt": "A handmade clay browser window.",
-      "artSource": "/assets/clay-png/symbol-browser.png",
+      "mode": "browser",
+      "image": "/assets/social/clay/markets-arizona-phoenix-7ff812f230af.jpg",
+      "artAlt": "A handmade clay browser frame displaying the Chromatic Painting and Design website.",
+      "artSource": "/assets/portfolio-20261007/chromatic-painting-design-desktop.webp",
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 261673,
-      "alt": "A handmade clay browser window. Text: Websites for Phoenix businesses. Little Fight NYC.",
-      "sha256": "d443bfee89d48a27cd2e0e156346ca6bb597edfd6fa3cd65ccaae612b6f4cf3e",
-      "signature": "c8b9d55be325418b5a9ad529b9799ed7c9f56e39422713c7b80d8d0a854c4ce0"
+      "bytes": 271312,
+      "alt": "A handmade clay browser frame displaying the Chromatic Painting and Design website. Text: Websites for Phoenix businesses. Little Fight NYC.",
+      "sha256": "99ebc520d55ece96a078cd075f12362c22497cdb7f4e8ca95c3fecdac7f360fc",
+      "signature": "7ff812f230af9346d07dbc03ad9f0b64987c72dc4cb629b1f0f24b6bc1f29a54"
     },
     "/markets/arizona/scottsdale/": {
       "path": "/markets/arizona/scottsdale/",
@@ -7789,8 +7789,8 @@
     },
     "vera/index.html": {
       "baselineSha256": "f894ad39016a0ed028f9f56d8980ad119eba3ee732dd9b6e356d34d1e7260cc1",
-      "bodySha256": "6f862f5b6032af01db0094600a8e94ed46f58de8bc822880887abf616d266b2c",
-      "sha256": "14637424873d6846caed576fc9a1bf88e3cc8307df4a2fa1551ef5fcc757b23b"
+      "bodySha256": "39a7238c5d2e6cf33e4e7b7863f83bdc01e4a92377b8e8d486eef544365f7912",
+      "sha256": "50cc686864663bd6f6e5bdb0de1baa24a77d7b8ef8d58dae94678b0117015974"
     },
     "vera/privacy/index.html": {
       "baselineSha256": "0fbacfacd00da1f4f4b5b4f56a766e3f5f3266f032483bddf977df74f30f6ba4",

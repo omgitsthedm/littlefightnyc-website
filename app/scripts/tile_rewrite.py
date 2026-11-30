@@ -161,7 +161,19 @@ def prepare_groups(groups, rewrite):
             chapters.append({'heading': 'Appointments, shops, and nights out.', 'paragraphs': [
                 'A salon needs an easy booking path. A bar needs tonight’s plan and a readable menu. A shop needs a way to browse, visit, or buy.',
                 'We build around the way your customers choose, using the booking and payment tools you already rely on.'
-            ], 'links': [{'label': 'See the work +', 'href': '/examples/'}]})
+            ], 'links': [
+                {'label': 'Salons and stylists', 'href': '/industries/salons-wellness/'},
+                {'label': 'Restaurants and bars', 'href': '/industries/restaurants-bars/'},
+                {'label': 'Retail and online shops', 'href': '/industries/retail-ecommerce/'},
+            ]})
+            chapters.append({'heading': 'Choosing a practice or commissioning work.', 'paragraphs': [
+                'A patient needs to know what to book. Someone choosing a professional or commissioning art wants to see the work and know who will answer.'
+            ], 'links': [
+                {'label': 'Medical and wellness practices', 'href': '/industries/medical-wellness-practices/'},
+                {'label': 'Professional services', 'href': '/industries/professional-services/'},
+                {'label': 'Galleries and creative studios', 'href': '/industries/galleries-creative-studios/'},
+                {'label': 'See client examples', 'href': '/examples/'},
+            ]})
         chapters.extend(answer_section(by_id[key]) for key in members if key in by_id)
         chapters.extend(intro.get('supplementalSections', []))
         if chapters:
