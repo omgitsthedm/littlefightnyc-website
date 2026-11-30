@@ -2126,7 +2126,9 @@ test(
     const more = inspector.locator("[data-more-records]");
     await expect(more).toContainText("Evictions carried out, 3 years");
     await expect(more.locator(".rec")).toHaveCount(9);
-    await expect(more).toContainText("AEP Active");
+    await expect(more).toContainText("On it now");
+    await expect(more).toContainText("Rat activity found");
+    await expect(more).toContainText("Listed June 2025");
     const moreAxe = await new AxeBuilder({ page }).include(".inspector").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(moreAxe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
     await openTab("nj-hoboken", "records");

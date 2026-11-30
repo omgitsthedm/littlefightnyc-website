@@ -19,7 +19,7 @@
     return (list || []).map(function (v) {
       var url = v && trustedURL(v[1], 'citation');
       return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-        '<b>' + esc(v[0]) + C.icon('external') + '</b><span>' + esc(v[2]) + '</span></a>' : '';
+        '<b>' + esc(v[0]) + C.icon('external') + '<span class="sr-only"> (opens in a new tab)</span></b><span>' + esc(v[2]) + '</span></a>' : '';
     }).join('');
   }
 
@@ -607,7 +607,9 @@
         if (moreRows.length) {
           html += '<div class="insp-sec" data-more-records><h3>More on the record</h3><dl class="kv">' +
             moreRows.map(function (r) {
-              return kvRow(r.label, '<span class="rec rec--' + (r.tone === 'bad' ? 'bad' : r.tone === 'good' ? 'good' : 'warn') + '">' + esc(r.value) + '</span>' +
+              /* A serious row carries a warning mark as well as its colour. */
+              return kvRow(r.label, '<span class="rec rec--' + (r.tone === 'bad' ? 'bad' : r.tone === 'good' ? 'good' : 'warn') + '">' +
+                (r.tone === 'bad' ? C.icon('warning') + '<span class="sr-only">Serious: </span>' : '') + esc(r.value) + '</span>' +
                 ' <span class="t-dim">' + esc(r.note) + '</span>');
             }).join('') + '</dl>' +
             '<p class="insp-fine">These rows inform. They do not change the grade above. A record that is not shown was not available, which is not the same as clean.</p></div>';

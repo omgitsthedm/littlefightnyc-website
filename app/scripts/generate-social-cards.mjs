@@ -92,7 +92,7 @@ h1{margin:0;font:500 58px/1.04 VSerif;letter-spacing:-.018em;white-space:pre-lin
 function veraCardHTML(spec) {
   const art = spec.icon === 'today'
     ? `<div class="v-facts"><div class="v-verdict">${veraIcon('check')}Cleared every check</div>
-        <div class="v-fact"><dt>${veraIcon('train')}Subway</dt><dd>Minutes to a train</dd></div>
+        <div class="v-fact"><dt>${veraIcon('train')}Train</dt><dd>Minutes to a train</dd></div>
         <div class="v-fact"><dt>${veraIcon('cash')}Move-in cash</dt><dd>Every dollar due</dd></div>
         <div class="v-fact"><dt>${veraIcon('building')}Building</dt><dd>Graded from city records</dd></div>
         <div class="v-fact"><dt>${veraIcon('owner')}Landlord</dt><dd>Named and sized</dd></div></div>`

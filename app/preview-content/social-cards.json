@@ -2135,7 +2135,7 @@
       "description": "A free rental lens for New York City and the New Jersey towns facing Manhattan. It joins listings to public records, flags risk and shows its uncertainty.",
       "headline": "Every NYC apartment,\nchecked on the record.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-f4906d7c28c3.jpg",
+      "image": "/assets/social/clay/vera-ff9cbd807fb6.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2146,10 +2146,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 231139,
+      "bytes": 230626,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: Every NYC apartment, checked on the record. Little Fight NYC.",
-      "sha256": "20b7c07b8b8ba157fd47687f281d29d9d32310e7542c12a000259da0cbf27f50",
-      "signature": "f4906d7c28c3119836741127a5fde635b489b3c249810eb7059880730472b455"
+      "sha256": "712269c8cc42b191daeb5b058e731b341bdd128cb82a76559fb996c75eff7bde",
+      "signature": "ff9cbd807fb628bd4271a5f31a12905c5b5feae74d325c8aaa001197eb41443c"
     },
     "/vera/privacy/": {
       "path": "/vera/privacy/",
@@ -2157,7 +2157,7 @@
       "description": "VERA has no accounts, ads, or analytics. Hunt state stays in your browser; optional address checks go directly to NYC Planning.",
       "headline": "Your hunt\nstays yours.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-privacy-1a8517ce6a64.jpg",
+      "image": "/assets/social/clay/vera-privacy-c30c7e1febce.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2168,18 +2168,18 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 156323,
+      "bytes": 156337,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: Your hunt stays yours. Little Fight NYC.",
-      "sha256": "ed199e3be171dfff5c911f121da2a21c4a2f4df08f73a37f53fbed317c074f71",
-      "signature": "1a8517ce6a64bbcf42395354eb7506e6d531568e51893f3fd65e0bfce74f43ac"
+      "sha256": "cb9131fe69cd25cda859ce87d6cb14b8c89012dfa22ce827db3f368325a269bc",
+      "signature": "c30c7e1febce0d50b69ae24e7cfd1a977336d208b2011f7f4eb4f9acf15a0d17"
     },
     "/vera/manual/": {
       "path": "/vera/manual/",
       "title": "Field manual — VERA",
-      "description": "Check rental fees, spot reasons to investigate a listing, and take a practical viewing checklist. VERA links to the official New York sources.",
+      "description": "What a landlord may charge to move in, the tells of a rental scam, and a viewing checklist, for New York City and nine New Jersey towns. Every rule links to its official source.",
       "headline": "What to check\nbefore you pay.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-manual-e8fd7b096ea9.jpg",
+      "image": "/assets/social/clay/vera-manual-e0c5479818f2.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2190,10 +2190,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 172152,
+      "bytes": 179529,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: What to check before you pay. Little Fight NYC.",
-      "sha256": "81b39fcab282892114ca7694ee183f785b3cff4002f9ce7b426faf1ad7c00d3b",
-      "signature": "e8fd7b096ea906f47589b4ad58897788155704ce5537fe20c4aab59aa6289964"
+      "sha256": "7094871f0af70199c59b96931eac051d7dfba67d6ba143f93b84cfff361eb8ee",
+      "signature": "e0c5479818f2c4076924f187235c41db3077da5d449eeeeeba4f3c9d71549aaa"
     },
     "/vera/archive/": {
       "path": "/vera/archive/",
@@ -2201,7 +2201,7 @@
       "description": "Every VERA drop, on the record: what was shown and what happened to it. Nothing backfilled, nothing edited.",
       "headline": "Every drop,\non the record.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-archive-4ecc453d57c6.jpg",
+      "image": "/assets/social/clay/vera-archive-96507e045dd3.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2212,10 +2212,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 154502,
+      "bytes": 154505,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: Every drop, on the record. Little Fight NYC.",
-      "sha256": "b7d4853353c2d6647bea71774cda618c7c000ffe2f121c78bf9de1a3ef5b2fee",
-      "signature": "4ecc453d57c645eccde6b538b9ea9dc0d552e382c7d3b85a89433a80d54717e3"
+      "sha256": "9b5b412822d92e32369b34b6a4f04c633cac411abf1c4119e3f1388357c9981d",
+      "signature": "96507e045dd3dacd7567751a903201f5748568f12f10b237b22a5a109462afdf"
     },
     "/vera/terms/": {
       "path": "/vera/terms/",
@@ -2223,7 +2223,7 @@
       "description": "Terms of use for VERA: a research instrument, not a broker, not a listing service, and not legal advice.",
       "headline": "An instrument,\nnot an agent.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-terms-adfb1b3cb40f.jpg",
+      "image": "/assets/social/clay/vera-terms-81602fce40e3.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2234,10 +2234,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 162664,
+      "bytes": 162613,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: An instrument, not an agent. Little Fight NYC.",
-      "sha256": "d22bd7491789745f3db1351be866cff956f5967b7ae2981f6bbd5aee7b5bc03d",
-      "signature": "adfb1b3cb40f6e8db91d85eb4f2ad32974e02447e348d8901a4d3f10fca0f94d"
+      "sha256": "b6c71a2e0a331ddd4597273a84d8c9622655a4ba12d1e3dca8bf8e4ae311e309",
+      "signature": "81602fce40e3c0dcd47f34ab4eb85b6afb6ff6bc00e28042af10ebd161505e43"
     },
     "/vera/brand/": {
       "path": "/vera/brand/",
@@ -2245,7 +2245,7 @@
       "description": "The VERA brand kit: an index-style system of hairline rules, serif and mono type, verdict colours, and a Phosphor icon library.",
       "headline": "An index of apartments,\non the record.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-brand-0e3caa8da64d.jpg",
+      "image": "/assets/social/clay/vera-brand-1dee6f4473db.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2256,10 +2256,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 172985,
+      "bytes": 172995,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: An index of apartments, on the record. Little Fight NYC.",
-      "sha256": "109e4681c679cfbcda13f2ffe439d79d3a844145f8bcd961c97a6c234d1aeaeb",
-      "signature": "0e3caa8da64de9ebf94702a39a7f6cbc6f87a9fe98c7163d88c23038a3a8f6f1"
+      "sha256": "a66036e286ff6745aec879d4ae4716abd4d6e7ad7520a71dc4209c07e4a6fc44",
+      "signature": "1dee6f4473db629ffecf548394a9c48160b0fc0c2e2d2cbbf4a3e5c1594f91b0"
     },
     "/vera/corrections/": {
       "path": "/vera/corrections/",
@@ -2267,7 +2267,7 @@
       "description": "How VERA uses public records to grade buildings, and how to report a wrong record or a mistake in the way VERA reads it.",
       "headline": "Found a wrong record?\nTell us.",
       "mode": "vera",
-      "image": "/assets/social/clay/vera-corrections-322b0a7dbe17.jpg",
+      "image": "/assets/social/clay/vera-corrections-3f2c5eb840ae.jpg",
       "artAlt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark.",
       "label": "VERA · NYC rental index",
       "color": "#62d69d",
@@ -2278,10 +2278,10 @@
       "width": 2400,
       "height": 1260,
       "type": "image/jpeg",
-      "bytes": 165542,
+      "bytes": 165532,
       "alt": "VERA share card: a black index card ruled with fine lines, showing the VERA wordmark. Text: Found a wrong record? Tell us. Little Fight NYC.",
-      "sha256": "b8f52b15df16fb12cf316bf614969a2db2f92bc0eef8cc86261f76ea3475291c",
-      "signature": "322b0a7dbe17e905685349edfd2e0a3b08224d5b62c4f6e5f3db64fcdcc0bd5c"
+      "sha256": "50e7e4ffb49f125e540ed29e7a68336175486cb2c50908af24dad739f7837854",
+      "signature": "3f2c5eb840aefe4fc6590320bed6ba2198dc8a2eb55ba3dc84736b5b515a822a"
     },
     "/examples/audit/": {
       "path": "/examples/audit/",

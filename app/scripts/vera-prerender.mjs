@@ -50,7 +50,12 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function page(title, lede, body) {
+/* The day the manual's rules were last read against their primary sources.
+   Change it only after re-reading them. */
+const MANUAL_REVIEWED = '2026-11-30';
+const MANUAL_REVIEWED_TEXT = 'November 30, 2026';
+
+function page(title, lede, body, reviewed) {
   const slug = title === 'Field manual' ? 'manual' : 'archive';
   const canonical = `https://littlefightnyc.com/vera/${slug}/`;
   const share = socialCards[`/vera/${slug}/`] || socialCards['/vera/'];
@@ -58,7 +63,7 @@ function page(title, lede, body) {
   const origin = 'https://littlefightnyc.com';
   const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'Organization', '@id': origin + '/#organization', name: 'Little Fight NYC', url: origin + '/', sameAs: businessProfiles.map(profile => profile.url) },
-    { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title + ' — VERA', description: lede, inLanguage: 'en',
+    { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title + ' — VERA', description: lede, inLanguage: 'en', ...(reviewed ? { dateModified: reviewed } : {}),
       isPartOf: { '@id': origin + '/#website' }, publisher: { '@id': origin + '/#organization' },
       primaryImageOfPage: { '@type': 'ImageObject', url: shareImage, width: share.width, height: share.height, caption: share.alt } },
   ] }).replace(/</g, '\\u003c');
@@ -129,24 +134,44 @@ async function main() {
   const C = globalThis.window.__VERAC;
 
   // --- the manual ---
-  const law = `<h2>The money, by law</h2><ul>
-<li>Security deposit: generally capped at ${C.LAW.depositMaxMonths} month. For non-regulated units, return and an itemized deduction statement are due within ${C.LAW.depositReturnDays} days of move-out. Regulated units have different return rules; see the tenant guide below.</li>
+  /* The crawlable Field Manual. A reader, a search engine and an answer engine
+     all get the same thing: each state's rules under its own heading, every
+     number read from the rules core, and the primary source beside it. */
+  const NJ = { borough: 'New Jersey' };
+  const links = (list) => '<ul>' + list.map((v) => `<li><a href="${esc(v[1])}" rel="noopener">${esc(v[0])}</a>: ${esc(v[2])}</li>`).join('') + '</ul>';
+  const intro = `<p>VERA checks rental listings in New York City and in nine New Jersey towns facing Manhattan against public records. This manual sets out what a landlord may lawfully charge you to move in, the tells of a rental scam, and what to check standing in the apartment. New York and New Jersey are different states with different rules, so each has its own section.</p>
+<p><small>Last reviewed ${esc(MANUAL_REVIEWED_TEXT)}. Not legal advice for a specific lease.</small></p>`;
+  const law = `<h2>What can a landlord charge to move in, in New York?</h2><ul>
+<li>Security deposit: capped at ${C.LAW.depositMaxMonths} month's rent. ${esc(C.LAW.depositReturnRule)}</li>
 <li>Screening fee: the actual cost or $${C.LAW.appFeeMax}, whichever is less — waived with a qualifying credit or background report from the last 30 days.</li>
 <li>Extra fees: for a standard residential rental, a landlord cannot demand an extra holding, reservation, or key fee before or at the beginning of the tenancy. Lawful rent and up to one month of security may still be due under the lease.</li>
-<li>Broker fee: a broker representing the landlord, or publishing their listing with permission, cannot charge you; a broker you independently hire can (FARE Act, in effect since ${esc(C.LAW.fareActFrom)}).</li>
+<li>Broker fee: in New York City, a broker representing the landlord, or publishing their listing with permission, cannot charge you; a broker you independently hire can (FARE Act, in effect since ${esc(C.LAW.fareActFrom)}).</li>
 <li>Income convention, not law: some landlords ask for annual income of ${C.LAW.incomeRuleX}× monthly rent, or ${C.LAW.guarantorRuleX}× for a guarantor. Requirements vary.</li>
-</ul><h2>Read the law itself</h2><ul>${C.LAW_SOURCES.map((source) => `<li><a href="${esc(source[1])}" rel="noopener">${esc(source[0])}</a> — ${esc(source[2])}</li>`).join('')}</ul>`;
-  const tells = '<h2>Scam School — the sixteen tells</h2>' + C.TELLS.map((t) => `<h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>`).join('');
-  const checks = '<h2>The viewing checklist</h2>' + C.checkGroups().map((g) =>
-    `<h3>${esc(g)}</h3><ul>` + C.CHECKS.filter((x) => x.group === g).map((x) => `<li><b>${esc(x.label)}</b> — ${esc(x.why)}</li>`).join('') + '</ul>'
-  ).join('');
-  const tools = '<h2>Verify it yourself</h2><ul>' + C.VERIFY_TOOLS.map((v) => `<li><a href="${esc(v[1])}" rel="noopener">${esc(v[0])}</a> — ${esc(v[2])}</li>`).join('') + '</ul>';
+</ul><h3>Read the law itself: New York</h3>${links(C.LAW_SOURCES)}
+<h2>What can a landlord charge to move in, in New Jersey?</h2><ul>
+<li>Security deposit: capped at ${C.LAW_JERSEY.depositMaxMonths} months' rent. ${esc(C.LAW_JERSEY.depositReturnRule)}</li>
+<li>Application fee: capped at $${C.LAW_JERSEY.appFeeMax} in total, screening included, since ${esc(C.LAW_JERSEY.appFeeFrom)}. One- and two-family houses and licensed agents who are not the landlord are outside the cap.</li>
+<li>Broker fee: New York City's FARE Act does not apply in New Jersey. Ask who pays the broker and how much, and get it in writing before you pay anything.</li>
+<li>Rent control: every New Jersey town VERA covers has a rent control ordinance, each with its own exemptions. The town's rent office can tell you whether a unit is covered.</li>
+</ul><h3>Read the law itself: New Jersey</h3>${links(C.LAW_SOURCES_JERSEY)}`;
+  const tells = `<h2>How do you spot a rental scam?</h2><p>${C.TELLS.length} tells, learned from other people's worst weeks. The tells that quote a fee rule or the FARE Act say so, and name the state.</p>` +
+    C.TELLS.map((t) => `<h3>${esc(t.t)}</h3><p>${esc(t.d)}</p>`).join('');
+  const jerseyPaper = C.CHECKS_JERSEY.filter((x) => x.group === 'Paper' && C.CHECKS.every((y) => y.id !== x.id));
+  const checks = '<h2>What should you check at an apartment viewing?</h2>' + C.checkGroups(C.CHECKS).map((g) =>
+    `<h3>${esc(g)}${g === 'Paper' ? ': New York' : ''}</h3><ul>` + C.CHECKS.filter((x) => x.group === g).map((x) => `<li><b>${esc(x.label)}</b> — ${esc(x.why)}</li>`).join('') + '</ul>'
+  ).join('') + '<h3>Paper: New Jersey</h3><ul>' + jerseyPaper.map((x) => `<li><b>${esc(x.label)}</b>: ${esc(x.why)}</li>`).join('') + '</ul>';
+  const tools = '<h2>How do you check a landlord and a building yourself?</h2>' +
+    '<h3>New York City</h3>' + links(C.VERIFY_TOOLS) +
+    '<h3>New Jersey</h3><p>New Jersey has no HPD, DOB, ACRIS or 311. Its chain of proof runs through the county deed room, the state licence search, the state building registry and the town rent office.</p>' +
+    links(C.verifyToolsFor(NJ)) +
+    Object.keys(C.JERSEY_TOWN_TOOLS).sort().map((town) => links(C.JERSEY_TOWN_TOOLS[town])).join('');
 
   mkdirSync(join(DIST_VERA, 'manual'), { recursive: true });
   writeFileSync(join(DIST_VERA, 'manual', 'index.html'), page(
     'Field manual',
-    'Check rental fees, spot reasons to investigate a listing, and take a practical viewing checklist. VERA links to the official New York sources.',
-    law + tells + checks + tools
+    'What a landlord may charge to move in, the tells of a rental scam, and a viewing checklist, for New York City and nine New Jersey towns. Every rule links to its official source.',
+    intro + law + tells + checks + tools,
+    MANUAL_REVIEWED
   ));
 
   // --- the receipts ---

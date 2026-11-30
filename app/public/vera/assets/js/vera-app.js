@@ -2258,7 +2258,7 @@
   function manualLinks(list) {
     return list.map(function (v) {
       var url = trustedURL(v[1], 'citation');
-      return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v[0]) + C.icon('external') + '</b><span>' + esc(v[2]) + '</span></a>' : '';
+      return url ? '<a class="vtool" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v[0]) + C.icon('external') + '<span class="sr-only"> (opens in a new tab)</span></b><span>' + esc(v[2]) + '</span></a>' : '';
     }).join('');
   }
 
@@ -2274,7 +2274,7 @@
     var stateSwitch = '<div class="atlas-mode manual-state" role="group" aria-label="Which state’s rules">' +
       '<button type="button" data-manual-state="ny" aria-pressed="' + (!nj) + '" class="' + (nj ? '' : 'is-on') + '">New York</button>' +
       '<button type="button" data-manual-state="nj" aria-pressed="' + nj + '" class="' + (nj ? 'is-on' : '') + '">New Jersey</button></div>' +
-      '<p class="insp-fine manual-state__note">' + (nj ? 'New Jersey’s rules, for the nine towns VERA covers across the Hudson.' : 'New York’s rules, for all five boroughs.') + '</p>';
+      '<p class="insp-fine manual-state__note" role="status">' + (nj ? 'New Jersey’s rules, for the nine towns VERA covers across the Hudson.' : 'New York’s rules, for all five boroughs.') + '</p>';
     var moneyPanel = nj
       ? '<div class="panel tool"><div class="panel__head"><h2 class="panel__title">What it really costs to move in</h2><p class="panel__hint">New Jersey law</p></div>' +
           '<label class="slider"><span>Monthly rent <b data-tool-rent-label>' + money(r) + '</b></span>' +

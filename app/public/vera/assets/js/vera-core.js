@@ -301,7 +301,7 @@
     if (lines.indexOf('HBLR') > -1) return { label: 'Light rail', kind: 'the light rail' };
     if (lines.indexOf('SI') > -1) return { label: 'SIR', kind: 'the Staten Island Railway' };
     var region = regionOf(l);
-    if (region === 'jersey') return { label: 'Rail', kind: 'the train' };
+    if (region === 'jersey') return { label: 'Train', kind: 'the train' };
     if (region === 'staten_island') return { label: 'SIR', kind: 'the Staten Island Railway' };
     return { label: 'Subway', kind: 'the subway' };
   }
@@ -950,6 +950,16 @@
     function has(key) { return l[key] != null && l[key] !== ''; }
     function add(label, value, tone, note) { rows.push({ label: label, value: value, tone: tone, note: note }); }
     function open(n) { return +n === 0 ? 'None open' : String(+n); }
+    /* The city's own date stamps, said the way a person says them. */
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function day(v) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+      return m && MONTHS[+m[2] - 1] ? MONTHS[+m[2] - 1].slice(0, 3) + ' ' + (+m[3]) + ', ' + m[1] : String(v || '');
+    }
+    function month(v) {
+      var m = /^(\d{4})-(\d{2})/.exec(String(v || ''));
+      return m && MONTHS[+m[2] - 1] ? MONTHS[+m[2] - 1] + ' ' + m[1] : String(v || '');
+    }
     if (has('evictions_3y')) {
       var ev = +l.evictions_3y;
       add('Evictions carried out, 3 years', ev === 0 ? 'None on record' : String(ev), ev >= 3 ? 'bad' : ev > 0 ? 'warn' : 'good', 'City marshals');
@@ -957,24 +967,28 @@
     if (has('bedbug_filing_infested_units')) {
       var bb = +l.bedbug_filing_infested_units;
       add('Bedbugs, owner’s last filing', bb === 0 ? 'None reported' : bb + (bb === 1 ? ' home' : ' homes') + ' with bedbugs', bb === 0 ? 'good' : 'warn',
-        'HPD bedbug report' + (has('bedbug_filing_date') ? ' · filed ' + l.bedbug_filing_date : ''));
+        'HPD bedbug report' + (has('bedbug_filing_date') ? ' · filed ' + day(l.bedbug_filing_date) : ''));
     }
     if (has('rodent_inspection_result')) {
       var rr = String(l.rodent_inspection_result);
       var passed = rr.toLowerCase() === 'passed';
-      add('Rat inspection, latest', passed ? 'Passed' : rr, /rat activity/i.test(rr) ? 'bad' : passed ? 'good' : 'warn',
-        'Health Department' + (has('rodent_inspection_date') ? ' · ' + l.rodent_inspection_date : ''));
+      /* The city's result codes in plain words. An unfamiliar code is shown as the city wrote it. */
+      var rats = /rat activity/i.test(rr);
+      add('Rat inspection, latest', passed ? 'Passed' : rats ? 'Rat activity found' : /^failed for other/i.test(rr) ? 'Failed, no rats found' : rr,
+        rats ? 'bad' : passed ? 'good' : 'warn',
+        'Health Department' + (has('rodent_inspection_date') ? ' · ' + day(l.rodent_inspection_date) : ''));
     }
     if (has('elevator_violations_open')) add('Elevator violations, open', open(l.elevator_violations_open), +l.elevator_violations_open === 0 ? 'good' : 'warn', 'Buildings Department');
     if (has('boiler_violations_open')) add('Boiler violations, open', open(l.boiler_violations_open), +l.boiler_violations_open === 0 ? 'good' : 'warn', 'Buildings Department. Many are for a late yearly inspection filing.');
     if (has('lead_violations_open')) add('Lead paint violations, open', open(l.lead_violations_open), +l.lead_violations_open === 0 ? 'good' : 'bad', 'HPD');
     if (has('tax_lien_list_month')) {
-      add('Tax lien sale list', 'Listed ' + l.tax_lien_list_month, 'warn',
+      add('Tax lien sale list', 'Listed ' + month(l.tax_lien_list_month), 'warn',
         (l.tax_lien_list_cycle || 'Lien sale list') + (l.tax_lien_water_only === true ? ' · water debt only' : '') + '. Being listed means unpaid city charges at that time. Many owners pay before the sale.');
     }
     if (has('aep_status')) {
-      add('Alternative Enforcement Program', String(l.aep_status), /active/i.test(String(l.aep_status)) ? 'bad' : 'warn',
-        'HPD’s list of the most distressed buildings' + (has('aep_since') ? ' · selected ' + l.aep_since : ''));
+      var aepNow = /active/i.test(String(l.aep_status));
+      add('City’s most distressed list', aepNow ? 'On it now' : /discharg/i.test(String(l.aep_status)) ? 'Was on it, now released' : String(l.aep_status), aepNow ? 'bad' : 'warn',
+        'HPD’s Alternative Enforcement Program' + (has('aep_since') ? ' · selected ' + day(l.aep_since) : ''));
     }
     if (l.conh_listed === true) add('No-harassment certification list', 'Listed', 'warn', 'HPD requires this owner to prove no tenant harassment before certain construction permits.');
     return rows;
