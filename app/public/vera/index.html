@@ -27,6 +27,7 @@
   <link rel="preload" href="./assets/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/css/vera.css?v=67">
+  <noscript><link rel="stylesheet" href="./assets/css/reading-only.css"></noscript>
 <style>.lfc{display:inline-flex;align-items:center;gap:0.7em;min-height:44px;padding:0.25em 0.15em;color:inherit;font-size:var(--lfc-size,1em);font-weight:400;line-height:1;text-decoration:none;-webkit-tap-highlight-color:transparent}.lfc-boat{position:relative;display:block;flex:none;width:3.1em;height:2.2em}.lfc-hull{position:absolute;bottom:0.28em;left:50%;width:2.2em;transform:translateX(-50%);transform-origin:50% 92%;animation:lfc-bob 5.2s ease-in-out infinite}.lfc-mark{display:block;width:100%;height:auto;fill:currentColor}.lfc-beacon{position:absolute;top:-0.16em;left:0.64em;width:0.3em;height:0.3em;border-radius:50%;background:var(--lfc-signal,#f97316);box-shadow:0 0 0.5em 0.06em rgb(249 115 22 / 0.55);animation:lfc-beacon 2.6s ease-in-out infinite}.lfc-sea{position:absolute;inset:auto 0 0;display:block;overflow:hidden;width:100%;height:0.8em;opacity:0.75}.lfc-wave{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}.lfc-wave path{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;animation:lfc-drift 3.6s linear infinite}.lfc-wave--back path{stroke-width:0.9;opacity:0.42;animation-duration:6s;animation-direction:reverse}.lfc-text{white-space:nowrap}.lfc-name{font-weight:600}.lfc:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}@keyframes lfc-bob{0%,100%{transform:translateX(-50%) translateY(0) rotate(-2.2deg)}50%{transform:translateX(-50%) translateY(-0.09em) rotate(2.2deg)}}@keyframes lfc-beacon{0%,100%{opacity:0.35;transform:scale(1)}50%{opacity:1;transform:scale(1.35)}}@keyframes lfc-drift{from{transform:translateX(0)}to{transform:translateX(-16px)}}@media (hover:hover) and (pointer:fine){.lfc:hover .lfc-hull{animation-duration:2.6s}.lfc:hover .lfc-wave path{animation-duration:1.8s}.lfc:hover .lfc-wave--back path{animation-duration:3s}.lfc:hover .lfc-name{text-decoration:underline;text-underline-offset:0.25em}}@media (prefers-reduced-motion:reduce){.lfc-hull,.lfc-beacon,.lfc-wave path,.lfc:hover .lfc-hull,.lfc:hover .lfc-wave path{animation:none}.lfc-hull{transform:translateX(-50%) rotate(-1.5deg)}.lfc-beacon{opacity:1}}.lfc-embed{--lfc-size:11px;display:flex;align-items:center;margin-top:10px;color:inherit;opacity:.8}.lfc-embed:hover{opacity:1}</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="VERA — NYC rental intelligence, on the record">
@@ -143,9 +144,14 @@
     <p class="sr-only" role="status" aria-live="polite" data-route-announce></p>
 
     <main id="main" class="main" data-main tabindex="-1">
-      <section class="page" data-page="today"></section>
+      <section class="page" data-page="today">
+        <div class="empty-hero">
+          <h1>VERA’s New York City rental guide</h1>
+          <p>Research an apartment listing before a viewing. VERA connects listings with public records, shows when the information was published, and links to sources you can check yourself. It covers all five boroughs and nine New Jersey towns facing Manhattan: Jersey City, Hoboken, Weehawken, Union City, West New York, Guttenberg, North Bergen, Edgewater and Fort Lee.</p>
+          <p><a href="./manual/">Read the renter’s field manual</a> for fee questions, public-record tools and a viewing checklist. <a href="./archive/">Browse the publication archive</a> for past reports. An archived listing may no longer be available.</p>
+        </div>
+      </section>
       <div class="loading" data-loading role="status" aria-live="polite" aria-atomic="true">
-        <h1 class="sr-only">VERA — NYC rental intelligence, on the record</h1>
         <img src="./assets/brand/vera-mark-96.png" width="40" height="40" alt="" aria-hidden="true" decoding="async">
         <p>Loading the current publication…</p>
       </div>
@@ -209,7 +215,7 @@
     <div class="toast" data-toast hidden role="status"></div>
   </div>
 
-  <noscript><p class="fallback">VERA renders a live data feed and needs JavaScript.</p></noscript>
+  <noscript><p class="fallback">The interactive rental feed uses JavaScript. The field manual and archive are available to read here.</p></noscript>
   <script src="./assets/js/vera-core.js?v=58" defer></script>
   <script src="./assets/js/vera-geo.js?v=61" defer></script>
   <!-- MapLibre (~1MB) and vera-tests.js are deliberately NOT here: the map

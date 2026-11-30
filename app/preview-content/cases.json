@@ -84,6 +84,10 @@
   {
     "id": "brothers-pizzeria",
     "slug": "brothers-pizzeria",
+    "relatedService": {
+      "label": "Website design for restaurant menus and ordering",
+      "href": "/industries/restaurants-bars/"
+    },
     "name": "Brothers Pizzeria",
     "type": "Design concept",
     "statusLabel": "DESIGN CONCEPT",
@@ -125,6 +129,10 @@
   {
     "id": "cc-films",
     "slug": "cc-films",
+    "relatedService": {
+      "label": "Portfolio websites for independent creative studios",
+      "href": "/industries/galleries-creative-studios/"
+    },
     "name": "CC Films",
     "type": "Client work — public work, live",
     "statusLabel": "CLIENT WORK",
@@ -356,6 +364,10 @@
   {
     "id": "easy-tiger",
     "slug": "easy-tiger",
+    "relatedService": {
+      "label": "Websites for bars with changing menus and events",
+      "href": "/industries/restaurants-bars/"
+    },
     "name": "Easy Tiger Bar",
     "type": "Client work — public work, live",
     "statusLabel": "CLIENT WORK",
@@ -642,7 +654,7 @@
     "id": "legacy-music-group",
     "slug": "legacy-music-group",
     "name": "Legacy Music Group",
-    "type": "Client work — public work, live",
+    "type": "Client work — website restoration",
     "statusLabel": "CLIENT WORK",
     "location": "Deep Ellum, Dallas",
     "summary": "A Dallas recording studio’s original website, restored with its look and motion intact.",
@@ -675,7 +687,7 @@
       "Visitors can read about a service, meet the engineers, and open the studio’s booking page."
     ],
     "publicType": "Website design",
-    "publicUrl": "https://legacy-music-group.netlify.app/"
+    "linkPolicy": "case-only"
   },
   {
     "id": "logan-loans",
@@ -719,6 +731,10 @@
   {
     "id": "the-break-room",
     "slug": "the-break-room",
+    "relatedService": {
+      "label": "Restaurant and bar websites for group inquiries",
+      "href": "/industries/restaurants-bars/"
+    },
     "name": "The Break Room",
     "type": "Client work — public work, live",
     "statusLabel": "CLIENT WORK",
@@ -1034,6 +1050,10 @@
   {
     "id": "hiraya-group",
     "slug": "hiraya-group",
+    "relatedService": {
+      "label": "Websites for professional services and estimate requests",
+      "href": "/industries/professional-services/"
+    },
     "name": "Hiraya Group",
     "type": "Client work — public work, live",
     "statusLabel": "CLIENT WORK",

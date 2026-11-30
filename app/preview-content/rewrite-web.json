@@ -339,20 +339,26 @@
     },
     "/industries/law-firms/": {
       "title": "Websites for law firms, written for people under pressure.",
-      "summary": "A prospective client needs to understand what the firm handles, who it serves, what the first contact involves, and how to reach someone. Clear language and current contact details make the first step less difficult.",
+      "summary": "We build websites for law firms in New York City and nationwide. Help a prospective client find the right practice area, meet the attorney who handles it, and see who will receive their first call or email.",
       "sections": [
         {
           "heading": "Help a prospective client find the right door.",
           "paragraphs": [
             "People often arrive with a problem rather than the legal term for it. Practice-area pages, attorney details, office information, and a clear contact path can help them understand whether the firm is a possible fit.",
-            "The site should state the jurisdiction, services, and first contact process in plain language approved by the firm."
+            "The site should state the jurisdiction, services, and first contact process in plain language approved by the firm.",
+            "For a New York City practice, office and consultation details matter. We can show which office handles a matter, which languages your team confirms it serves and who receives the first inquiry."
           ],
           "bullets": [
             "Practice areas explained in approved language.",
             "Attorney, office, and jurisdiction facts.",
             "A direct route to the appropriate contact."
           ],
-          "links": []
+          "links": [
+            {
+              "label": "Website design for New York City practices",
+              "href": "/markets/nyc/"
+            }
+          ]
         },
         {
           "heading": "Keep the information careful and human.",
@@ -381,7 +387,7 @@
           "links": []
         }
       ],
-      "metaDescription": "Custom law-firm websites with clear practice areas, attorney details, and a considered first-contact path. Your firm approves the facts and intake wording."
+      "metaDescription": "We build websites for law firms in NYC and nationwide. Show clients which cases you handle and how to reach the right attorney. Your firm approves the copy."
     }
   },
   "groupIntros": {

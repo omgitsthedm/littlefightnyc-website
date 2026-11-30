@@ -136,8 +136,8 @@ function prepareAnalytics() {
 
 function installMeasurement() {
   // Visit counting starts after first paint when the effective choice is
-  // granted (the US default, or a saved opt-in). Opted-out, GPC, and opt-in
-  // region visitors stay static; the listener below starts measurement in the
+  // granted by a saved opt-in. Visitors without consent, opted-out visitors,
+  // and GPC visitors stay static; the listener below starts measurement in the
   // same page if they later choose "Allow visit counting".
   if (measurementStarted || getAnalyticsConsent() !== "granted") return;
   measurementStarted = true;
@@ -246,6 +246,10 @@ function mountNotices(detail?: unknown) {
     })
     .finally(() => {
       consentOpening = false;
+      // A second request can arrive after the first replay but before its
+      // animation-frame work finishes. Process that request instead of
+      // silently leaving the footer control unresponsive.
+      if (consentOpenQueued) mountNotices(pendingConsentDetail);
     });
 }
 

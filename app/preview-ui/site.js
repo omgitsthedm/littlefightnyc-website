@@ -95,12 +95,19 @@
   let isClosing = false;
   let closingPromise = null;
   const shellTitle = document.title;
-  const shareSelector = 'link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"]';
-  const captureShareHead = source => [...source.querySelectorAll(shareSelector)].map(node => node.cloneNode(true));
-  const shellShareHead = captureShareHead(document);
-  const applyShareHead = nodes => {
-    document.querySelectorAll(shareSelector).forEach(node => node.remove());
-    nodes.forEach(node => document.head.appendChild(node.cloneNode(true)));
+  const pageHeadSelector = [
+    'link[rel="canonical"]', 'link[rel="alternate"][hreflang]', 'meta[name="description"]',
+    'meta[property^="og:"]', 'meta[name^="twitter:"]', 'script[type="application/ld+json"]:not([src])'
+  ].join(', ');
+  const capturePageHead = source => ({
+    language: source.documentElement.lang,
+    nodes: [...source.head.querySelectorAll(pageHeadSelector)].map(node => node.cloneNode(true))
+  });
+  const shellPageHead = capturePageHead(document);
+  const applyPageHead = head => {
+    document.documentElement.lang = head.language;
+    document.head.querySelectorAll(pageHeadSelector).forEach(node => node.remove());
+    head.nodes.forEach(node => document.head.appendChild(node.cloneNode(true)));
   };
 
   const safeText = value => String(value || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 96);
@@ -417,7 +424,7 @@
     const parsed = new DOMParser().parseFromString(markup, 'text/html');
     const reader = parsed.querySelector('main[data-page-content]');
     if (!reader) throw new Error('Reader markup was not found.');
-    return { shareHead: captureShareHead(parsed), html: reader.innerHTML, layout: reader.dataset.readerLayout || '', family: reader.dataset.readerFamily || 'brand', template: reader.dataset.readerTemplate || '', homePath: reader.dataset.homePath || path, title: parsed.title || reader.querySelector('h1')?.textContent || document.title };
+    return { pageHead: capturePageHead(parsed), html: reader.innerHTML, layout: reader.dataset.readerLayout || '', family: reader.dataset.readerFamily || 'brand', template: reader.dataset.readerTemplate || '', homePath: reader.dataset.homePath || path, title: parsed.title || reader.querySelector('h1')?.textContent || document.title };
   }
 
   function focusReader() {
@@ -492,7 +499,7 @@
         detail.dataset.readerPath = readerPath;
         panel.dataset.readerPath = readerPath;
         document.title = reader.title;
-        applyShareHead(reader.shareHead);
+        applyPageHead(reader.pageHead);
         // The bridge receives reader-ready on document and mounts against this URL.
         // Commit the state before that event, while the fetched reader is already in place.
         if (options.fromHistory) readerTrail = history.state?.trail || [readerPath];
@@ -569,7 +576,7 @@
         else detail.removeAttribute('open');
         document.body.classList.remove('reader-open');
         document.title = shellTitle;
-        applyShareHead(shellShareHead);
+        applyPageHead(shellPageHead);
         releaseDemos();
         delete detail.dataset.readerLayout;
         delete panel.dataset.readerLayout;

@@ -21,10 +21,11 @@ def canonical_external_url(value):
 
 def public_url(case, page):
     """Only public catalog entries receive a direct, verified destination."""
-    if case.get('publicType') not in ('Website design', 'Little Fight product'):
+    kind = case.get('publicType')
+    if case.get('linkPolicy') == 'case-only' or kind not in ('Website design', 'Little Fight product', 'Public platform'):
         return ''
     configured = canonical_external_url(case.get('publicUrl'))
-    if configured:
+    if configured or kind == 'Public platform':
         return configured
     name = str(case.get('name', '')).strip().casefold()
     for block in page.get('contentBlocks', []):
@@ -65,7 +66,8 @@ def project_card(case, visuals, *, featured=False):
 
 
 CLIENT_ORDER = ['easy-tiger', 'hair-by-rachel-charles', 'the-tarot-hotline', 'grand-funding-llc', 'the-break-room',
-                'stephenie-powers', 'clearhelp', 'logan-loans', 'cc-films', 'chromatic-painting-design', 'hiraya-group']
+                'stephenie-powers', 'clearhelp', 'logan-loans', 'cc-films', 'chromatic-painting-design', 'hiraya-group',
+                'legacy-music-group']
 MARKET_LABELS = {'/markets/arizona/phoenix/': 'More Phoenix-area work'}
 PROOF_ICON = '/assets/mineral/{}.svg'
 
@@ -119,7 +121,8 @@ def render_case(case, page, cases, visuals, link, headlines=None):
     desktop = visual.get('desktop') or fallback_visual(case)
     mobile = visual.get('mobile')
     url = public_url(case, page)
-    action = f'<a class="case-primary" href="{text(url)}" target="_blank" rel="noopener noreferrer">Visit the live {"product" if case.get("publicType") == "Little Fight product" else "website"} +</a>' if url else ''
+    destination = {'Little Fight product': 'product', 'Public platform': 'platform'}.get(case.get('publicType'), 'website')
+    action = f'<a class="case-primary" href="{text(url)}" target="_blank" rel="noopener noreferrer">Visit the live {destination} +</a>' if url else ''
     scope = ''.join(f'<span>{text(item)}</span>' for item in case.get('scope', []))
     location = case.get('location', '')
     location_html = f'<div><dt>Based in</dt><dd>{text(location)}</dd></div>' if location and location != 'Not published' else ''
@@ -135,8 +138,16 @@ def render_case(case, page, cases, visuals, link, headlines=None):
     result += f'''<section class="case-chapter" id="case-brief"><div class="case-chapter-heading"><h2>{headline('question','What needed to work better.')}</h2></div><div class="case-chapter-copy">{paragraphs(case.get('challenge', []))}</div></section>
       {stage}<section class="case-chapter case-chapter--approach"><div class="case-chapter-heading"><h2>{headline('approach','Built around the real task.')}</h2></div><div class="case-chapter-copy">{paragraphs(case.get('narrative') or case.get('approach', []))}<ul class="case-decisions">{''.join(f'<li>{text(item)}</li>' for item in case.get('approach', []))}</ul></div></section>'''
     if mobile:
-        result += f'''<section class="case-mobile-story"><div><h2>{headline('mobile','The details come with you.')}</h2><p>{text(case.get('delivered', [case['summary']])[0])}</p><a class="case-text-link" href="{text(url)}" target="_blank" rel="noopener noreferrer">Explore it yourself +</a></div><figure><a class="case-mobile-capture" href="{text(mobile['src'])}" target="_blank" rel="noopener noreferrer" aria-label="View the full phone capture of {text(case['name'])}">{asset_image(mobile)}</a><figcaption>Actual mobile view · {text(case['name'])}</figcaption></figure></section>'''
-    result += f'''<section class="case-chapter case-chapter--result"><div class="case-chapter-heading"><h2>{headline('handoff','What’s there today.')}</h2></div><div class="case-chapter-copy">{paragraphs(case.get('outcome', []))}<ul class="case-delivered">{''.join(f'<li>{text(item)}</li>' for item in case.get('delivered', []))}</ul></div></section>'''
+        explore = f'<a class="case-text-link" href="{text(url)}" target="_blank" rel="noopener noreferrer">Explore it yourself +</a>' if url else ''
+        result += f'''<section class="case-mobile-story"><div><h2>{headline('mobile','The details come with you.')}</h2><p>{text(case.get('delivered', [case['summary']])[0])}</p>{explore}</div><figure><a class="case-mobile-capture" href="{text(mobile['src'])}" target="_blank" rel="noopener noreferrer" aria-label="View the full phone capture of {text(case['name'])}">{asset_image(mobile)}</a><figcaption>Actual mobile view · {text(case['name'])}</figcaption></figure></section>'''
+    service = case.get('relatedService')
+    service_link = (f'<p><a class="case-text-link" href="{text(service["href"])}" data-reader-link>'
+                    f'{text(service["label"])}</a></p>') if service else ''
+    result += f'''<section class="case-chapter case-chapter--result"><div class="case-chapter-heading"><h2>{headline('handoff','What’s there today.')}</h2></div><div class="case-chapter-copy">{paragraphs(case.get('outcome', []))}<ul class="case-delivered">{''.join(f'<li>{text(item)}</li>' for item in case.get('delivered', []))}</ul>{service_link}</div></section>'''
+    if case['slug'] in {'hair-by-rachel-charles', 'stephenie-powers'}:
+        result += ('<nav class="case-chapter-copy" aria-label="Related website services">'
+                   '<p><a class="case-text-link" href="/industries/salons-wellness/" data-reader-link>Salon websites with Square booking</a></p>'
+                   '<p><a class="case-text-link" href="/services/custom-local-websites/" data-reader-link>What a website build includes</a></p></nav>')
     result += render_proof(case, headline)
     client_order=CLIENT_ORDER
     offset=(client_order.index(case['slug'])+1) if case['slug'] in client_order else 0
@@ -155,7 +166,10 @@ def render_work(page, cases, visuals, labs, lab_images, link):
     result += ''.join(project_card(cases[slug], visuals, featured=False) for index, slug in enumerate(selected) if slug in cases)
     result += '</div></section><section class="work-section" id="our-products"><div class="case-section-heading"><div><h2>Our<br>products.</h2></div></div><div class="work-grid">'
     result += ''.join(project_card(case, visuals) for case in products)
-    result += '</div><a class="work-vera" href="/vera/" data-reader-link><div><h3>VERA</h3><p>Explore NYC rentals, compare listings, and inspect the public records behind them.</p></div><span aria-hidden="true">+</span></a></section>'
+    result += '</div><a class="work-vera" href="/vera/" data-reader-link><div><h3>VERA</h3><p>Explore NYC rentals, compare listings, and inspect the public records behind them.</p></div><span aria-hidden="true">+</span></a>'
+    result += ('<nav class="group-references" aria-label="VERA rental resources">'
+               '<a href="/vera/manual/">Read the apartment viewing checklist</a>'
+               '<a href="/vera/archive/">Look up VERA’s past rental picks</a></nav></section>')
     result += '<section class="work-section" id="working-labs"><div class="case-section-heading"><div><h2>Working<br>Labs.</h2></div></div><div class="work-labs">'
     for lab in labs:
         slug = lab['slug']

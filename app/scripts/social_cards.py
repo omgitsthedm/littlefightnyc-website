@@ -96,13 +96,13 @@ def register(page, family='brand', visual=None, lab=None):
     }
 
 
-def tags(page, card):
+def tags(page, card, *, is_article):
     e = lambda value: escape(str(value), quote=True)
     canonical = ORIGIN + page.get('canonicalPath', page['path'])
     title, description = page.get('title', 'Little Fight NYC'), page.get('description', '')
     image = ORIGIN + card['image']
     values = {
-        'og:type': 'article' if page['path'].startswith('/journal/') and page['path'] != '/journal/' else 'website',
+        'og:type': 'article' if is_article else 'website',
         'og:title': title, 'og:description': description, 'og:url': canonical,
         'og:site_name': 'Little Fight NYC', 'og:locale': {'es':'es_US', 'zh':'zh_CN'}.get(page.get('language'), 'en_US'),
         'og:image': image, 'og:image:secure_url': image, 'og:image:type': card['type'],

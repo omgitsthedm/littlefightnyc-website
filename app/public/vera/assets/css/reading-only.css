@@ -1,0 +1,6 @@
+/* The rental feed cannot start when scripting is off. The public guides can. */
+[data-loading],
+.masthead__status,
+.mastnav__zone {
+  display: none;
+}

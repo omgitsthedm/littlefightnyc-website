@@ -95,8 +95,7 @@ function tileEvents(commands) {
 }
 
 async function makeContext(browser, options = {}) {
-  // Visit counting defaults on for US visitors and stays opt-in for European
-  // time zones. Pin the zone so the gate never depends on the runner's clock.
+  // Pin the zone so first-visit consent checks do not depend on the runner clock.
   const { viewport = { width: 1440, height: 900 }, timezoneId = 'America/New_York', ...initial } = options;
   const context = await browser.newContext({ serviceWorkers: 'block', viewport, timezoneId });
   const state = { posts: [], externalHosts: new Set(), csp: [], errors: [], localFailures: [] };
@@ -105,6 +104,14 @@ async function makeContext(browser, options = {}) {
     if (initial.gpc) Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true, configurable: true });
     if (initial.meta) localStorage.setItem('lf_meta_consent_v1', 'granted');
     if (initial.googleAds) localStorage.setItem('lf_google_ads_consent_v1', 'granted');
+    if (initial.storageBlocked) {
+      for (const method of initial.storageBlocked === 'write' ? ['setItem'] : ['getItem', 'setItem']) {
+        Object.defineProperty(Storage.prototype, method, {
+          value() { throw new DOMException('Storage blocked for consent regression check', 'SecurityError'); },
+          configurable: true,
+        });
+      }
+    }
     // Contact links are checked for their bounded analytics events, but must
     // never invoke a device handler while this test is running.
     document.addEventListener('click', (event) => {
@@ -194,35 +201,71 @@ async function run() {
 
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    await check('US first visit counts visits with advertising off', async () => {
+    await check('Language choices, page identity and browser Back follow the active reader', async () => {
       const { context, state } = await makeContext(browser);
-      const page = await openPage(context, state, '/');
-      await page.waitForFunction(() => (window.dataLayer || []).some((row) => {
-        const values = Array.from(row);
-        return values[0] === 'event' && values[1] === 'page_view';
-      }), null, { timeout: 10_000 });
-      await page.waitForTimeout(200);
-      assert.ok(state.externalHosts.has('www.googletagmanager.com'), 'US default did not load Google Analytics');
-      assert.ok(state.externalHosts.has('www.clarity.ms'), 'US default did not load Microsoft Clarity');
-      assert.ok(!state.externalHosts.has('connect.facebook.net'), 'US default loaded Meta');
-      const commands = await eventCommands(page);
-      const updates = commands.filter((row) => row[0] === 'consent' && row[1] === 'update').map((row) => row[2]);
-      assert.ok(updates.some((choice) => choice?.analytics_storage === 'granted'), 'US default did not grant analytics storage');
-      assert.ok(!updates.some((choice) => choice?.ad_storage === 'granted' || choice?.ad_personalization === 'granted'), 'US default granted advertising');
-      assert.equal(await page.locator('dialog[data-production-consent]').count(), 0, 'US first visit mounted a consent overlay');
+      const page = await openPage(context, state, '/es/');
+      const metadata = () => page.evaluate(() => {
+        const head = document.head;
+        const graph = [...head.querySelectorAll('script[type="application/ld+json"]')]
+          .flatMap(node => JSON.parse(node.textContent)['@graph'] || []);
+        return {
+          language: document.documentElement.lang,
+          canonical: head.querySelector('link[rel="canonical"]').href,
+          pages: graph.filter(node => node['@type'] === 'WebPage').map(node => node.url),
+          alternates: Object.fromEntries([...head.querySelectorAll('link[rel="alternate"][hreflang]')]
+            .map(link => [link.hreflang, link.href]))
+        };
+      });
+      const spanish = await metadata();
+      assert.equal(spanish.language, 'es');
+      assert.equal(spanish.canonical, publicOrigin + '/es/');
+      assert.deepEqual(spanish.pages, [spanish.canonical]);
+      assert.deepEqual(spanish.alternates, {
+        'en-US': publicOrigin + '/', es: publicOrigin + '/es/',
+        zh: publicOrigin + '/zh/', 'x-default': publicOrigin + '/'
+      });
+      await page.locator('footer a[href="/about/"]').click();
+      await page.locator('#detail[open]').waitFor();
+      const about = await metadata();
+      assert.equal(about.language, 'en');
+      assert.equal(about.canonical, publicOrigin + '/about/');
+      assert.deepEqual(about.pages, [about.canonical]);
+      assert.deepEqual(about.alternates, {});
+      await page.goBack();
+      await page.locator('#detail').waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.documentElement.lang === 'es');
+      assert.deepEqual(await metadata(), spanish);
+      await page.locator('footer a[hreflang="zh"]').click();
+      await page.waitForURL(publicOrigin + '/zh/');
+      const chinese = await metadata();
+      assert.equal(chinese.language, 'zh');
+      assert.deepEqual(chinese.alternates, spanish.alternates);
+      assert.deepEqual(chinese.pages, [publicOrigin + '/zh/']);
       await closeContext(context, state);
+      return 'ES, English reader, browser Back and Chinese each retained the matching metadata';
+    });
 
+    await check('US first visit and privacy signals keep vendors off until consent', async () => {
       for (const [label, options] of [
-        ['Global Privacy Control', { gpc: true }],
+        ['fresh Phoenix visitor', { timezoneId: 'America/Phoenix' }],
+        ['Global Privacy Control with saved grant', { gpc: true, analytics: true }],
         ['saved Essential only', { analytics: 'denied' }],
       ]) {
-        const optedOut = await makeContext(browser, options);
-        const optedOutPage = await openPage(optedOut.context, optedOut.state, '/');
-        await optedOutPage.waitForTimeout(2500);
-        assert.deepEqual([...optedOut.state.externalHosts], [], `${label} still loaded a vendor`);
-        await closeContext(optedOut.context, optedOut.state);
+        const result = await makeContext(browser, options);
+        const page = await openPage(result.context, result.state, '/');
+        await page.waitForTimeout(2500);
+        assert.deepEqual([...result.state.externalHosts], [], `${label} loaded a vendor without consent`);
+        const updates = (await eventCommands(page)).filter((row) => row[0] === 'consent' && row[1] === 'update').map((row) => row[2]);
+        assert.ok(!updates.some((choice) => choice?.analytics_storage === 'granted'), `${label} granted analytics`);
+        if (options.gpc) {
+          await page.locator('[data-production-open-consent]:visible').click();
+          await page.getByRole('button', { name: 'Allow visit counting', exact: true }).click();
+          await page.waitForTimeout(1000);
+          assert.deepEqual([...result.state.externalHosts], [], 'GPC allowed a new analytics grant');
+        }
+        await closeContext(result.context, result.state);
       }
-      return 'GA4 and Clarity load by default in the US; GPC and Essential only keep every vendor off';
+      return 'Fresh visitors, GPC, and Essential only do not load analytics';
     });
 
     await check('opt-in-region first visit keeps optional vendor requests off until a choice', async () => {
@@ -244,26 +287,76 @@ async function run() {
       return 'first-visit consent prompt and denied default';
     });
 
+    await check('inquiry page respects Essential only across reloads and masks its form', async () => {
+      const { context, state } = await makeContext(browser, { timezoneId: 'America/Phoenix' });
+      const page = await openPage(context, state, '/tech-audit/');
+      await page.waitForTimeout(1500);
+      assert.deepEqual([...state.externalHosts], [], 'inquiry page loaded a vendor before consent');
+      assert.ok(await page.locator('[data-clarity-mask="true"]').count(), 'inquiry content is not marked for masking');
+      await page.locator('[data-production-open-consent]:visible').click();
+      await page.getByRole('button', { name: 'Essential only', exact: true }).click();
+      await page.reload();
+      await page.waitForTimeout(1500);
+      assert.deepEqual([...state.externalHosts], [], 'Essential only loaded a vendor after reload');
+      assert.equal(await page.evaluate(() => localStorage.getItem('lf_analytics_consent_v1')), 'denied');
+      await closeContext(context, state);
+      return 'inquiry path stays usable and measurement stays off after denial';
+    });
+
     await check('visit counting, Google Ads, and Meta require distinct choices', async () => {
-      const { context, state } = await makeContext(browser, { timezoneId: 'Europe/Berlin' });
+      const { context, state } = await makeContext(browser, { timezoneId: 'America/Phoenix' });
       const page = await openPage(context, state, '/');
       await page.locator('[data-production-open-consent]:visible').click();
       await page.getByRole('button', { name: 'Allow visit counting', exact: true }).click();
-      await page.waitForTimeout(150);
+      await page.waitForFunction(() => Array.from(document.scripts).some((script) => script.src.includes('clarity.ms')), null, { timeout: 10_000 });
       assert.ok(state.externalHosts.has('www.googletagmanager.com'), 'visit counting did not request its allowed Google loader');
+      assert.ok(state.externalHosts.has('www.clarity.ms'), 'visit counting did not request its allowed Clarity loader');
       assert.ok(!state.externalHosts.has('connect.facebook.net'), 'Meta loaded from a visit-counting-only choice');
-      await page.evaluate(() => window.dispatchEvent(new CustomEvent('lf:open-consent')));
+      await page.locator('dialog[data-production-consent]').waitFor({ state: 'hidden' });
+      await page.locator('[data-production-open-consent]:visible').click();
       await page.getByRole('button', { name: 'Allow visits + Google Ads', exact: true }).click();
       const commands = await eventCommands(page);
       const consentUpdates = commands.filter((row) => row[0] === 'consent' && row[1] === 'update').map((row) => row[2]);
       assert.ok(consentUpdates.some((choice) => choice?.ad_storage === 'granted' && choice?.ad_user_data === 'granted'));
       assert.ok(!state.externalHosts.has('connect.facebook.net'), 'Google Ads choice enabled Meta');
-      await page.evaluate(() => window.dispatchEvent(new CustomEvent('lf:open-consent')));
+      await page.locator('dialog[data-production-consent]').waitFor({ state: 'hidden' });
+      await page.locator('[data-production-open-consent]:visible').click();
       await page.getByRole('button', { name: 'Allow visits + Meta', exact: true }).click();
       await page.waitForTimeout(150);
       assert.ok(state.externalHosts.has('connect.facebook.net'), 'Meta did not wait for its explicit choice');
       await closeContext(context, state);
       return 'separate Google, Google Ads, and Meta consent transitions';
+    });
+
+    await check('current consent wins when browser storage is blocked or read-only', async () => {
+      for (const options of [
+        { storageBlocked: 'all' },
+        { storageBlocked: 'write', analytics: true },
+      ]) {
+        const { context, state } = await makeContext(browser, options);
+        const page = await openPage(context, state, '/');
+        if (!options.analytics) {
+          await page.waitForTimeout(1000);
+          assert.deepEqual([...state.externalHosts], [], 'blocked storage enabled analytics by default');
+          await page.locator('[data-production-open-consent]:visible').click();
+          await page.getByRole('button', { name: 'Allow visit counting', exact: true }).click();
+        }
+        await page.waitForFunction(() => Array.from(document.scripts).some((script) => script.src.includes('clarity.ms')));
+        await page.locator('dialog[data-production-consent]').waitFor({ state: 'hidden' });
+        await page.locator('[data-production-open-consent]:visible').click();
+        await page.getByRole('button', { name: 'Essential only', exact: true }).click();
+        await page.locator('dialog[data-production-consent]').waitFor({ state: 'hidden' });
+        const before = namedEventCount(await eventCommands(page), 'phone_click');
+        await page.locator('a[href^="tel:"]:visible').first().click();
+        await page.waitForTimeout(200);
+        assert.equal(namedEventCount(await eventCommands(page), 'phone_click'), before, 'withdrawn consent still tracked a contact click');
+        const updates = (await eventCommands(page)).filter((row) => row[0] === 'consent' && row[1] === 'update');
+        assert.equal(updates.at(-1)?.[2]?.analytics_storage, 'denied', 'withdrawal did not deny analytics');
+        await page.locator('[data-production-open-consent]:visible').click();
+        assert.match(await page.locator('.lf-consent').innerText(), /visit counting off/, 'old stored permission overrode the current choice');
+        await closeContext(context, state);
+      }
+      return 'explicit choices work in-page; withdrawal overrides stale stored grants without tracking later clicks';
     });
 
     await check('tile analytics uses a finite consented taxonomy without search or inquiry content', async () => {

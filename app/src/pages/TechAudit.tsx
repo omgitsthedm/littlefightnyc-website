@@ -1076,6 +1076,7 @@ export function TechAudit({ idPrefix = "" }: TechAuditProps) {
 
                 <form
                   className="lf-audit__form"
+                  data-clarity-mask="true"
                   name="tech-audit-scratch"
                   method="POST"
                   action={confirmationPath}
