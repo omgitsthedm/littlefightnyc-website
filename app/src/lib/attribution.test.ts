@@ -25,6 +25,14 @@ function installWindow(search: string, initial: Record<string, string> | null = 
 describe("lead attribution", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("clears old referral credit when a new external site is unknown", () => {
+    installWindow("?utm_source=chatgpt.com");
+    expect(readAttribution().utm_source).toBe("chatgpt.com");
+    window.location.search = "";
+    vi.stubGlobal("document", { referrer: "https://unknown.example/private" });
+    expect(readAttribution()).toEqual({});
+  });
+
   it("drops a legacy cached arbitrary campaign before a form can read it", () => {
     installWindow("", {
       utm_source: "private-recipient",

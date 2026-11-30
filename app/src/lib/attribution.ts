@@ -30,7 +30,16 @@ export function captureAttribution(): void {
       ? publicReferralParameters(document.referrer) : null);
     // A new unknown campaign must not inherit credit from an older arrival.
     if (!campaign && tagged) { clearAttribution(); return; }
-    if (!campaign) return;
+    if (!campaign) {
+      // A new external arrival ends the previous source's claim on this inquiry.
+      // Keep the external URL out of storage and leave internal navigation alone.
+      if (typeof document !== "undefined" && document.referrer) {
+        const referringHost = new URL(document.referrer).hostname;
+        const internal = [window.location.hostname, "littlefightnyc.com", "www.littlefightnyc.com", "littlefight.com", "www.littlefight.com"];
+        if (!internal.includes(referringHost)) clearAttribution();
+      }
+      return;
+    }
     const found = Object.fromEntries(campaign) as Record<string, string>;
     window.sessionStorage.setItem(
       STORAGE_KEY,

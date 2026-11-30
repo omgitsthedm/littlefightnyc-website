@@ -23,7 +23,7 @@ HOMEPAGE_CURATION=json.loads(CURATION_PATH.read_text())
 EXPECTED_VISIBLE_COUNT=HOMEPAGE_CURATION['expectedVisibleCount']
 TILES = re.compile(r'<a\b[^>]*class="[^"]*\btile\b[^>]*>.*?</a>', re.S)
 SERVICES = {
-    'web': ('Websites', 'Help customers choose you.', 'clay-browser-v1', 'browser-duotone'),
+    'web': ('Websites', 'No monthly hosting fee.', 'clay-browser-v1', 'browser-duotone'),
     'it': ('Tech support', 'Get back to work.', 'clay-router-v1', 'laptop-duotone'),
     'consulting': ('Consulting', 'Make the next move clear.', 'clay-notebook-v1', 'chats-circle-duotone'),
     'software': ('Custom software', 'Turn repeat work into a tool.', 'clay-software-v1', 'cube-duotone'),
