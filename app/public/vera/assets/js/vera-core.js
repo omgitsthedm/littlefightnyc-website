@@ -944,6 +944,24 @@
      These rows are evidence to read. They move no grade and no score.
      ================================================================ */
 
+  /* What to do next. The engine writes this line for a listing it likes. A
+     listing behind the scam wall, or one whose building is unconfirmed, gets a
+     careful line instead: VERA never tells a renter to call about a post it
+     has just flagged. */
+  function nextMove(l) {
+    if (!l) return null;
+    if (isScam(l)) return 'Do not send money or documents. This post carries scam signals. Confirm who owns the building and who may rent it before anything else.';
+    if (needsVerify(l)) return 'Confirm the building first. Get the exact address, then check it against the public record before you call.';
+    return l.next_move ? String(l.next_move) : null;
+  }
+
+  /* A date stamp said the way a person says it: "2026-08-17" reads "Aug 17, 2026". */
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function readableDay(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    return m && MONTH_NAMES[+m[2] - 1] ? MONTH_NAMES[+m[2] - 1].slice(0, 3) + ' ' + (+m[3]) + ', ' + m[1] : String(v || '');
+  }
+
   function moreRecords(l) {
     if (!l || isJersey(l) || !hasMatchedRecord(l)) return [];
     var rows = [];
@@ -1179,7 +1197,7 @@
     protections: protections, VERIFY_TOOLS: VERIFY_TOOLS, LAW_SOURCES: LAW_SOURCES, MARKET: MARKET,
     VERIFY_TOOLS_JERSEY: VERIFY_TOOLS_JERSEY, JERSEY_DEEDS: JERSEY_DEEDS, JERSEY_TOWN_COUNTY: JERSEY_TOWN_COUNTY,
     JERSEY_TOWN_TOOLS: JERSEY_TOWN_TOOLS, LAW_SOURCES_JERSEY: LAW_SOURCES_JERSEY,
-    jerseyTown: jerseyTown, verifyToolsFor: verifyToolsFor, lawSourcesFor: lawSourcesFor, depositReturnRule: depositReturnRule, moreRecords: moreRecords,
+    jerseyTown: jerseyTown, verifyToolsFor: verifyToolsFor, lawSourcesFor: lawSourcesFor, depositReturnRule: depositReturnRule, moreRecords: moreRecords, nextMove: nextMove, readableDay: readableDay,
     portrait: portrait, hashOf: hashOf, skyOf: skyOf,
     MAP: { B: B, VW: VW, VH: VH, px: px, py: py, pt: pt, poly: poly, HUDSON: HUDSON, EASTRIVER: EASTRIVER, CENTRAL_PARK: CENTRAL_PARK, HOOD_PINS: HOOD_PINS },
   };

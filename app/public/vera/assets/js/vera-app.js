@@ -1151,11 +1151,8 @@
       '</div></article>';
   }
 
-  /* A concierge says hello in the reader's own time of day. */
-  function greeting() {
-    var h = new Date().getHours();
-    return h >= 5 && h < 12 ? 'Good morning.' : h >= 12 && h < 17 ? 'Good afternoon.' : h >= 17 && h < 22 ? 'Good evening.' : 'Up late?';
-  }
+  /* The same hello at any hour: VERA does not guess the reader's clock. */
+  function greeting() { return 'Hello.'; }
 
   /* The answer before the explanation: every cleared apartment as one
      scannable line (price, place, walk, building, cash to move in), each a
@@ -1194,7 +1191,7 @@
     var lo = Math.floor(Math.min.apply(null, hours)), hi = Math.ceil(Math.max.apply(null, hours));
     if (hi - lo > 8) return '';
     function h12(h) { var x = h % 12 || 12; return x + (h < 12 ? ' AM' : ' PM'); }
-    return '<p class="dropstats__note">' + C.icon('clock') + '<span>The sweep runs overnight. Lately the new drop has landed between ' +
+    return '<p class="dropstats__note">' + C.icon('clock') + '<span>The sweep runs once a day. Lately the new drop has landed between ' +
       h12(lo) + ' and ' + h12(hi) + ' ET.</span></p>';
   }
 
@@ -1298,7 +1295,7 @@
         : '<div class="dropempty">' +
             '<svg width="86" height="86" viewBox="0 0 24 24" aria-hidden="true" class="dropempty__mark"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".35"/><path d="M12 12 L12 2.75 A9.25 9.25 0 0 1 20.01 7.38 Z" fill="#4cc38a" opacity=".75"/></svg>' +
             '<h2>Nothing cleared the bar today</h2>' +
-            '<p>VERA does not pad the feed. Rather than eight compromises, here is exactly where tonight’s sweep narrowed — every number below is a count, not an estimate.</p>' +
+            '<p>VERA does not pad the feed. Rather than eight compromises, here is exactly where this sweep narrowed — every number below is a count, not an estimate.</p>' +
             funnel() +
             '<p class="dropempty__close">The bar does not move on a slow day. <a href="#/market">See what the market is doing ↗</a></p>' +
           '</div>') +
@@ -1309,7 +1306,7 @@
         '<section class="bubble"><h2 class="bubble__title">Second look</h2>' +
         '<p class="bubble__hint">The ' + nearMiss.length + ' listings the engine rated “pursue cautiously” or “needs a human read” that missed at least one gate; the ' + bubble.length + ' highest-scored are here. Worth a look with your eyes open, not your deposit.' +
           (whisker > bubble.length
-            ? ' <b>' + whisker + '</b> of tonight’s came within a point of clearing; the ' + bubble.length + ' strongest are here.'
+            ? ' <b>' + whisker + '</b> of them came within a point of clearing; the ' + bubble.length + ' strongest are here.'
             : '') +
         '</p>' +
         '<div class="bubblegrid">' + bubble.map(function (l) {
@@ -1371,7 +1368,7 @@
         '<span class="funnel__l">' + r.label + '</span></li>';
     }).join('') + '</ol>' +
     (verified === 0 && pool > 0
-      ? '<p class="funnel__note">Nothing reached the records check tonight, which is a VERA problem rather than a market one — the city’s data service or the address match failed. It retries on the next sweep.</p>'
+      ? '<p class="funnel__note">Nothing reached the records check in this sweep, which is a VERA problem rather than a market one — the city’s data service or the address match failed. It retries on the next sweep.</p>'
       : reviewed > 0
         ? '<p class="funnel__note">' + reviewed + ' listing' + (reviewed === 1 ? '' : 's') + ' stopped one step short. They are below, on the bubble — worth your eyes, not your deposit.</p>'
         : '');
@@ -2118,7 +2115,7 @@
     if (!records.length) records = POOL.slice().sort(function (a, b) { return (+b.overall_score || 0) - (+a.overall_score || 0); }).slice(0, 5);
 
     if (!records.length) {
-      page.innerHTML = '<div class="empty-hero"><h1>The decision room is waiting for tonight\'s publication.</h1>' +
+      page.innerHTML = '<div class="empty-hero"><h1>The decision room is waiting for the next publication.</h1>' +
         '<p>VERA will place the strongest current records here as soon as the public feed is available.</p></div>';
       return;
     }
@@ -2409,9 +2406,9 @@
   function newTonightKPI(sm, dc, fresh) {
     var n = sm.new_today != null ? sm.new_today : fresh.length;
     if (POOL.length && n >= POOL.length) {
-      return kpi('New tonight', '—', 'first sweep with no prior night to compare', 'kpi--warn');
+      return kpi('New this sweep', '—', 'first sweep with no earlier one to compare', 'kpi--warn');
     }
-    return kpi('New tonight', cval(n), (dc.gone || 0) + ' gone', 'kpi--good', 'fresh');
+    return kpi('New this sweep', cval(n), (dc.gone || 0) + ' gone', 'kpi--good', 'fresh');
   }
 
   /* Derive receipts from the same first-party contract so the two endpoints
@@ -2453,7 +2450,7 @@
     var withPf = matched.filter(function (l) { return (l.landlord_portfolio || {}).bldgs; });
     var big = withPf.filter(function (l) { return +l.landlord_portfolio.bldgs >= 10; }).length;
     var pct = Math.round(100 * matched.length / pool);
-    return '<p>Of the <b>' + pool + '</b> listings in tonight\'s net, VERA could match <b>' +
+    return '<p>Of the <b>' + pool + '</b> listings in this sweep\'s net, VERA could match <b>' +
       matched.length + '</b> — about <b>' + pct + '%</b> — to a building in the city\'s records. ' +
       'The rest are not hidden from you; they are in Browse. Most do not carry a usable house number, ' +
       'and others did not resolve strongly enough to a public record. Without a strong BBL match, ' +
@@ -2461,7 +2458,7 @@
       (withPf.length
         ? '<p>That has a bias worth knowing before you read any grade here. Buildings are indexed ' +
           'by address, so the listings VERA <i>can</i> verify lean toward owners who post one — ' +
-          'tonight <b>' + big + ' of ' + withPf.length + '</b> verified listings belonged to a landlord ' +
+          'in this sweep <b>' + big + ' of ' + withPf.length + '</b> verified listings belonged to a landlord ' +
           'holding ten or more buildings. The small owner renting out two floors of their own house ' +
           'is the hardest to verify and the whole reason this exists. VERA is honest about not ' +
           'having found many of them yet.</p>'

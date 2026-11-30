@@ -381,7 +381,9 @@
         }
       }
       html += l.why_this_listing ? '<div class="insp-sec"><h3>Why this listing</h3><p>' + esc(l.why_this_listing) + '</p></div>' : '';
-      html += l.next_move ? '<div class="insp-sec"><h3>Next move</h3><p>' + esc(l.next_move) + '</p></div>' : '';
+      /* Never "call today" on a listing VERA has just flagged. */
+      var nextStep = C.nextMove(l);
+      html += nextStep ? '<div class="insp-sec" data-next-move><h3>Next move</h3><p>' + esc(nextStep) + '</p></div>' : '';
       var pros = l.trust_strengths || [], cons = l.trust_caveats || [];
       if (pros.length) html += '<div class="insp-sec"><h3>Working for it</h3><ul class="good">' + pros.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
       if (cons.length) html += '<div class="insp-sec"><h3>Working against it</h3><ul class="bad">' + cons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
