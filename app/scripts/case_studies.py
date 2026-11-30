@@ -140,6 +140,18 @@ def render_case(case, page, cases, visuals, link, headlines=None):
     if mobile:
         explore = f'<a class="case-text-link" href="{text(url)}" target="_blank" rel="noopener noreferrer">Explore it yourself +</a>' if url else ''
         result += f'''<section class="case-mobile-story"><div><h2>{headline('mobile','The details come with you.')}</h2><p>{text(case.get('delivered', [case['summary']])[0])}</p>{explore}</div><figure><a class="case-mobile-capture" href="{text(mobile['src'])}" target="_blank" rel="noopener noreferrer" aria-label="View the full phone capture of {text(case['name'])}">{asset_image(mobile)}</a><figcaption>Actual mobile view · {text(case['name'])}</figcaption></figure></section>'''
+    journey = case.get('customerJourney', [])
+    if journey:
+        steps = ''.join(
+            f'<li><a class="case-text-link" href="{text(step["href"])}" target="_blank" rel="noopener noreferrer">{text(step["label"])}</a></li>'
+            for step in journey
+        )
+        inquiry = '/tech-audit/?intent=website&source=' + quote(page['path'], safe='/')
+        result += (f'<section class="case-chapter" aria-labelledby="case-customer-path">'
+                   f'<div class="case-chapter-heading"><h2 id="case-customer-path">Try the customer’s path.</h2></div>'
+                   f'<div class="case-chapter-copy"><p>Open the live pages to see how someone moves from the work to a booking, visit or project request.</p>'
+                   f'<ol class="case-decisions">{steps}</ol>'
+                   f'<p><a class="case-text-link" href="{text(inquiry)}">Discuss a website for your business</a></p></div></section>')
     service = case.get('relatedService')
     service_link = (f'<p><a class="case-text-link" href="{text(service["href"])}" data-reader-link>'
                     f'{text(service["label"])}</a></p>') if service else ''

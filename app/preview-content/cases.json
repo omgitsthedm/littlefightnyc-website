@@ -219,7 +219,21 @@
         "addressRegion": "TX",
         "addressCountry": "US"
       }
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Watch the official trailer",
+        "href": "https://ccfilms.net/marrow-trailer.html"
+      },
+      {
+        "label": "Find a viewing service",
+        "href": "https://ccfilms.net/#watch"
+      },
+      {
+        "label": "Discuss a production",
+        "href": "https://ccfilms.net/production.html"
+      }
+    ]
   },
   {
     "id": "chromatic-painting-design",
@@ -316,7 +330,17 @@
           "name": "Greater Phoenix"
         }
       ]
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "See the mural work",
+        "href": "https://chromaticaz.com/murals/"
+      },
+      {
+        "label": "Discuss a mural commission",
+        "href": "https://chromaticaz.com/commission/"
+      }
+    ]
   },
   {
     "id": "clearhelp",
@@ -454,7 +478,21 @@
         "addressRegion": "AZ",
         "addressCountry": "US"
       }
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Check the next night out",
+        "href": "https://easytigerglendale.com/events/"
+      },
+      {
+        "label": "Read the drinks menu",
+        "href": "https://easytigerglendale.com/menu/"
+      },
+      {
+        "label": "Find the bar",
+        "href": "https://easytigerglendale.com/#find-us"
+      }
+    ]
   },
   {
     "id": "grand-funding-llc",
@@ -648,7 +686,17 @@
         "addressRegion": "AZ",
         "addressCountry": "US"
       }
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Compare color services",
+        "href": "https://hairbyrachelcharles.com/balayage-vs-highlights/"
+      },
+      {
+        "label": "Find a first appointment",
+        "href": "https://hairbyrachelcharles.com/booking/"
+      }
+    ]
   },
   {
     "id": "legacy-music-group",
@@ -726,7 +774,17 @@
       "The site sorts a broad mortgage topic by visitor situation. Readers can browse guides and planning tools before choosing a contact path.",
       "A calculator result is not a loan offer; the lender confirms terms after reviewing the person, property, and loan."
     ],
-    "publicType": "Website design"
+    "publicType": "Website design",
+    "customerJourney": [
+      {
+        "label": "Compare a monthly budget",
+        "href": "https://logan.loans/affordability-calculator"
+      },
+      {
+        "label": "Reach the mortgage advisor",
+        "href": "https://logan.loans/apply"
+      }
+    ]
   },
   {
     "id": "the-break-room",
@@ -822,7 +880,21 @@
         "addressRegion": "AZ",
         "addressCountry": "US"
       }
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Explore the pool hall",
+        "href": "https://thebreakroompoolhall.com/pool-hall-glendale-az/"
+      },
+      {
+        "label": "Read the food menu",
+        "href": "https://thebreakroompoolhall.com/food-drinks/"
+      },
+      {
+        "label": "Request a group night",
+        "href": "https://thebreakroompoolhall.com/groups-events/#group-inquiry"
+      }
+    ]
   },
   {
     "id": "the-tarot-hotline",
@@ -913,7 +985,17 @@
         "addressRegion": "AZ",
         "addressCountry": "US"
       }
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Choose a reading",
+        "href": "https://thetarothotline.com/readings/"
+      },
+      {
+        "label": "Plan an event reading",
+        "href": "https://thetarothotline.com/events/"
+      }
+    ]
   },
   {
     "id": "venuecircuit",
@@ -1045,7 +1127,21 @@
         "addressRegion": "AZ",
         "addressCountry": "US"
       }
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Choose a color service",
+        "href": "https://stepheniepowershair.com/color/"
+      },
+      {
+        "label": "Compare appointment times",
+        "href": "https://stepheniepowershair.com/pricing/"
+      },
+      {
+        "label": "Open the booking options",
+        "href": "https://stepheniepowershair.com/booking/"
+      }
+    ]
   },
   {
     "id": "hiraya-group",
@@ -1139,7 +1235,21 @@
           "name": "United States"
         }
       ]
-    }
+    },
+    "customerJourney": [
+      {
+        "label": "Review the estimating service",
+        "href": "https://www.hirayagroup.net/services/xactimate-estimating/"
+      },
+      {
+        "label": "Work through the sample estimate",
+        "href": "https://www.hirayagroup.net/resources/xactimate-estimating-guide/#sample"
+      },
+      {
+        "label": "Ask about an estimate",
+        "href": "https://www.hirayagroup.net/contact/"
+      }
+    ]
   },
   {
     "id": "deckspace",
