@@ -99,7 +99,10 @@ mustNotContain("vera-ledger.js", ledger, "a broker fee wearing a disguise");
 mustNotContain("vera-ledger.js", ledger, "any money before lease signing");
 mustNotContain("vera-ledger.js", ledger, "before the lease is executed");
 
-mustContain("vera-prerender.mjs", prerender, "C.LAW_SOURCES.map");
+// The crawlable manual must print each state's primary sources from the rules core.
+mustContain("vera-prerender.mjs", prerender, "links(C.LAW_SOURCES)");
+mustContain("vera-prerender.mjs", prerender, "links(C.LAW_SOURCES_JERSEY)");
+mustContain("vera-prerender.mjs", prerender, "C.LAW_JERSEY.depositReturnRule");
 mustContain("vera-prerender.mjs", prerender, "before or at the beginning of the tenancy");
 mustContain("vera-prerender.mjs", prerender, "Lawful rent and up to one month of security may still be due under the lease");
 mustContain("vera-prerender.mjs", prerender, "a broker representing the landlord, or publishing their listing with permission, cannot charge you");
