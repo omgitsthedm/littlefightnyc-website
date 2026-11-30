@@ -693,7 +693,19 @@ def article(p):
         body = decorate_sections(body.replace(ARTICLE_META, article_meta(path, q, body)))
     return q,body
 
-INDUSTRIES=[('Plumbers','/industries/plumbers/'),('Roofers','/industries/roofing/'),('Builders & home services','/industries/luxury-home-services/'),('Law firms','/industries/law-firms/'),('Salons & wellness','/industries/salons-wellness/')]
+INDUSTRY_WEBSITE_HOOKS = {
+    'plumbers': ('Plumbers', 'Give someone with a leaking pipe your service area and a number they can tap. Route planned installations to a quote form.'),
+    'roofing': ('Roofers', 'Show the kinds of roofs your crew works on and let property owners request an inspection with the job address.'),
+    'luxury-home-services': ('Builders, painters and home services', 'Put finished projects beside the details a homeowner needs to request an estimate: location, scope and timing.'),
+    'law-firms': ('Law firms', 'Help a prospective client find the right practice area, office number and consultation request before they share sensitive details.'),
+    'salons-wellness': ('Salons and personal care', 'Show the service, the stylist and how long to set aside. Link that choice to the right booking option.'),
+    'restaurants-bars': ('Restaurants, bars and live venues', 'Put tonight’s menu, event time and directions within reach. Give group organizers a separate way to ask about a date.'),
+    'retail-ecommerce': ('Shops and clothing brands', 'Let shoppers compare sizes, see what is available and reach checkout from the product they chose.'),
+    'galleries-creative-studios': ('Galleries, artists and creative studios', 'Pair each project with the next step: ask about a commission, visit a show or discuss a production.'),
+    'medical-wellness-practices': ('Clinics and wellness practices', 'Help patients find appointment types, office details and the practice’s existing scheduling system. Keep medical history out of a general inquiry form.'),
+    'professional-services': ('Consultants, lenders and professional services', 'Explain who you help, what to bring to a first conversation and how to reach the person who handles that work.'),
+}
+INDUSTRIES = [(label, f'/industries/{slug}/') for slug, (label, _) in INDUSTRY_WEBSITE_HOOKS.items()]
 for album in albums:
     path='/photos/'+album['id'].removeprefix('album-')+'/'
     gallery='<section class="story-proof"><p class="story-kicker">Places, people and the work they do</p><div class="photo-grid">'
@@ -973,6 +985,14 @@ for path,p in pages.items():
     q,body=article(p)
     output_path='/_readers'+path if preserved(path) else path
     if preserved(path):q=dict(q,path=output_path,canonicalPath=path)
+    if path == '/services/custom-local-websites/':
+        body += sections_html([{'heading': 'What kind of business do you run?',
+                                'links': [{'label': label, 'href': href} for label, href in INDUSTRIES]}])
+    industry = INDUSTRY_WEBSITE_HOOKS.get(path.removeprefix('/industries/').strip('/')) if path.startswith('/industries/') else None
+    if industry:
+        body += sections_html([{'heading': 'A website without a monthly hosting fee',
+                                'paragraphs': [industry[1], 'Little Fight charges no monthly hosting fee and requires no subscription for your website. Domain renewal and any paid tools you choose are separate.'],
+                                'links': [{'label': 'Discuss a website for your business', 'href': '/tech-audit/?intent=website&source=' + path}]}])
     if path not in lab_by_path and path not in ISLANDS and path != '/construction/':
         body += page_share_controls(q)
     layout = ' data-reader-layout="immersive"' if path == '/vera/' else ''
