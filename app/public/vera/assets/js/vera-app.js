@@ -219,6 +219,8 @@
       return;
     }
     if (t && t.tagName === 'IMG' && t.classList.contains('gal__shot')) {
+      var plain = C.plainPhoto(t.getAttribute('src'));
+      if (plain !== t.getAttribute('src')) { t.setAttribute('src', plain); return; }
       var slide = t.closest('[data-gal-shot]');
       var galleryRoot = slide && slide.closest('[data-gal]');
       if (!slide || !galleryRoot) return;
@@ -251,6 +253,11 @@
         toast('That listing photo could not be loaded.');
       }
     }
+  }, true);
+
+  document.addEventListener('load', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList && t.classList.contains('gal__shot') && t.naturalHeight > t.naturalWidth) t.classList.add('is-tall');
   }, true);
 
   /* ---------- the hunt (cases, localStorage only) ---------- */
@@ -643,6 +650,13 @@
     function tick() {
       var el2 = $('[data-countdown]');
       if (!el2) { clearInterval(countdownT); return; }
+      var published = Date.parse((D && D.generated_at) || '');
+      if (!isFinite(published) || (Date.now() - published) / 36e5 >= 36) {
+        /* The last sweep did not land. A countdown would promise one that is overdue. */
+        el2.textContent = 'overdue';
+        document.documentElement.classList.remove('is-sweep-near');
+        return;
+      }
       var ms = nextSweepUTC() - new Date();
       var minutes = Math.max(0, Math.ceil(ms / 60000));
       var hours = Math.floor(minutes / 60);
@@ -696,7 +710,7 @@
     var multi = urls.length > 1;
     return C.portrait(l, 640, 340, sweepHour()) +
       '<span class="gal" data-gal data-gal-count="' + urls.length + '" data-gal-source-count="' + sourceCount + '" data-gal-where="' + esc(where) + '" role="region" tabindex="0" aria-label="Photo gallery for ' + esc(where) + ', showing ' + urls.length + (sourceCount > urls.length ? ' of ' + sourceCount : '') + ' photo' + (urls.length === 1 ? '' : 's') + '. Use the left and right arrow keys or the previous and next buttons to move; open a photo to view it full screen.">' + urls.map(function (u, i) {
-        return '<button type="button" class="gal__slide" data-gal-shot="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + urls.length + ' for ' + esc(where) + ' full screen"><img class="gal__shot" src="' + esc(u) + '" width="960" height="600" loading="' + (i ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer" alt=""></button>';
+        return '<button type="button" class="gal__slide" data-gal-shot="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + urls.length + ' for ' + esc(where) + ' full screen"><img class="gal__shot" src="' + esc(C.sharpPhoto(u)) + '" width="960" height="720" loading="' + (i > 1 ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer" alt=""></button>';
       }).join('') + '</span>' +
       (multi ? '<button type="button" class="gal__btn gal__btn--prev" data-gal-step="-1" aria-label="Previous photo">‹</button>' +
         '<button type="button" class="gal__btn gal__btn--next" data-gal-step="1" aria-label="Next photo">›</button>' +
@@ -1196,6 +1210,13 @@
   }
 
   function renderToday(page) {
+    /* An edition with no listings at all is our problem, not the market's. Say that
+       once, plainly, instead of "nothing passed" beside counts of zero. */
+    if (!POOL.length) {
+      page.innerHTML = '<header class="drophead"><h1 class="drophead__title">No listings came through this time.</h1>' +
+        '<p class="drophead__lede">This is a problem on VERA’s side, not a sign that nothing is for rent. The next sweep tries again. Your saved hunt is still here.</p></header>';
+      return;
+    }
     /* Winners first: fit score plus the steward grade, so a well-kept
        building outranks a slightly-better-priced one an owner lets rot. */
     function dropRank(l) {
@@ -1407,7 +1428,20 @@
     var fresh = f.filter(C.isFresh);
     var sm = (D.summary || {});
     var dc = ((D.daily_changes || {}).counts || {});
-    var mk = C.MARKET;
+    /* Median asking rents come from this edition's own market data. The fixed
+       figures are used only when an edition arrives without that layer. */
+    var mk = (function () {
+      var base = C.MARKET, ctx = D.market_context || {}, series = ctx.series || {};
+      var man = series.Manhattan && +series.Manhattan.median_asking_rent_latest;
+      var bk = series.Brooklyn && +series.Brooklyn.median_asking_rent_latest;
+      var last = (ctx.months || []).slice(-1)[0];
+      var when = last && new Date(last + '-15T12:00:00Z');
+      if (!(man > 0) || !(bk > 0) || !when || isNaN(when.getTime())) return base;
+      var out = {}; Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+      out.manhattanMedian = man; out.brooklynMedian = bk;
+      out.asOf = when.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      return out;
+    })();
 
     var histHTML = '';
     if (rents.length) {
@@ -1577,10 +1611,13 @@
      ================================================================ */
 
   function browseTrustLine(l) {
-    var status = C.isScam(l) ? 'Scam signals' : C.needsVerify(l) ? 'Needs verification' : 'Clears the bar';
-    var cls = C.isScam(l) ? 'is-bad' : C.needsVerify(l) ? '' : 'is-good';
+    /* "Clears the bar" is said only of a listing that did. Everything else that is
+       neither a scam nor waiting on verification says why it did not pass. */
+    var fit = C.isFullFit(l);
+    var status = C.isScam(l) ? 'Scam signals' : C.needsVerify(l) ? 'Needs verification' : fit ? 'Clears the bar' : 'Did not pass: ' + C.whyPassed(l);
+    var cls = C.isScam(l) ? 'is-bad' : fit ? 'is-good' : '';
     var owner = C.ownerRead(l);
-    var hpd = l.hpd_risk_score == null ? 'HPD not matched' : 'HPD ' + num(l.hpd_risk_score);
+    var hpd = l.hpd_risk_score != null ? 'HPD ' + num(l.hpd_risk_score) : C.hasMatchedRecord(l) ? 'matched, no HPD score' : 'HPD not matched';
     return '<span class="browse-mobile-trust ' + cls + '" data-browse-trust>' +
       '<strong>' + status + '</strong><span aria-hidden="true">·</span>' +
       '<span>' + esc(owner.label) + ' · ' + esc(hpd) + '</span></span>';
@@ -1947,7 +1984,7 @@
             '<div class="mp-key">' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--point"></i>Listing coordinate</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--cluster">3</i>Listings grouped here; zoom in to separate</span>' +
-              '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>Clears the bar</span>' +
+              '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>No scam signs</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--warn"></i>Needs verification</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Scam wall</span>' +
               '<span class="mp-key__i">tiles © OpenFreeMap · OpenMapTiles · OpenStreetMap contributors</span>' +
@@ -2080,7 +2117,7 @@
             '<g class="mp-pins">' + pins + '</g>' +
           '</svg>' +
           '<div class="mp-key">' +
-            '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>Clears the bar</span>' +
+            '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>No scam signs</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--warn"></i>Needs verification</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Scam wall</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--stn"></i>Station · tethered to nearest walk</span>' +
@@ -2408,6 +2445,7 @@
     if (POOL.length && n >= POOL.length) {
       return kpi('New this sweep', '—', 'first sweep with no earlier one to compare', 'kpi--warn');
     }
+    if (!POOL.length) return kpi('New this sweep', '—', 'no listings in this edition', 'kpi--warn');
     return kpi('New this sweep', cval(n), (dc.gone || 0) + ' gone', 'kpi--good', 'fresh');
   }
 
@@ -3162,6 +3200,9 @@
     if (!dots.length) return;
     var idx = Math.round(gal.scrollLeft / gal.clientWidth);
     dots.forEach(function (d, i) { d.classList.toggle('is-on', i === idx); });
+    /* Fetch the next two photos before they are swiped to, so none arrives blank. */
+    var ahead = gal.querySelectorAll('.gal__shot');
+    for (var k = idx + 1; k <= idx + 2 && k < ahead.length; k++) ahead[k].loading = 'eager';
     var status = gal.parentNode.querySelector('[data-gal-status]');
     var count = +gal.getAttribute('data-gal-count') || dots.length;
     var sourceCount = +gal.getAttribute('data-gal-source-count') || count;
@@ -3290,9 +3331,13 @@
       if (!ownsAttempt()) return;
       var out = $('[data-loading]');
       if (!out) return;
-      out.innerHTML = '<p>VERA could not reach the current publication after three tries. Your saved workspace is still here.</p><button type="button" class="ghostbtn" data-feed-retry>Try again</button>';
+      out.innerHTML = '<p>VERA could not load the listings after three tries. Your saved workspace is still here.</p><button type="button" class="ghostbtn" data-feed-retry>Try again</button>';
+      /* Say it where it will be seen: above the introduction, not under it. */
+      out.classList.add('is-error');
+      if (out.parentNode && out.parentNode.firstChild !== out) out.parentNode.insertBefore(out, out.parentNode.firstChild);
       var retry = $('[data-feed-retry]', out);
       if (retry) retry.addEventListener('click', function () {
+        out.classList.remove('is-error');
         out.innerHTML = '<p>Loading the current VERA publication…</p>';
         boot();
       }, { once: true });

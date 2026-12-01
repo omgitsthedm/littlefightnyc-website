@@ -54,7 +54,18 @@
     var h = ms / 3.6e6;
     if (h < 1) return Math.max(1, Math.round(h * 60)) + 'm ago';
     if (h < 48) return Math.round(h) + 'h ago';
-    return Math.round(h / 24) + 'd ago';
+    // Whole days, counted the same way the old-data notice counts them.
+    return Math.floor(h / 24) + 'd ago';
+  }
+
+  /* The sharper copy of a listing photo, where the source publishes one. Craigslist
+     serves every photo at 600 and at 1200 wide; the feed carries the 600. */
+  function sharpPhoto(url) {
+    return typeof url === 'string' && url.indexOf('https://images.craigslist.org/') === 0
+      ? url.replace(/_600x450\.jpg$/, '_1200x900.jpg') : url;
+  }
+  function plainPhoto(url) {
+    return typeof url === 'string' ? url.replace(/_1200x900\.jpg$/, '_600x450.jpg') : url;
   }
 
   /* ---------- price brackets (the hunt's three lanes) ---------- */
@@ -1180,7 +1191,7 @@
   function poly(points) { return points.map(function (p) { return pt(p[0], p[1]); }).join(' '); }
 
   window.__VERAC = {
-    esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL,
+    esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL, sharpPhoto: sharpPhoto, plainPhoto: plainPhoto,
     BRACKETS: BRACKETS, bracketOf: bracketOf, AREAS: AREAS, areaOf: areaOf,
     LINE_COLORS: LINE_COLORS, STATIONS: STATIONS, ISLAND_STATIONS: ISLAND_STATIONS, JERSEY_STATIONS: JERSEY_STATIONS,
     STATION_REACH: { fallbackMeters: FALLBACK_REACH_METERS, pathPreferredMeters: PATH_PREFERRED_METERS, sameComplexMeters: SAME_COMPLEX_METERS },

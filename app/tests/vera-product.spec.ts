@@ -403,6 +403,34 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(widths.scroll, "VERA must not create document-level sideways scroll").toBeLessThanOrEqual(
     widths.client,
   );
+
+  /* The page scroll width alone hid a real bug: the main column clips its overflow, so a
+     page drawn 900 wide on a 375 phone still reported no sideways scroll. Measure the
+     pieces themselves. A piece inside a deliberate sideways scroller is allowed past the edge. */
+  const pastEdge = await page.evaluate(() => {
+    const viewport = window.innerWidth;
+    const inScroller = (element: Element) => {
+      for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        if (/(auto|scroll)/.test(style.overflowX) && parent.scrollWidth > parent.clientWidth + 1 &&
+          parent.getBoundingClientRect().width <= viewport + 1) return true;
+      }
+      return false;
+    };
+    const main = document.querySelector("main");
+    const names = new Set<string>();
+    let count = 0;
+    for (const element of Array.from((main || document.body).querySelectorAll("*"))) {
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && box.right > viewport + 2 && !inScroller(element)) {
+        count += 1;
+        if (names.size < 5) names.add(element.className.toString().split(" ")[0] || element.tagName.toLowerCase());
+      }
+    }
+    return { count, names: Array.from(names), main: main ? Math.round(main.getBoundingClientRect().width) : 0, viewport };
+  });
+  expect(pastEdge.main, "the main column must not be wider than the screen").toBeLessThanOrEqual(pastEdge.viewport);
+  expect(pastEdge, "no piece of the page may sit past the right edge of the screen").toMatchObject({ count: 0 });
 }
 
 async function expectMinimumTouchTarget(target: Locator) {
@@ -2155,5 +2183,28 @@ test(
     expect(manualAxe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 
     expect(errors).toEqual([]);
+  },
+);
+
+test(
+  "VERA fits the phone screen on Today, Browse and My Hunt when two or more listings clear @vera-touch",
+  async ({ page }) => {
+    // The strip that used to widen the page only appears with two or more cleared listings,
+    // and the shared fixture has one. Clone it twice so the risky state is on screen.
+    const feed = JSON.parse(VERA_FEED_FIXTURE);
+    const cleared = feed.pool[0];
+    for (const suffix of ["b", "c"]) {
+      feed.pool.push({ ...cleared, listing_uid: `${cleared.listing_uid}-${suffix}`, duplicate_cluster_id: null });
+    }
+    await mockVeraData(page, undefined, JSON.stringify(feed));
+    await page.goto("/vera/#/today", { waitUntil: "domcontentloaded" });
+    await waitForVera(page);
+    await expect(page.locator(".standouts")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    for (const route of ["browse", "hunt", "market", "manual"]) {
+      await page.evaluate((next) => { location.hash = `#/${next}`; }, route);
+      await page.waitForTimeout(600);
+      await expectNoHorizontalOverflow(page);
+    }
   },
 );

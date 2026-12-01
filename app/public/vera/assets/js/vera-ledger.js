@@ -176,7 +176,7 @@
     if (!l) {
       var c = app.caseOf(uid);
       var what = c && c.title ? app.tidyTitle(c.title) : 'That listing';
-      app.toast(what + ' is no longer in the feed — it was rented or taken down. Your notes are kept.');
+      app.toast(what + ' is no longer in the feed. Your notes are kept.');
       /* a dead deep link should not strand the hash */
       if ((location.hash || '').indexOf('#/listing/') === 0) location.hash = '#/today';
       return;

@@ -361,7 +361,7 @@
   function popupStatus(listing) {
     if (C.isScam(listing)) return 'Scam wall';
     if (C.needsVerify(listing)) return 'Needs verification';
-    return 'Clears the bar';
+    return C.isFullFit(listing) ? 'Clears the bar' : 'No scam signs';
   }
 
   function popupNode(listing, onOpen) {
