@@ -637,7 +637,7 @@
 
   function nextSweepUTC() {
     var now = new Date();
-    var next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 5, 30, 0));
+    var next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 5, 37, 0));
     if (next <= now) next = new Date(next.getTime() + 24 * 3.6e6);
     return next;
   }
@@ -1140,7 +1140,7 @@
                 t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
               factCell('cash', 'Move-in cash', '≈ ' + money(m.total),
                 (m.jersey ? 'first month, a deposit of up to 1.5 months, up to ' + money(m.appFee) + ' to apply · ' : 'first month, deposit, ' + money(m.appFee) + ' screening · ') + esc(m.fee.short)) +
-              factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) : 'Not graded',
+              factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) + (C.openViolationNote(l) ? ' · ' + esc(C.openViolationNote(l)) : '') : 'Not graded',
                 (stew.score != null ? stew.score + '/100 · ' : '') + esc(stewLine), 'steward steward--' + stew.grade) +
               factCell('owner', 'Landlord', esc(ownerName),
                 '<span class="tag ' + owner.cls + '">' + owner.label + '</span>', 'dropcard__owner') +
@@ -3629,7 +3629,7 @@
         '<dl class="dropcard__facts">' +
           factCell('train', C.transitRead(l, t).label, t ? '≈' + t.mins + ' min walk' : 'No station matched', t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
           factCell('cash', 'Move-in cash', '≈ ' + money(m.total), esc(m.fee.short)) +
-          factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) : 'Not graded', stew.score != null ? stew.score + '/100' : esc(C.gradeRead(stew).note), 'steward--' + stew.grade) +
+          factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) + (C.openViolationNote(l) ? ' · ' + esc(C.openViolationNote(l)) : '') : 'Not graded', stew.score != null ? stew.score + '/100' : esc(C.gradeRead(stew).note), 'steward--' + stew.grade) +
           factCell('owner', 'Landlord', esc(ownerName), '<span class="tag ' + owner.cls + '">' + owner.label + '</span>') +
         '</dl>' +
         (flaw ? '<p class="dropcard__flaw">' + C.icon('warning') + '<span><b>Check first:</b> ' + esc(flaw) + '</span></p>' : '') +

@@ -548,7 +548,7 @@
       var recMatched = C.hasMatchedRecord(l);
       if (gradeRead.graded) {
         html += '<div class="steward steward--big steward--' + stw.grade + '"><b class="steward__grade">' + stw.grade + '</b>' +
-          '<span class="steward__body"><span class="steward__word">Building care: ' + esc(stw.word) + (stw.score != null ? ' · ' + stw.score + '/100 from ' + stw.known + ' city records (' + (stw.sources || []).join(' · ') + ')' : '') + '</span>' +
+          '<span class="steward__body"><span class="steward__word">Building care: ' + esc(stw.word) + (C.openViolationNote(l) ? ' · ' + esc(C.openViolationNote(l)) : '') + (stw.score != null ? ' · ' + stw.score + '/100 from ' + stw.known + ' city records (' + (stw.sources || []).join(' · ') + ')' : '') + '</span>' +
           (stw.failures.length ? '<span class="steward__line steward__line--bad">' + stw.failures.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
           (stw.strengths.length ? '<span class="steward__line steward__line--good">' + stw.strengths.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
           '</span></div>';

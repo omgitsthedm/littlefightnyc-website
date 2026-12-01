@@ -68,6 +68,15 @@
     return typeof url === 'string' ? url.replace(/_1200x900\.jpg$/, '_600x450.jpg') : url;
   }
 
+  /* A good grade can sit beside open violations, because the grade weighs serious ones.
+     Say the count next to the grade so the word never hides it. */
+  function openViolationNote(l) {
+    if (!l || !hasMatchedRecord(l)) return '';
+    var open = +l.hpd_open_violations || 0, serious = +l.serious_open_violations || 0;
+    if (open <= 0) return '';
+    return open + ' open violation' + (open === 1 ? '' : 's') + ' on file, ' + (serious > 0 ? serious + ' serious' : 'none serious');
+  }
+
   /* ---------- price brackets (the hunt's three lanes) ---------- */
 
   var BRACKETS = [
@@ -572,7 +581,8 @@
     if (!known) return stewardUnknown('the matched record carries no figures');
     score = Math.max(0, Math.round(score));
     var grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'E';
-    var word = grade === 'A' ? 'a keeper' : grade === 'B' ? 'looked after' : grade === 'C' ? 'middling care' : grade === 'D' ? 'neglect showing' : 'they let it rot';
+    /* Plain words for the grade. The maths above is unchanged. */
+    var word = grade === 'A' ? 'well kept' : grade === 'B' ? 'mostly well kept' : grade === 'C' ? 'mixed record' : grade === 'D' ? 'poor record' : 'bad record';
     var srcs = ['HPD', '311'];
     return { grade: grade, word: word, score: score, failures: failures.slice(0, 3), strengths: strengths.slice(0, 2), known: known, sources: srcs };
   }
@@ -1191,7 +1201,7 @@
   function poly(points) { return points.map(function (p) { return pt(p[0], p[1]); }).join(' '); }
 
   window.__VERAC = {
-    esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL, sharpPhoto: sharpPhoto, plainPhoto: plainPhoto,
+    esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL, sharpPhoto: sharpPhoto, plainPhoto: plainPhoto, openViolationNote: openViolationNote,
     BRACKETS: BRACKETS, bracketOf: bracketOf, AREAS: AREAS, areaOf: areaOf,
     LINE_COLORS: LINE_COLORS, STATIONS: STATIONS, ISLAND_STATIONS: ISLAND_STATIONS, JERSEY_STATIONS: JERSEY_STATIONS,
     STATION_REACH: { fallbackMeters: FALLBACK_REACH_METERS, pathPreferredMeters: PATH_PREFERRED_METERS, sameComplexMeters: SAME_COMPLEX_METERS },
