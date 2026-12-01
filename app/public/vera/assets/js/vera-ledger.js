@@ -304,7 +304,8 @@
   }
 
   function setTab(t) {
-    inspTab = t;
+    /* Four tabs. The three that were folded in still open the right place from an old link. */
+    inspTab = ({ owner: 'records', score: 'overview', verify: 'visit' })[t] || t;
     var sheet = $('[data-tab-sheet]');
     var focusCameFromSheet = !!(sheet && sheet.contains(document.activeElement));
     if (sheet) sheet.hidden = true;
@@ -365,7 +366,9 @@
     var body = $('[data-insp-body]');
     var html = '';
 
-    if (inspTab === 'overview') {
+    var TAB_PARTS = { overview: ['score'], records: ['owner'], visit: ['verify'] };
+    function showTab(name) { return inspTab === name || (TAB_PARTS[inspTab] || []).indexOf(name) >= 0; }
+    if (showTab('overview')) {
       var shot = app.photoLayer(l);
       html += '<div class="insp-port"><span class="insp-port__frame insp-port__frame--gal">' + app.gallery(l) + '</span>' +
         '<span class="insp-port__cap" data-photo-note>' + (shot
@@ -438,7 +441,8 @@
             ? 'Asking ' + money(vals[0]) + ' since ' + esc(ph[0][0]) + ' — no moves while VERA has watched.'
             : 'From ' + money(vals[0]) + ' (' + esc(ph[0][0]) + ') to ' + money(vals[vals.length - 1]) + ' — ' + (move > 0 ? 'up ' : 'down ') + money(Math.abs(move)) + ' across ' + ph.length + ' recorded asks.') + '</p></div>';
       }
-    } else if (inspTab === 'money') {
+    }
+    if (showTab('money')) {
       var m = C.moveInMath(l);
       /* The money follows the listing's own state. A New Jersey home is never
          shown New York's caps, the FARE Act, or New York's three protections. */
@@ -508,7 +512,8 @@
       html += '<div class="insp-sec" data-law-sources><h3>Read the law itself · ' + stateName + '</h3>' +
         '<p class="insp-fine">The public sources behind the numbers on this tab. A starting point, not legal advice for a specific lease.</p>' +
         '<div class="vtools">' + toolLinks(C.lawSourcesFor(l)) + '</div></div>';
-    } else if (inspTab === 'visit') {
+    }
+    if (showTab('visit')) {
       var cs = app.caseOf(l.listing_uid);
       /* The walk-through for this listing's own state. The rooms are the
          same; the paperwork is New York's or New Jersey's. */
@@ -541,7 +546,8 @@
             }).join('');
           }).join('') + '</div>';
       }
-    } else if (inspTab === 'records') {
+    }
+    if (showTab('records')) {
       var stw = C.stewardOf(l);
       var gradeRead = C.gradeRead(stw);
       var recJersey = C.isJersey(l);
@@ -622,7 +628,8 @@
         if (l.rent_stabilized_notes) html += '<div class="insp-sec"><h3>Stabilization notes</h3><p>' + esc(l.rent_stabilized_notes) + '</p></div>';
       }
       if (l.public_record_notes) html += '<div class="insp-sec"><h3>Record notes</h3><p>' + esc(l.public_record_notes) + '</p></div>';
-    } else if (inspTab === 'owner') {
+    }
+    if (showTab('owner')) {
       /* the chain of proof — deed → registration → licence → portfolio */
       html += '<div class="insp-sec"><h3>The read</h3><p><span class="tag ' + o.cls + '">' + o.label + '</span></p>' +
         (l.owner_read ? '<p>' + esc(l.owner_read) + '</p>' : '') +
@@ -680,7 +687,8 @@
           (portfolioURL ? '<a href="' + esc(portfolioURL) + '" target="_blank" rel="noopener noreferrer">JustFix\'s Who Owns What</a>' : 'JustFix\'s Who Owns What') + '. ' +
           'Every figure is a public record, not an opinion — and a large portfolio is not itself a fault.</p></div>';
       }
-    } else if (inspTab === 'score') {
+    }
+    if (showTab('score')) {
       var comp = l.component_scores || {};
       var keys = Object.keys(comp);
       if (keys.length) {
@@ -695,10 +703,10 @@
       if (fnotes.length) html += '<div class="insp-sec"><h3>Forensic deductions</h3><ul class="bad">' + fnotes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
       html += '<dl class="kv">' +
         kvRow('Overall', l.overall_score != null ? num(l.overall_score, 1) : null) +
-        kvRow('Recommendation', esc(l.recommendation)) +
         kvRow('Authenticity', C.authenticity(l) != null ? num(C.authenticity(l)) + ' / 100 (' + esc(l.listing_confidence_band || '—') + ')' : null) +
-        kvRow('State bucket', esc(String(l.state_bucket || '').replace(/_/g, ' '))) + '</dl>';
-    } else if (inspTab === 'verify') {
+        '</dl>';
+    }
+    if (showTab('verify')) {
       /* What the post asks for that New York law forbids. This is not a
          guess about intent — it is the listing's own words against the
          statute, so it leads, and it quotes itself. */

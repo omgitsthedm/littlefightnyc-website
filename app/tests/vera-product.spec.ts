@@ -1862,7 +1862,7 @@ test(
 
     const inspector = page.locator("[data-inspector]");
     await expect(inspector).toBeVisible();
-    await inspector.getByRole("tab", { name: "Verify" }).click();
+    await inspector.getByRole("tab", { name: "Visit" }).click();
     const form = inspector.locator("[data-address-check]");
     await expect(form).toBeVisible();
     await form.locator('input[name="vera-address"]').fill("120 Broadway, Manhattan");

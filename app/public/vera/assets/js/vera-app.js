@@ -1294,14 +1294,15 @@
         '</h1>' +
         '<p class="drophead__lede">' +
           (drop.length
-            ? 'We checked <b>' + POOL.length + '</b> listings. ' + (clearedCount === 1 ? 'This one costs' : 'These ' + clearedCount + ' cost') + ' ' + money(C.FIT.maxRent) + ' or less, look' + (clearedCount === 1 ? 's' : '') + ' real, and sit' + (clearedCount === 1 ? 's' : '') + ' in ' + (clearedCount === 1 ? 'a building' : 'buildings') + ' with a clean city record.' +
+            ? 'We checked <b>' + POOL.length + '</b> listing' + (POOL.length === 1 ? '' : 's') + ' across the five boroughs and nine New Jersey towns. ' + (clearedCount === 1 ? 'This one costs' : 'These ' + clearedCount + ' cost') + ' ' + money(C.FIT.maxRent) + ' or less, look' + (clearedCount === 1 ? 's' : '') + ' real, and sit' + (clearedCount === 1 ? 's' : '') + ' in ' + (clearedCount === 1 ? 'a building' : 'buildings') + ' with a clean city record.' +
               (carefulAll ? ' Go carefully on <b>' + carefulAll + '</b> of ' + clearedCount + '; each card names what to check first.' : '') +
               (beyondDrop ? ' The <b>' + drop.length + '</b> strongest are below; <a href="#/browse" data-view-jump="cleared">the other ' + beyondDrop + ' are here ' + C.icon('external') + '</a>' : '')
             : 'Out of ' + POOL.length + ' checked, none passed. The next check tries again.') +
         '</p>' +
       '</header>' +
       /* Photo first: the apartments themselves come before any counts or tools. */
-      (drop.length ? '<div class="dropgrid">' + drop.map(dropCard).join('') + '</div>' +
+      (drop.length ? '<div class="dropgrid">' + drop.slice(0, 4).map(dropCard).join('') + '</div>' +
+          (drop.length > 4 ? '<details class="dropmore"><summary>Show ' + (drop.length - 4) + ' more that passed</summary><div class="dropgrid">' + drop.slice(4).map(function (l, i) { return dropCard(l, i + 4); }).join('') + '</div></details>' : '') +
           '<p class="dropgrid__rank">' + C.icon('grade') + '<span>Ranked by VERA score plus the building’s city record, so a well-kept building can outrank a slightly higher score.</span></p>'
         : '<div class="dropempty">' +
             '<svg width="86" height="86" viewBox="0 0 24 24" aria-hidden="true" class="dropempty__mark"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".35"/><path d="M12 12 L12 2.75 A9.25 9.25 0 0 1 20.01 7.38 Z" fill="#4cc38a" opacity=".75"/></svg>' +
