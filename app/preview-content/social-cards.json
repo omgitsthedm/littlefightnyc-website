@@ -7788,9 +7788,9 @@
       "sha256": "5584e782f463f26b9516d5a45490714c4a31a0ddd525299f35a5f378f716d9f7"
     },
     "vera/index.html": {
-      "baselineSha256": "4af2e0df21166ed5465fb76abac351ebc8509adf624951afced3134230d741a1",
-      "bodySha256": "5cdead7578e3e414f59de9898ee03ffce1e3a59cdf0f0bedeadcce1438cb9c40",
-      "sha256": "4af2e0df21166ed5465fb76abac351ebc8509adf624951afced3134230d741a1"
+      "baselineSha256": "70bb5a0aebac374ae51d29b9fbc445180852b0c9a6d1abe27aa61ea945c48e72",
+      "bodySha256": "cf42def6b624bd7898fcfdb1d8bbeef895dc0acf7cc572f44b51374b0483329f",
+      "sha256": "70bb5a0aebac374ae51d29b9fbc445180852b0c9a6d1abe27aa61ea945c48e72"
     },
     "vera/privacy/index.html": {
       "baselineSha256": "29f0bd10908ce70543016597caa688123e249716002ff6bd4726dbe462613278",

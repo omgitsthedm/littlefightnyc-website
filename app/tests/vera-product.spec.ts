@@ -579,7 +579,7 @@ test(
       ).toBeLessThanOrEqual(mainBox!.y + 1);
       const trustLine = page.locator("[data-browse-trust]:visible").first();
       await expect(trustLine).toBeVisible();
-      await expect(trustLine).toContainText(/clears the bar|needs verification|scam signals/i);
+      await expect(trustLine).toContainText(/passed our checks|did not pass|needs verification|scam signals/i);
     }
     expect(
       resultBox!.y,
@@ -657,7 +657,7 @@ test(
     await expect(openButtons).toHaveCount(50);
     await expect(rows.first()).not.toHaveAttribute("tabindex", /.+/);
     await expect(rows.first()).not.toHaveAttribute("data-open", /.+/);
-    await expect(openButtons.first()).toHaveAccessibleName(/open ledger for/i);
+    await expect(openButtons.first()).toHaveAccessibleName(/open report for/i);
     await expect(table).toHaveAttribute("aria-rowcount", String(total + 1));
     await expect(page.locator("[data-browse-progress]")).toHaveText(
       "50 of 125 matching listings loaded.",
@@ -860,7 +860,7 @@ test(
 
     await page.getByRole("link", { name: /^today$/i }).click();
     await expect(page.locator('.page[data-page="today"]')).toBeVisible();
-    await page.getByRole("link", { name: /^atlas$/i }).click();
+    await page.getByRole("link", { name: /^map$/i }).click();
 
     const remountedMap = page.locator("[data-veramap]");
     await expectOpenAtlasContract(page, remountedMap);
@@ -1212,7 +1212,7 @@ test(
     await openVera(page, "today");
     const mapButton = page.locator(".dropcard__map").first();
     await mapButton.scrollIntoViewIfNeeded();
-    await expect(mapButton).toHaveAttribute("aria-label", /^View in Atlas: .+ street map$/i);
+    await expect(mapButton).toHaveAttribute("aria-label", /^View on map: .+ street map$/i);
     const snapshot = mapButton.locator("[data-snap]");
     await expect(snapshot).toHaveAttribute("data-snap-state", "ready", { timeout: 20_000 });
     await expect(snapshot.locator("img.snap__img")).toBeVisible();
@@ -1240,10 +1240,10 @@ test(
     await page.goto("/vera/#/today", { waitUntil: "domcontentloaded" });
     await waitForVera(page);
 
-    const open = page.getByRole("button", { name: /tour the drop/i });
+    const open = page.getByRole("button", { name: /go through today.s picks/i });
     await expect(open).toBeVisible();
     await open.click();
-    const deck = page.getByRole("dialog", { name: /tour the drop/i });
+    const deck = page.getByRole("dialog", { name: /go through today.s picks/i });
     await expect(deck).toBeVisible();
     await expect(deck.getByRole("button", { name: /^save$/i })).toBeFocused();
     await expect(deck.locator("[data-tour-count]")).toHaveText(/^1 of 2$/);
@@ -1697,7 +1697,7 @@ test(
           "aria-expanded",
           /.+/,
         );
-        await expect(row.getByRole("button", { name: /open ledger for/i })).toHaveCount(1);
+        await expect(row.getByRole("button", { name: /open report for/i })).toHaveCount(1);
       }
       if (route === "archive") await expect(page.locator("#main")).toHaveAttribute("tabindex", "0");
       if (route === "system") {
@@ -1923,7 +1923,7 @@ test(
 
     const atlasLink = page
       .getByRole("navigation", { name: /sections/i })
-      .getByRole("link", { name: /^atlas$/i });
+      .getByRole("link", { name: /^map$/i });
     await atlasLink.click();
     await expect(page.locator('.page[data-page="atlas"]')).toBeVisible();
 

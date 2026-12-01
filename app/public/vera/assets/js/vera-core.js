@@ -481,14 +481,14 @@
   function whyPassed(l) {
     if (isScam(l)) return 'low-confidence';
     var rec = String(l.recommendation || '').toLowerCase();
-    if (rec === 'skip') return 'skipped by the engine';
-    if (rec === 'manual review') return 'needs a human read';
+    if (rec === 'skip') return 'ruled out';
+    if (rec === 'manual review') return 'needs a closer look';
     if ((+l.rent || 0) > FIT.maxRent) return 'over budget';
     if (!(+l.rent)) return 'no honest price';
     if (!isJersey(l) && (!hasMatchedRecord(l) || l.hpd_risk_score == null || l.dob_risk_score == null)) return 'unverified';
     if ((+l.hpd_risk_score || 0) >= FIT.maxHpd || (+l.dob_risk_score || 0) >= FIT.maxDob) return 'building record';
     if ((authenticity(l) || 0) < FIT.minConfidence) return 'unverified';
-    if ((+l.overall_score || 0) < FIT.minScore) return 'below the bar';
+    if ((+l.overall_score || 0) < FIT.minScore) return 'scored too low';
     return 'edge case';
   }
 

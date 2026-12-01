@@ -240,7 +240,12 @@
       if (remaining.length < 2 && host) {
         $$('.gal__btn,.gal__dots,[data-gal-status]', host).forEach(function (control) { control.remove(); });
       }
-      if (!remaining.length) galleryRoot.remove();
+      if (!remaining.length) {
+        /* Every photo failed, so the drawn building is what is on screen. Say so. */
+        var note = host && host.parentNode && host.parentNode.querySelector('[data-photo-note]');
+        if (note) note.textContent = 'The listing photos could not be loaded, so VERA drew the building from the record.';
+        galleryRoot.remove();
+      }
       return;
     }
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-lb-img') && lbIsOpen()) {
@@ -350,9 +355,9 @@
     if (!saved) return '';
     var links = [];
     var lotUrl = zolaUrl(saved.bbl);
-    if (lotUrl) links.push('<a href="' + lotUrl + '" target="_blank" rel="noopener noreferrer">Open the official ZoLa lot ↗</a>');
+    if (lotUrl) links.push('<a href="' + lotUrl + '" target="_blank" rel="noopener noreferrer">Open the official ZoLa lot ' + C.icon('external') + '</a>');
     var dobUrl = saved.bin ? trustedURL('https://a810-bisweb.nyc.gov/bisweb/PropertyProfileOverviewServlet?bin=' + encodeURIComponent(String(saved.bin)), 'citation') : null;
-    if (dobUrl) links.push('<a href="' + esc(dobUrl) + '" target="_blank" rel="noopener noreferrer">Open the DOB building record ↗</a>');
+    if (dobUrl) links.push('<a href="' + esc(dobUrl) + '" target="_blank" rel="noopener noreferrer">Open the DOB building record ' + C.icon('external') + '</a>');
     return '<div class="address-proof" data-address-proof tabindex="-1">' +
       '<p class="address-proof__eyebrow">Resolved from the address you supplied</p>' +
       '<h4>' + esc(saved.label) + '</h4>' +
@@ -488,7 +493,7 @@
           : 'This publication is ' + Math.floor(ageHours / 24) + ' day' + (Math.floor(ageHours / 24) === 1 ? '' : 's') + ' old. Listings and availability may have changed. Check the original source before taking the next step.';
       }
     }
-    $('[data-snapshot-line]').textContent = 'Data ' + timeago(D && D.generated_at) + ' · ' + POOL.length + ' net' +
+    $('[data-snapshot-line]').textContent = 'Data ' + timeago(D && D.generated_at) + ' · ' + POOL.length + ' listings' +
       (servedFromCache ? ' · offline copy ' + timeago(servedFromCache) : '');
     var pulse = $('[data-pulse]');
     if (pulse) {
@@ -516,8 +521,8 @@
     var atEnd = deck.scrollLeft >= deck.scrollWidth - deck.clientWidth - 8;
     cue.setAttribute('data-filter-scroll', atEnd ? 'start' : 'end');
     cue.innerHTML = atEnd
-      ? 'Earlier filters <span aria-hidden="true">←</span>'
-      : 'More filters <span aria-hidden="true">→</span>';
+      ? 'Earlier filters ' + C.icon('arrow', 'ico--flip') + ''
+      : 'More filters ' + C.icon('arrow') + '';
   }
 
   var filterSheetOrigin = null;
@@ -704,7 +709,7 @@
 
   function gallery(l) {
     var sourceCount = (l.image_urls || []).length;
-    var urls = (l.image_urls || []).map(function (u) { return trustedURL(u, 'image'); }).filter(Boolean).slice(0, 6);
+    var urls = (l.image_urls || []).map(function (u) { return trustedURL(u, 'image'); }).filter(Boolean).slice(0, 12);
     if (!urls.length) return C.portrait(l, 640, 340, sweepHour());
     var where = addressOf(l) || C.charName(l);
     var multi = urls.length > 1;
@@ -712,8 +717,8 @@
       '<span class="gal" data-gal data-gal-count="' + urls.length + '" data-gal-source-count="' + sourceCount + '" data-gal-where="' + esc(where) + '" role="region" tabindex="0" aria-label="Photo gallery for ' + esc(where) + ', showing ' + urls.length + (sourceCount > urls.length ? ' of ' + sourceCount : '') + ' photo' + (urls.length === 1 ? '' : 's') + '. Use the left and right arrow keys or the previous and next buttons to move; open a photo to view it full screen.">' + urls.map(function (u, i) {
         return '<button type="button" class="gal__slide" data-gal-shot="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + urls.length + ' for ' + esc(where) + ' full screen"><img class="gal__shot" src="' + esc(C.sharpPhoto(u)) + '" width="960" height="720" loading="' + (i > 1 ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer" alt=""></button>';
       }).join('') + '</span>' +
-      (multi ? '<button type="button" class="gal__btn gal__btn--prev" data-gal-step="-1" aria-label="Previous photo">‹</button>' +
-        '<button type="button" class="gal__btn gal__btn--next" data-gal-step="1" aria-label="Next photo">›</button>' +
+      (multi ? '<button type="button" class="gal__btn gal__btn--prev" data-gal-step="-1" aria-label="Previous photo">' + C.icon('arrow', 'ico--flip') + '</button>' +
+        '<button type="button" class="gal__btn gal__btn--next" data-gal-step="1" aria-label="Next photo">' + C.icon('arrow') + '</button>' +
         '<span class="gal__dots" aria-hidden="true">' + urls.map(function (u, i) {
           return '<span class="gal__dot' + (i === 0 ? ' is-on' : '') + '"></span>';
         }).join('') + '</span><span class="gal__n" data-gal-status role="status" aria-live="polite">Photo 1 of ' + urls.length + (sourceCount > urls.length ? ' · showing ' + urls.length + ' of ' + sourceCount : '') + ' · use arrow keys</span>' : '');
@@ -945,7 +950,7 @@
     var pm = priceMove(l);
     if (!pm) return '';
     return '<span class="tag ' + (pm.down ? 'tag--green' : 'tag--amber') + '">' +
-      (pm.down ? '▼' : '▲') + ' ' + money(pm.amt) + ' on VERA\'s watch</span>';
+      C.icon(pm.down ? 'down' : 'up') + ' ' + money(pm.amt) + ' on VERA\'s watch</span>';
   }
 
   /* ---------- personal qualification: the 40× bar, yours ---------- */
@@ -1006,7 +1011,7 @@
     if (picks.length < 3 && cheap) picks.push({ icon: 'cash', label: 'Lowest move-in', value: '≈ ' + money(cheap.m.total), sub: 'everything due to move in', p: cheap });
     if (drop.length < 2 || !picks.length) return '';
     return '<section class="standouts" aria-labelledby="vera-standouts">' +
-      '<h2 class="standouts__title" id="vera-standouts">' + C.icon('new') + 'Standouts in this drop</h2>' +
+      '<h2 class="standouts__title" id="vera-standouts">' + C.icon('new') + 'Best of today’s picks</h2>' +
       '<div class="standouts__grid">' + picks.slice(0, 3).map(function (k) {
         var name = addressOf(k.p.l) || C.charName(k.p.l);
         return '<button type="button" class="standout" data-standout="' + esc(k.p.l.listing_uid) + '">' +
@@ -1123,7 +1128,7 @@
         '<div class="dropcard__body">' +
           '<div class="dropcard__main">' +
             '<div class="dropcard__verdict">' + (careful
-              ? '<span class="verdict verdict--care">' + C.icon('warning') + 'Passed the gates · go carefully</span>'
+              ? '<span class="verdict verdict--care">' + C.icon('warning') + 'Passed our checks · go carefully</span>'
               : '<span class="verdict verdict--go">' + C.icon('check') + 'Cleared every check</span>') +
               (l.overall_score != null ? '<span class="dropcard__score"><small aria-hidden="true">VERA score</small>' + scoreRing(l.overall_score) + '</span>' : '') + '</div>' +
             '<p class="dropcard__rent">' + money(l.rent) + '<small>/mo</small></p>' +
@@ -1157,10 +1162,10 @@
             '<div class="dropcard__actions">' +
               saveButton(l.listing_uid, saved) +
               '<button type="button" class="dropcard__share" data-share="' + esc(l.listing_uid) + '" aria-label="Share ' + esc(name) + '">' + C.icon('share') + '</button>' +
-              '<button type="button" class="dropcard__open" data-open="' + esc(l.listing_uid) + '" aria-label="Open full ledger: ' + esc(name) + '">' + C.icon('ledger') + '<span>Open full ledger</span>' + C.icon('arrow', 'ico--end') + '</button>' +
+              '<button type="button" class="dropcard__open" data-open="' + esc(l.listing_uid) + '" aria-label="Open full report: ' + esc(name) + '">' + C.icon('ledger') + '<span>Open full report</span>' + C.icon('arrow', 'ico--end') + '</button>' +
             '</div>' +
           '</div>' +
-          (mini ? '<button type="button" class="dropcard__map" data-atlas-focus="' + esc(l.listing_uid) + '" aria-label="View in Atlas: ' + esc(name) + ' street map">' + mini + '<span class="dropcard__mapaction">' + C.icon('atlas') + 'View in Atlas</span></button>' : '') +
+          (mini ? '<button type="button" class="dropcard__map" data-atlas-focus="' + esc(l.listing_uid) + '" aria-label="View on map: ' + esc(name) + ' street map">' + mini + '<span class="dropcard__mapaction">' + C.icon('atlas') + 'View on map</span></button>' : '') +
         '</div>' +
       '</div></article>';
   }
@@ -1174,7 +1179,7 @@
   function answerRows(drop) {
     if (!drop.length) return '';
     var shown = drop.slice(0, 5);
-    return '<ol class="answers" aria-label="The drop at a glance">' + shown.map(function (l, i) {
+    return '<ol class="answers" aria-label="Today’s picks at a glance">' + shown.map(function (l, i) {
       var t = C.nearestStation(l);
       var m = C.moveInMath(l);
       var stew = C.stewardOf(l);
@@ -1278,56 +1283,59 @@
     var passedCount = POOL.length - clearedCount;
 
     page.innerHTML =
-      (usedFallbackPool ? '<p class="notice">The full listing feed is unavailable. This drop shows a limited selection from the available listings.</p>' : '') +
+      (usedFallbackPool ? '<p class="notice">The full listing feed is unavailable. This page shows only some of the listings.</p>' : '') +
       '<header class="drophead">' +
-        '<p class="drophead__kicker">' + C.icon('today') + '<span>Swept ' + esc(pubLine) + ' · ' + timeago(D && D.generated_at) + '</span></p>' +
-        '<p class="drophead__greet">' + greeting() + (drop.length ? ' Here is what VERA found for you.' : ' Here is where the net stands.') + '</p>' +
+        '<p class="drophead__kicker">' + C.icon('today') + '<span>Checked ' + esc(pubLine) + ' · ' + timeago(D && D.generated_at) + '</span></p>' +
+        '<p class="drophead__greet">' + greeting() + (drop.length ? ' Here is what VERA found for you.' : ' Here is today’s update.') + '</p>' +
         '<h1 class="drophead__title">' +
           (drop.length
-            ? '<b class="drophead__count' + (RM ? '' : ' is-lockin') + '">' + clearedCount + '</b> apartment' + (clearedCount === 1 ? '' : 's') + ' passed every gate.'
-            : 'Nothing passed every gate today.') +
+            ? '<b class="drophead__count' + (RM ? '' : ' is-lockin') + '">' + clearedCount + '</b> apartment' + (clearedCount === 1 ? '' : 's') + ' passed our checks.'
+            : 'Nothing passed our checks today.') +
         '</h1>' +
-        answerRows(drop) +
-        tourEntry(drop) +
         '<p class="drophead__lede">' +
           (drop.length
-            ? 'Out of <b>' + POOL.length + '</b> listings swept across the five boroughs and nine New Jersey towns facing Manhattan. Each one here asks ' + money(C.FIT.maxRent) + ' or less, scored ' + C.FIT.minScore + ' or better, reads as a real listing, and sits in a building without a heavy HPD or DOB record.' +
-              (carefulAll ? ' The engine still says go carefully on <b>' + carefulAll + '</b> of ' + clearedCount + '; each card names what to check first.' : '') +
-              (beyondDrop ? ' The <b>' + drop.length + '</b> strongest are below; <a href="#/browse" data-view-jump="cleared">the other ' + beyondDrop + ' are here ↗</a>' : '')
-            : 'Out of ' + POOL.length + ' swept, none passed every gate. The net stays out and the next sweep tries again.') +
+            ? 'We checked <b>' + POOL.length + '</b> listings. ' + (clearedCount === 1 ? 'This one costs' : 'These ' + clearedCount + ' cost') + ' ' + money(C.FIT.maxRent) + ' or less, look' + (clearedCount === 1 ? 's' : '') + ' real, and sit' + (clearedCount === 1 ? 's' : '') + ' in ' + (clearedCount === 1 ? 'a building' : 'buildings') + ' with a clean city record.' +
+              (carefulAll ? ' Go carefully on <b>' + carefulAll + '</b> of ' + clearedCount + '; each card names what to check first.' : '') +
+              (beyondDrop ? ' The <b>' + drop.length + '</b> strongest are below; <a href="#/browse" data-view-jump="cleared">the other ' + beyondDrop + ' are here ' + C.icon('external') + '</a>' : '')
+            : 'Out of ' + POOL.length + ' checked, none passed. The next check tries again.') +
         '</p>' +
+      '</header>' +
+      /* Photo first: the apartments themselves come before any counts or tools. */
+      (drop.length ? '<div class="dropgrid">' + drop.map(dropCard).join('') + '</div>' +
+          '<p class="dropgrid__rank">' + C.icon('grade') + '<span>Ranked by VERA score plus the building’s city record, so a well-kept building can outrank a slightly higher score.</span></p>'
+        : '<div class="dropempty">' +
+            '<svg width="86" height="86" viewBox="0 0 24 24" aria-hidden="true" class="dropempty__mark"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".35"/><path d="M12 12 L12 2.75 A9.25 9.25 0 0 1 20.01 7.38 Z" fill="#4cc38a" opacity=".75"/></svg>' +
+            '<h2>Nothing passed today</h2>' +
+            '<p>VERA does not lower its checks on a slow day. Here is where today’s listings dropped out. Every number is a count.</p>' +
+            funnel() +
+            '<p class="dropempty__close"><a href="#/market">See what the market is doing ' + C.icon('external') + '</a></p>' +
+          '</div>') +
+      '<section class="dropafter">' +
+        tourEntry(drop) +
+        answerRows(drop) +
         '<dl class="dropstats">' +
-          '<div><dt>Swept</dt><dd data-tally="' + POOL.length + '">' + POOL.length + '</dd></div>' +
-          '<div class="is-go"><dt>Cleared</dt><dd data-tally="' + clearedCount + '">' + clearedCount + '</dd></div>' +
-          '<div><dt>Second look</dt><dd data-tally="' + nearMiss.length + '" data-tally-delay="250">' + nearMiss.length + '</dd></div>' +
-          '<div><dt>Sweep starts</dt><dd><span class="mono" data-countdown>—</span></dd></div>' +
+          '<div><dt>Checked</dt><dd data-tally="' + POOL.length + '">' + POOL.length + '</dd></div>' +
+          '<div class="is-go"><dt>Passed</dt><dd data-tally="' + clearedCount + '">' + clearedCount + '</dd></div>' +
+          '<div><dt>Closer look</dt><dd data-tally="' + nearMiss.length + '" data-tally-delay="250">' + nearMiss.length + '</dd></div>' +
+          '<div><dt>Next check</dt><dd><span class="mono" data-countdown>—</span></dd></div>' +
         '</dl>' +
         landingNote() +
-        (sinceLastVisit ? '<p class="drophead__since">' + sinceLastVisit + ' new in the net since your last visit</p>' : '') +
+        (sinceLastVisit ? '<p class="drophead__since">' + sinceLastVisit + ' new since your last visit</p>' : '') +
         '<details class="anchorfold"' + (anchors.length || profile.income ? ' open' : '') + '>' +
           '<summary>' + C.icon('commute') + '<span>Personalize: commute and income</span>' +
             '<em>' + (anchors.length || profile.income ? 'on · stays in this browser' : 'off') + '</em>' + C.icon('caret', 'ico--end') + '</summary>' +
           anchorPanel() +
         '</details>' +
-      '</header>' +
+      '</section>' +
       standouts(drop) +
-      (drop.length ? '<p class="dropgrid__rank">' + C.icon('grade') + '<span>Ranked by VERA score plus the building’s city record, so a well-kept building can outrank a slightly higher score.</span></p>' +
-          '<div class="dropgrid">' + drop.map(dropCard).join('') + '</div>'
-        : '<div class="dropempty">' +
-            '<svg width="86" height="86" viewBox="0 0 24 24" aria-hidden="true" class="dropempty__mark"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".35"/><path d="M12 12 L12 2.75 A9.25 9.25 0 0 1 20.01 7.38 Z" fill="#4cc38a" opacity=".75"/></svg>' +
-            '<h2>Nothing cleared the bar today</h2>' +
-            '<p>VERA does not pad the feed. Rather than eight compromises, here is exactly where this sweep narrowed — every number below is a count, not an estimate.</p>' +
-            funnel() +
-            '<p class="dropempty__close">The bar does not move on a slow day. <a href="#/market">See what the market is doing ↗</a></p>' +
-          '</div>') +
-      '<p class="drophead__trust">We passed on ' + passedCount + ': ' + esc(reasonBits || 'nothing else in the net') + '. <a href="#/browse">Every listing is still inspectable ↗</a></p>' +
+      '<p class="drophead__trust">We skipped ' + passedCount + ': ' + esc(reasonBits || 'nothing else') + '. <a href="#/browse">Every listing is still inspectable ' + C.icon('external') + '</a></p>' +
       recordsWarning() +
       memorialLine() +
       (bubble.length ?
-        '<section class="bubble"><h2 class="bubble__title">Second look</h2>' +
-        '<p class="bubble__hint">The ' + nearMiss.length + ' listings the engine rated “pursue cautiously” or “needs a human read” that missed at least one gate; the ' + bubble.length + ' highest-scored are here. Worth a look with your eyes open, not your deposit.' +
+        '<section class="bubble"><h2 class="bubble__title">Worth a closer look</h2>' +
+        '<p class="bubble__hint">The ' + nearMiss.length + ' listings came close but missed at least one check. The ' + bubble.length + ' with the highest scores are here. Look closely before you pay anything.' +
           (whisker > bubble.length
-            ? ' <b>' + whisker + '</b> of them came within a point of clearing; the ' + bubble.length + ' strongest are here.'
+            ? ' <b>' + whisker + '</b> of them missed by less than one point; the ' + bubble.length + ' strongest are here.'
             : '') +
         '</p>' +
         '<div class="bubblegrid">' + bubble.map(function (l) {
@@ -1340,8 +1348,8 @@
             '<span class="tag ' + o.cls + '">' + o.label + '</span></span></button>';
         }).join('') + '</div></section>' : '') +
       '<section class="wire"><div class="wire__card">' +
-        '<h2>The next drop</h2>' +
-        '<p>VERA refreshes this page after every completed sweep. A listing appears here only after it clears the same published gates you can inspect in its ledger.</p>' +
+        '<h2>The next update</h2>' +
+        '<p>VERA updates this page once a day. A listing appears here only after it passes the same checks you can see in its full report.</p>' +
         '<p class="wire__fine">No automated landlord contact, no manufactured urgency, and no alert claim the system cannot prove.</p>' +
       '</div></section>';
 
@@ -1456,7 +1464,7 @@
         return '<div class="hist__col"><div class="hist__bar" style="height:' + Math.max(3, (x.n / mxN) * 100) + '%"></div><span class="hist__label">' + (x.lo / 1000).toFixed(1).replace('.0', '') + 'k</span></div>';
       }).join('') + '</div>';
     } else {
-      histHTML = '<p class="lane__empty">No listings under this lens — widen a tier.</p>';
+      histHTML = '<p class="lane__empty">No listings match these filters.</p>';
     }
 
     var hoodCounts = {};
@@ -1518,7 +1526,7 @@
       '</button>';
     }).join('');
 
-    /* The city vs the net — real StreetEasy aggregate series, published by
+    /* The city vs VERA’s listings — real StreetEasy aggregate series, published by
        the engine. Absent until the first post-upgrade publish; degrade to
        the static published-medians line in the lede. */
     var mc = D.market_context || null;
@@ -1544,7 +1552,7 @@
       }).filter(function (r) { return r.now; }).sort(function (a, b) { return a.now - b.now; });
       var oursMed = median(POOL.map(function (l) { return +l.rent; }).filter(Boolean));
       mcHTML =
-        '<div class="panel mctx"><div class="panel__head"><h2 class="panel__title">The city vs the net — median ask, 36 months</h2>' +
+        '<div class="panel mctx"><div class="panel__head"><h2 class="panel__title">The city vs VERA’s listings — median ask, 36 months</h2>' +
         '<p class="panel__hint">' + esc((mcMonths[mcMonths.length - 1] || '')) + ' · StreetEasy official data</p></div>' +
         '<div class="mctx__lanes">' + lines +
           (oursMed ? '<div class="mctx__lane mctx__lane--ours"><span class="mctx__who"><i style="background:var(--ink)"></i>VERA\'s net <b>' + money(oursMed) + '</b></span><p class="mctx__note">what we hunt beneath the lines above</p></div>' : '') +
@@ -1560,19 +1568,19 @@
     page.innerHTML =
       '<header class="pagehead"><p class="kicker">Four-borough market</p>' +
       '<h1 class="pagehead__title">The market, whole</h1>' +
-      '<p class="pagehead__lede">Everything VERA is watching across the five boroughs and nine New Jersey towns under ' + money(C.FIT.maxRent) + ' — not just what cleared. The published market medians sit at ' + money(mk.manhattanMedian) + ' Manhattan / ' + money(mk.brooklynMedian) + ' Brooklyn (' + esc(mk.asOf) + '); this net hunts the floor beneath them.</p></header>' +
+      '<p class="pagehead__lede">Every listing VERA checked across the five boroughs and nine New Jersey towns under ' + money(C.FIT.maxRent) + ', not just the ones that passed. The published market medians sit at ' + money(mk.manhattanMedian) + ' Manhattan / ' + money(mk.brooklynMedian) + ' Brooklyn (' + esc(mk.asOf) + '); VERA looks below them.</p></header>' +
       '<div class="kpis">' +
-        kpi('In the net', cval(f.length) + '<small>/' + POOL.length + '</small>', 'under current lens', '', 'browse') +
+        kpi('All listings', cval(f.length) + '<small>/' + POOL.length + '</small>', 'with these filters', '', 'browse') +
         newTonightKPI(sm, dc, fresh) +
         kpi('Median ask', rents.length ? cmoney(ourMedian) : '—', 'vs ' + money(mk.cityMedianAsk) + ' citywide', '') +
         kpi('Price drops', cval(sm.price_drops || dc.price_drop || 0), (sm.price_hikes || dc.price_hike || 0) + ' hikes', (sm.price_drops || dc.price_drop) ? 'kpi--good' : '') +
         kpi('Private landlords', cval(privates.length), 'no broker, no corp', 'kpi--good', 'owner') +
-        kpi('Scam wall', cval(scams.length), 'kept out of the drop', scams.length ? 'kpi--bad' : '', 'scam') +
+        kpi('Looks like a scam', cval(scams.length), 'kept out of today’s picks', scams.length ? 'kpi--bad' : '', 'scam') +
       '</div>' +
       mcHTML +
       '<div class="brackets">' + brTiles + '</div>' +
       '<div class="grid grid--2">' +
-        '<div class="panel chart"><div class="panel__head"><h2 class="panel__title">Sweep pulse — records discovered per run</h2><p class="panel__hint">' + trends.length + ' runs</p></div>' +
+        '<div class="panel chart"><div class="panel__head"><h2 class="panel__title">Listings found per daily check</h2><p class="panel__hint">' + trends.length + ' runs</p></div>' +
           (discovered.length ? sparkline(discovered, 560, 190, '#4cc38a', 'Records discovered per VERA run') : '<p class="lane__empty">Trend history arrives with the next publishes.</p>') +
           '<div class="strip srcstrip">' + (D.sources || []).slice(0, 12).map(function (s) {
             var cls = C.srcCls(s.status);
@@ -1589,7 +1597,7 @@
               '<span class="bar__track"><span class="bar__fill" style="width:' + (h.n / mxH) * 100 + '%"></span></span>' +
               '<span class="bar__val">' + h.n + ' · ' + (h.med ? money(h.med) : '—') + '</span></button>';
           }).join('') + '</div></div>' +
-        '<div class="panel"><div class="panel__head"><h2 class="panel__title">Last sweep</h2><p class="panel__hint">' + esc((D.daily_changes || {}).date || '') + '</p></div><div class="feed">' +
+        '<div class="panel"><div class="panel__head"><h2 class="panel__title">Last check</h2><p class="panel__hint">' + esc((D.daily_changes || {}).date || '') + '</p></div><div class="feed">' +
           (feed.length ? feed.map(function (x) {
             return '<div class="feed__row"><span class="feed__badge feed__badge--' + x.b + '">' + x.b.toUpperCase() + '</span><span class="feed__what">' + esc(x.t) + (x.hood ? ' · ' + esc(x.hood) : '') + '</span><span class="feed__num">' + x.n + '</span></div>';
           }).join('') : '<p class="lane__empty">A quiet night — nothing new, nothing lost.</p>') +
@@ -1611,10 +1619,10 @@
      ================================================================ */
 
   function browseTrustLine(l) {
-    /* "Clears the bar" is said only of a listing that did. Everything else that is
+    /* "Passed our checks" is said only of a listing that did. Everything else that is
        neither a scam nor waiting on verification says why it did not pass. */
     var fit = C.isFullFit(l);
-    var status = C.isScam(l) ? 'Scam signals' : C.needsVerify(l) ? 'Needs verification' : fit ? 'Clears the bar' : 'Did not pass: ' + C.whyPassed(l);
+    var status = C.isScam(l) ? 'Scam signals' : C.needsVerify(l) ? 'Needs verification' : fit ? 'Passed our checks' : 'Did not pass: ' + C.whyPassed(l);
     var cls = C.isScam(l) ? 'is-bad' : fit ? 'is-good' : '';
     var owner = C.ownerRead(l);
     var hpd = l.hpd_risk_score != null ? 'HPD ' + num(l.hpd_risk_score) : C.hasMatchedRecord(l) ? 'matched, no HPD score' : 'HPD not matched';
@@ -1631,14 +1639,15 @@
     } },
     { key: 'rent', label: 'Rent', render: function (l) {
       var pm = priceMove(l);
-      return money(l.rent) + (pm ? ' <span class="t-delta t-delta--' + (pm.down ? 'down' : 'up') + '">' + (pm.down ? '▼' : '▲') + ' ' + money(pm.amt) + '</span>' : '');
+      return money(l.rent) + (pm ? ' <span class="t-delta t-delta--' + (pm.down ? 'down' : 'up') + '">' + C.icon(pm.down ? 'down' : 'up') + ' ' + money(pm.amt) + '</span>' : '');
     } },
     { key: 'value_delta', label: 'Value', render: function (l) { return l.value_delta == null ? '<span class="t-dim">—</span>' : l.value_delta > 0 ? '<span class="t-under">' + l.value_delta + '% under</span>' : '<span class="t-over">' + (-l.value_delta) + '% over</span>'; } },
     { key: 'title', label: 'Listing', render: function (l) {
       var title = l.title || l.address_normalized || 'Listing';
       /* The name is built from the visible words, so speech and sight agree. */
       return '<button type="button" class="t-title" data-open="' + esc(l.listing_uid) + '">' +
-        '<span class="sr-only">Open ledger for </span><span class="t-title__name">' + esc(title) + '</span><span class="t-title__action" aria-hidden="true">Open ledger</span></button>' +
+        (photoOf(l) ? '<span class="t-thumb" aria-hidden="true"><img src="' + esc(photoOf(l)) + '" width="96" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""></span>' : '') +
+        '<span class="sr-only">Open report for </span><span class="t-title__name">' + esc(title) + '</span><span class="t-title__action" aria-hidden="true">Open report</span></button>' +
         browseTrustLine(l);
     } },
     { key: 'neighborhood', label: 'Hood', render: function (l) { return '<span class="t-dim">' + esc(l.neighborhood || '—') + '</span>'; } },
@@ -1654,8 +1663,8 @@
   ];
 
   var VIEW_PILLS = [
-    ['all', 'Everything'], ['cleared', 'Cleared every gate'], ['fresh', 'Fresh'], ['owner', 'Owner-direct'],
-    ['clean', 'Clean buildings'], ['verify', 'Needs verification'], ['scam', 'Scam wall'],
+    ['all', 'Everything'], ['cleared', 'Passed our checks'], ['fresh', 'Fresh'], ['owner', 'Owner-direct'],
+    ['clean', 'Clean buildings'], ['verify', 'Needs verification'], ['scam', 'Looks like a scam'],
   ];
 
   var BROWSE_BATCH = 50;
@@ -1690,7 +1699,7 @@
     page.innerHTML =
       '<section class="workspace workspace--browse" data-workspace="browse">' +
         '<header class="workspacehead">' +
-          '<div><p class="kicker">Signal desk</p><h1 class="workspacehead__title">Every listing in the four-borough net</h1>' +
+          '<div><p class="kicker">All listings</p><h1 class="workspacehead__title">Every listing VERA checked</h1>' +
           '<p class="workspacehead__lede">Search once, compare the evidence, keep the city record beside the listing.</p></div>' +
           '<dl class="workspace-metrics" aria-label="Current VERA publication">' +
             '<div><dt>Net</dt><dd>' + POOL.length + '</dd></div>' +
@@ -1706,7 +1715,7 @@
         '</div>' +
         '<div class="dtoolbar" role="search">' +
           '<label class="command-search"><span class="sr-only">Search listings</span>' +
-            '<input type="search" name="vera-search" autocomplete="off" enterkeyhint="search" placeholder="Search the four-borough net by listing, neighborhood, address, or source…" value="' + esc(state.q) + '" data-q aria-label="Search listings" aria-keyshortcuts="Meta+K Control+K">' +
+            '<input type="search" name="vera-search" autocomplete="off" enterkeyhint="search" placeholder="Search by listing, neighborhood, address, or source…" value="' + esc(state.q) + '" data-q aria-label="Search listings" aria-keyshortcuts="Meta+K Control+K">' +
             '<kbd aria-hidden="true">⌘K</kbd></label>' +
           '<span class="dtoolbar__count" data-browse-count aria-live="polite">' + f.length + ' matches · ' + renderedCount + ' loaded</span>' +
           '<span class="dtoolbar__density" aria-label="Result density">' +
@@ -1721,11 +1730,11 @@
           var on = state.sort.key === c.key;
           return '<th class="' + (on ? 'is-sort' : '') + '"' + (on ? ' aria-sort="' + (state.sort.dir < 0 ? 'descending' : 'ascending') + '"' : '') + '>' +
             '<button type="button" data-sort="' + c.key + '">' + c.label +
-              (on ? ' <span class="dir" aria-hidden="true">' + (state.sort.dir < 0 ? '▼' : '▲') + '</span>' : '') +
+              (on ? ' <span class="dir" aria-hidden="true">' + C.icon(state.sort.dir < 0 ? 'down' : 'up') + '</span>' : '') +
             '</button></th>';
         }).join('') +
       '</tr></thead><tbody data-browse-body>' +
-        (f.length ? browseRows(f.slice(0, renderedCount), openUid) : '<tr><td colspan="' + COLS.length + '" class="dt__empty">Nothing matches this lens. Widen a tier or clear a filter.</td></tr>') +
+        (f.length ? browseRows(f.slice(0, renderedCount), openUid) : '<tr><td colspan="' + COLS.length + '" class="dt__empty">Nothing matches these filters. Clear one to see more.</td></tr>') +
       '</tbody></table></div>' +
       '<div class="browse-more" data-browse-moreblock' + (renderedCount < f.length ? '' : ' hidden') + '><p data-browse-progress aria-live="polite" aria-atomic="true">' + browseLoadedText(renderedCount, f.length) + '</p>' +
         '<button type="button" data-browse-more>' + browseMoreText(renderedCount, f.length) + '</button></div>' +
@@ -1742,7 +1751,7 @@
       var table = $('[data-browse-table]', page);
       if (table) table.setAttribute('aria-rowcount', String(f.length + 1));
       var body = $('[data-browse-body]', page);
-      if (body) body.innerHTML = f.length ? browseRows(f.slice(0, renderedCount), openUid) : '<tr><td colspan="' + COLS.length + '" class="dt__empty">Nothing matches this lens. Widen a tier or clear a filter.</td></tr>';
+      if (body) body.innerHTML = f.length ? browseRows(f.slice(0, renderedCount), openUid) : '<tr><td colspan="' + COLS.length + '" class="dt__empty">Nothing matches these filters. Clear one to see more.</td></tr>';
       syncLoaded();
       syncPressed(page);
       renderFilters();
@@ -1911,12 +1920,12 @@
         var onMap = state.atlasMode === 'map';
         var action = onMap ? ' data-atlas-focus="' + esc(l.listing_uid) + '"' : ' data-open="' + esc(l.listing_uid) + '"';
         return '<button type="button" class="walkrow"' + action + '>' +
-          '<span class="sr-only">' + (onMap ? 'Show on the map: ' : 'Open ledger for ') + '</span>' +
+          '<span class="sr-only">' + (onMap ? 'Show on the map: ' : 'Open report for ') + '</span>' +
           '<span class="walkrow__min">' + (t ? '≈' + t.mins : '—') + '<small>min</small></span>' +
           '<span class="walkrow__body"><b>' + esc(title) + '</b>' +
           '<span>' + (t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'no station within reach') + '</span></span>' +
           '<span class="walkrow__rent">' + money(l.rent) + '</span></button>';
-      }).join('') + '</div>' : '<p class="lane__empty">Nothing with coordinates under this lens yet.</p>');
+      }).join('') + '</div>' : '<p class="lane__empty">Nothing to map with these filters yet.</p>');
   }
 
   function atlasListPane(listings) {
@@ -1980,13 +1989,13 @@
         '<section class="workspace workspace--atlas" data-workspace="atlas">' + atlasHeader(geo0.length, f0.length) +
         '<div class="maplay maplay--vector atlas-layout atlas-layout--' + state.atlasMode + '">' +
           '<div class="panel mapwrap atlas-map-pane"><div class="veramap" data-veramap role="region" aria-label="Interactive street and building map of listings. Use List view for a text alternative." aria-describedby="vera-atlas-map-note"></div>' +
-            '<p class="atlas-map-note" id="vera-atlas-map-note"><strong>Street + building context.</strong> Atlas covers the five boroughs and the nine New Jersey towns facing Manhattan. Listings outside that area are left off. Pins reflect feed coordinates; footprints are context, not a verified unit match. Some listings share one coordinate; List shows every record.</p>' +
+            '<p class="atlas-map-note" id="vera-atlas-map-note"><strong>Street + building context.</strong> The map covers the five boroughs and the nine New Jersey towns facing Manhattan. Listings outside that area are left off. Pins reflect feed coordinates; footprints are context, not a verified unit match. Some listings share one coordinate; List shows every record.</p>' +
             '<div class="mp-key">' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--point"></i>Listing coordinate</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--cluster">3</i>Listings grouped here; zoom in to separate</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>No scam signs</span>' +
               '<span class="mp-key__i"><i class="mp-swatch mp-swatch--warn"></i>Needs verification</span>' +
-              '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Scam wall</span>' +
+              '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Looks like a scam</span>' +
               '<span class="mp-key__i">tiles © OpenFreeMap · OpenMapTiles · OpenStreetMap contributors</span>' +
             '</div></div>' +
           atlasListPane(geo0) + '</div></section>';
@@ -2119,7 +2128,7 @@
           '<div class="mp-key">' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--good"></i>No scam signs</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--warn"></i>Needs verification</span>' +
-            '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Scam wall</span>' +
+            '<span class="mp-key__i"><i class="mp-swatch mp-swatch--bad"></i>Looks like a scam</span>' +
             '<span class="mp-key__i"><i class="mp-swatch mp-swatch--stn"></i>Station · tethered to nearest walk</span>' +
           '</div>' +
         '</div>' +
@@ -2131,7 +2140,7 @@
               '<span class="walkrow__body"><b>' + esc(l.title || l.address_normalized || 'Listing') + '</b>' +
               '<span>' + (t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'no station within reach') + '</span></span>' +
               '<span class="walkrow__rent">' + money(l.rent) + '</span></button>';
-          }).join('') + '</div>' : '<p class="lane__empty">Nothing with coordinates under this lens yet — widen a filter.</p>') +
+          }).join('') + '</div>' : '<p class="lane__empty">Nothing to map with these filters yet — widen a filter.</p>') +
         '</div>' +
       '</div>' + (embedded ? '' : '</section>');
     page.classList.add('is-entered');
@@ -2185,10 +2194,10 @@
     page.innerHTML =
       '<section class="workspace workspace--hunt" data-workspace="hunt">' +
         '<header class="workspacehead">' +
-          '<div><p class="kicker">Decision room</p><h1 class="workspacehead__title">My Hunt</h1>' +
-          '<p class="workspacehead__lede">Compare the shortlist, inspect the record, and move one decision forward.</p></div>' +
+          '<div><p class="kicker">Saved and compared</p><h1 class="workspacehead__title">My Hunt</h1>' +
+          '<p class="workspacehead__lede">Compare your picks, read the records, and decide.</p></div>' +
           '<div class="hunt-privacy"><b>' + (demoMode ? 'VERA\'s suggested shortlist' : liveUids.length + ' saved locally') + '</b>' +
-          '<span>' + (demoMode ? clearCount + ' listings currently clear every published gate' : 'No account · nothing uploaded') + '</span></div>' +
+          '<span>' + (demoMode ? clearCount + ' listings pass our checks right now' : 'No account · nothing uploaded') + '</span></div>' +
         '</header>' +
         '<div class="decision-layout">' +
           '<aside class="shortlist" aria-label="' + (demoMode ? 'Suggested shortlist' : 'Your shortlist') + '">' +
@@ -2211,7 +2220,7 @@
               '<p>' + money(selected.rent) + ' · ' + esc(selected.neighborhood || (C.isJersey(selected) ? 'New Jersey' : 'NYC')) + ' · ' + esc(selected.source_name || 'public listing') + '</p></div>' +
               '<div class="casebook-score"><span>VERA score</span><b>' + (selected.overall_score != null ? num(selected.overall_score, 1) : '—') + '</b><em>' + esc(selected.recommendation || 'Review') + '</em></div></header>' +
             '<div class="casebook__tabs" aria-label="Casebook actions"><span class="casebook__current" aria-current="page">Casebook</span>' +
-              '<button type="button" data-open="' + esc(selected.listing_uid) + '">Open full ledger</button></div>' +
+              '<button type="button" data-open="' + esc(selected.listing_uid) + '">Open full report</button></div>' +
             moveInWatch +
             '<div class="evidence-grid">' +
               '<section class="evidence-card evidence-card--facts"><h3>Record</h3><dl>' +
@@ -2443,10 +2452,10 @@
   function newTonightKPI(sm, dc, fresh) {
     var n = sm.new_today != null ? sm.new_today : fresh.length;
     if (POOL.length && n >= POOL.length) {
-      return kpi('New this sweep', '—', 'first sweep with no earlier one to compare', 'kpi--warn');
+      return kpi('New since last check', '—', 'first sweep with no earlier one to compare', 'kpi--warn');
     }
-    if (!POOL.length) return kpi('New this sweep', '—', 'no listings in this edition', 'kpi--warn');
-    return kpi('New this sweep', cval(n), (dc.gone || 0) + ' gone', 'kpi--good', 'fresh');
+    if (!POOL.length) return kpi('New since last check', '—', 'no listings in this edition', 'kpi--warn');
+    return kpi('New since last check', cval(n), (dc.gone || 0) + ' gone', 'kpi--good', 'fresh');
   }
 
   /* Derive receipts from the same first-party contract so the two endpoints
@@ -2513,9 +2522,9 @@
 
     page.innerHTML =
       '<header class="pagehead"><p class="kicker">System</p>' +
-      '<h1 class="pagehead__title">The machine behind the drop</h1>' +
-      '<p class="pagehead__lede">VERA sweeps nightly, reads public records, scores what it finds, and publishes this sanitized public lens. It never contacts landlords, never files anything, never pretends a gap is a fact.</p>' +
-      '<p class="pagehead__actions"><button type="button" class="ghostbtn" data-check-drop>' + C.icon('refresh') + '<span>Check for a new drop</span></button>' +
+      '<h1 class="pagehead__title">How VERA works</h1>' +
+      '<p class="pagehead__lede">VERA checks listings once a day, reads public records, scores what it finds, and publishes the results. It never contacts landlords, never files anything, never pretends a gap is a fact.</p>' +
+      '<p class="pagehead__actions"><button type="button" class="ghostbtn" data-check-drop>' + C.icon('refresh') + '<span>Check for an update</span></button>' +
         '<span>Published ' + esc(timeago(D.generated_at)) + '</span></p></header>' +
       '<div class="stages">' + order.map(function (name) {
         var st = stages[name] || {};
@@ -2556,7 +2565,7 @@
           '<li><b>Open map data</b> — neighborhood context and map tiles derived from public OpenStreetMap data.</li>' +
           '<li><b><a href="https://phosphoricons.com/" target="_blank" rel="noopener noreferrer">Phosphor Icons</a></b> — the interface icons, Light weight, licensed MIT.</li>' +
         '</ul>' +
-        '<aside class="lab-callout"><p class="kicker">Little Fight Lab</p><h3>Focused software, built around the decision.</h3><p>VERA is proof that a small, owner-controlled system can replace tabs, spreadsheets, and guesswork without another subscription.</p><a class="bigbtn" href="/services/business-systems/">See what Little Fight builds ↗</a></aside>' +
+        '<aside class="lab-callout"><p class="kicker">Little Fight Lab</p><h3>Focused software, built around the decision.</h3><p>VERA is proof that a small, owner-controlled system can replace tabs, spreadsheets, and guesswork without another subscription.</p><a class="bigbtn" href="/services/business-systems/">See what Little Fight builds ' + C.icon('external') + '</a></aside>' +
         '<p class="ethos__credit">A <a href="https://littlefightnyc.com/" rel="noopener">Little Fight NYC</a> system · <a href="/vera/brand/">brand</a> · <a href="/vera/terms/">terms</a> · <a href="/vera/privacy/">privacy</a></p>' +
       '</section>';
     page.classList.add('is-entered');
@@ -2617,7 +2626,7 @@
   /* Tell a screen reader where it just landed, and what is there. Polite,
      so it waits for a pause rather than interrupting. */
   var ROUTE_NAMES = {
-    today: 'Today, the daily drop', market: 'Market, the four-borough net',
+    today: 'Today, today’s picks', market: 'Market, the four-borough net',
     browse: 'Browse, every four-borough listing', atlas: 'Atlas, the map',
     hunt: 'My hunt', manual: 'Field manual', archive: 'Receipts', system: 'System',
   };
@@ -2675,7 +2684,7 @@
     function paint(arch) {
       var head =
         '<header class="pagehead"><p class="kicker">Receipts</p>' +
-        '<h1 class="pagehead__title">Every drop, on the record</h1>';
+        '<h1 class="pagehead__title">Every day’s picks, kept</h1>';
       if (!arch || !arch.length) {
         page.innerHTML = head +
           '<p class="pagehead__lede">The archive begins with the next publish cycle. Nothing is backfilled and nothing will ever be edited — one entry per day, what we showed and what happened to it.</p></header>';
@@ -2702,7 +2711,7 @@
               var tag = live ? 'button type="button"' : 'div';
               var attrs = live ? ' data-open="' + esc(r.listing_uid) + '"' : '';
               return '<' + tag + ' class="arcrow' + (live ? '"' : ' arcrow--dead"') + attrs + '>' +
-                (live ? '<span class="sr-only">Open ledger for </span>' : '') +
+                (live ? '<span class="sr-only">Open report for </span>' : '') +
                 '<b>' + esc(C.titleCase(String(r.address_normalized || r.title || 'listing').toLowerCase())) + '</b>' +
                 '<span>' + money(r.rent) + ' · ' + esc(r.neighborhood || '—') + '</span>' +
                 '<span class="arcrow__badge ' + cls + '">' + badge + '</span></' + (live ? 'button' : 'div') + '>';
@@ -2712,7 +2721,7 @@
       page.classList.add('is-entered');
     }
     if (archiveCache) { paint(archiveCache); return; }
-    page.innerHTML = '<header class="pagehead"><p class="kicker">Receipts</p><h1 class="pagehead__title">Every drop, on the record</h1></header>';
+    page.innerHTML = '<header class="pagehead"><p class="kicker">Receipts</p><h1 class="pagehead__title">Every day’s picks, kept</h1></header>';
 
     /* Receipts use the companion first-party endpoint. A failed request must
        still read as a connection problem, never as an empty historical record. */
@@ -2725,7 +2734,7 @@
       if (state.route !== 'archive') return;
       if (!got.length) {
         page.innerHTML = '<header class="pagehead"><p class="kicker">Receipts</p>' +
-          '<h1 class="pagehead__title">Every drop, on the record</h1>' +
+          '<h1 class="pagehead__title">Every day’s picks, kept</h1>' +
           '<p class="pagehead__lede">The receipts could not be reached just now — this is a connection problem, not an empty archive. Reload in a moment.</p></header>';
         page.classList.add('is-entered');
         return;
@@ -3502,7 +3511,7 @@
   }
   function resumeCheck() {
     checkForNewDrop(false).then(function (result) {
-      if (result === 'new') toast('A new drop landed. VERA is up to date.');
+      if (result === 'new') toast('New listings loaded. VERA is up to date.');
     });
   }
   window.addEventListener('pageshow', function (event) {
@@ -3545,7 +3554,7 @@
     btn.disabled = true;
     checkForNewDrop(true).then(function (result) {
       btn.disabled = false;
-      toast(result === 'new' ? 'A new drop landed. VERA is up to date.'
+      toast(result === 'new' ? 'New listings loaded. VERA is up to date.'
         : result === 'same' ? 'You already have the latest drop.'
         : 'VERA could not reach the feed. Try again in a moment.');
     });
@@ -3579,7 +3588,7 @@
   function tourEntry(drop) {
     if (drop.length < 2) return '';
     return '<button type="button" class="tourbtn" data-tour-open>' + C.icon('compass') +
-      '<span><b>Tour the drop</b><small data-tour-note>' + tourEntryNote(drop) + '</small></span>' +
+      '<span><b>Go through today’s picks</b><small data-tour-note>' + tourEntryNote(drop) + '</small></span>' +
       C.icon('arrow', 'ico--end') + '</button>';
   }
 
@@ -3719,7 +3728,7 @@
     el.setAttribute('data-tour', '');
     el.innerHTML =
       '<div class="tour__top">' +
-        '<h2 class="tour__title" id="vera-tour-title">Tour the drop</h2>' +
+        '<h2 class="tour__title" id="vera-tour-title">Go through today’s picks</h2>' +
         '<p class="tour__count" data-tour-count></p>' +
         '<button type="button" class="tour__undo" data-tour-undo disabled>' + C.icon('undo') + '<span>Undo</span></button>' +
         '<button type="button" class="tour__close" data-tour-close aria-label="Close the tour">' + C.icon('close') + '</button>' +

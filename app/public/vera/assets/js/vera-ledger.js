@@ -329,7 +329,10 @@
   function render(l) {
     var app = A();
     var o = C.ownerRead(l);
-    $('[data-insp-kicker]').textContent = (l.recommendation || 'unrated').toUpperCase() + ' · score ' + (l.overall_score != null ? num(l.overall_score, 1) : '—');
+    /* The verdict in the same plain words the lists use, not the engine's label. */
+    var verdictWord = C.isScam(l) ? 'Looks like a scam' : C.isFullFit(l) ? (String(l.recommendation || '').toLowerCase() === 'pursue' ? 'Passed our checks' : 'Passed · go carefully')
+      : String(l.recommendation || '').toLowerCase() === 'skip' ? 'Ruled out' : 'Needs a closer look';
+    $('[data-insp-kicker]').textContent = verdictWord.toUpperCase() + ' · score ' + (l.overall_score != null ? num(l.overall_score, 1) : '—');
     $('[data-insp-title]').textContent = app.addressOf(l) || C.charName(l);
     $('[data-insp-sub]').textContent = [money(l.rent), l.neighborhood, C.charName(l)].filter(Boolean).join(' · ');
     $$('[data-insp-tabs] button').forEach(function (b) {
@@ -352,12 +355,12 @@
       ? '<div class="stagepick">' + app.STAGES.map(function (s) {
           return '<button type="button" data-stage="' + s.id + '" data-uid="' + esc(l.listing_uid) + '" class="' + (c.stage === s.id ? 'is-on' : '') + '">' + s.label + '</button>';
         }).join('') + '</div>'
-      : '<button type="button" class="bigbtn bigbtn--save" data-stage="saved" data-uid="' + esc(l.listing_uid) + '">＋ Save to my hunt</button>';
+      : '<button type="button" class="bigbtn bigbtn--save" data-stage="saved" data-uid="' + esc(l.listing_uid) + '">' + C.icon('saved') + ' Save to my hunt</button>';
     /* The source link survives a save; it is where the renter acts next. */
     $('[data-insp-actions]').innerHTML +=
-      (sourceURL ? '<a class="ghostbtn" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Original ↗</a>' : '') +
+      (sourceURL ? '<a class="ghostbtn" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Original ' + C.icon('external') + '</a>' : '') +
       '<button type="button" class="ghostbtn" data-share="' + esc(l.listing_uid) + '">' + C.icon('share') + '<span>Share</span></button>' +
-      '<button type="button" class="ghostbtn" data-fieldkit="' + esc(l.listing_uid) + '">Field kit ⎙</button>';
+      '<button type="button" class="ghostbtn" data-fieldkit="' + esc(l.listing_uid) + '">' + C.icon('printer') + ' Visit sheet</button>';
 
     var body = $('[data-insp-body]');
     var html = '';
@@ -365,16 +368,16 @@
     if (inspTab === 'overview') {
       var shot = app.photoLayer(l);
       html += '<div class="insp-port"><span class="insp-port__frame insp-port__frame--gal">' + app.gallery(l) + '</span>' +
-        '<span class="insp-port__cap">' + (shot
-          ? 'Listing photos, straight from the source post. Photos get staged, reused, and stolen — treat them as claims to check in person, not proof.'
-          : 'No photo on this post, so VERA drew the building from the record — floors, era, and lit windows follow this building\'s own data.') +
+        '<span class="insp-port__cap" data-photo-note>' + (shot
+          ? 'These photos come from the listing itself. Photos can be staged or reused, so check the place in person.'
+          : 'This listing has no photo, so VERA drew the building from city records.') +
         '</span></div>';
       if (window.__VERAG && window.__VERAG.ready()) {
         var exact = !!app.addressOf(l);
         var mini = C.streetSnap(l, 440, 260, !exact);
         if (mini) {
           var pr = window.__VERAG.placeRead(l);
-          html += '<div class="insp-sec"><h3>' + (exact ? 'Exactly here' : 'Approximate area') + '</h3><button type="button" class="insp-map insp-map--open" data-atlas-focus="' + esc(l.listing_uid) + '" aria-label="View in Atlas: this listing on the street map">' + mini + '<span class="dropcard__mapaction">View in Atlas <span aria-hidden="true">↗</span></span></button>' +
+          html += '<div class="insp-sec"><h3>' + (exact ? 'Exactly here' : 'Approximate area') + '</h3><button type="button" class="insp-map insp-map--open" data-atlas-focus="' + esc(l.listing_uid) + '" aria-label="View on map: this listing on the street map">' + mini + '<span class="dropcard__mapaction">View on map ' + C.icon('external') + '</span></button>' +
             (!exact ? '<p class="insp-fine">This post does not carry a complete street address. Its map pin can place the neighborhood, but VERA will not use that pin to name or grade a building.</p>' : '') +
             (pr && !pr.agrees ? '<p class="insp-fine">The post says ' + esc(l.neighborhood || '?') + '; the coordinates sit in <b>' + esc(pr.name) + '</b>. Small gaps are normal at borders — big ones are a tell.</p>' : '') +
             '</div>';
@@ -403,7 +406,7 @@
         kvRow('Move-in cash', +l.rent ? '≈ ' + money(C.moveInMath(l).total) : null) +
         kvRow('Fee status', esc(l.fee_status)) + kvRow('Sq ft', l.square_feet ? num(l.square_feet) : null) +
         kvRow('Source', esc(l.source_name)) + '</dl>';
-      if (sourceURL) html += '<a class="insp-link" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Open the original listing ↗</a>';
+      if (sourceURL) html += '<a class="insp-link" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Open the original listing ' + C.icon('external') + '</a>';
 
       /* Price memory — VERA's own days-on-market and price path. StreetEasy
          retired its counter; this one cannot be reset by a relist. */
@@ -513,7 +516,7 @@
       var paperState = C.isJersey(l) ? 'New Jersey' : 'New York';
       if (!cs) {
         html += '<div class="insp-sec"><p>Save this listing to your hunt and the viewing checklist becomes yours — ' + checks.length + ' things to check while you are standing in the apartment, ticked off and remembered per listing.</p>' +
-          '<button type="button" class="bigbtn" data-stage="saved" data-uid="' + esc(l.listing_uid) + '">＋ Save to my hunt</button></div>';
+          '<button type="button" class="bigbtn" data-stage="saved" data-uid="' + esc(l.listing_uid) + '">' + C.icon('saved') + ' Save to my hunt</button></div>';
       } else {
         /* Only ticks on this list count, so the tally can never pass its total. */
         var ticked = cs.checks || {};
@@ -545,7 +548,7 @@
       var recMatched = C.hasMatchedRecord(l);
       if (gradeRead.graded) {
         html += '<div class="steward steward--big steward--' + stw.grade + '"><b class="steward__grade">' + stw.grade + '</b>' +
-          '<span class="steward__body"><span class="steward__word">Stewardship: ' + esc(stw.word) + (stw.score != null ? ' · ' + stw.score + '/100 from ' + stw.known + ' city records (' + (stw.sources || []).join(' · ') + ')' : '') + '</span>' +
+          '<span class="steward__body"><span class="steward__word">Building care: ' + esc(stw.word) + (stw.score != null ? ' · ' + stw.score + '/100 from ' + stw.known + ' city records (' + (stw.sources || []).join(' · ') + ')' : '') + '</span>' +
           (stw.failures.length ? '<span class="steward__line steward__line--bad">' + stw.failures.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
           (stw.strengths.length ? '<span class="steward__line steward__line--good">' + stw.strengths.map(function (f) { var url = trustedURL(f.url, 'citation'); return esc(f.t) + (url ? ' <a class="citelink" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">[' + esc(f.src) + ']</a>' : ''); }).join('; ') + '</span>' : '') +
           '</span></div>';
@@ -570,7 +573,7 @@
           '<span class="t-dim">A large building carries more of everything; the rate is the fairer read.</span></p>';
       }
 
-      html += '<p class="insp-fine">Landlord? Think a record here is wrong? <a href="/vera/corrections/">How corrections work ↗</a></p>';
+      html += '<p class="insp-fine">Landlord? Think a record here is wrong? <a href="/vera/corrections/">How corrections work ' + C.icon('external') + '</a></p>';
       if (recJersey) {
         /* HPD, DOB, ACRIS and 311 are New York City's. A New Jersey home gets
            New Jersey's own records, never an empty New York table. */
@@ -751,10 +754,10 @@
         : '<div class="insp-sec"><p>No open checklist — VERA considers the paper trail here as clean as public data allows.</p></div>';
       html += '<dl class="kv">' +
         kvRow('Verification status', esc(String(l.verification_status || '').replace(/_/g, ' '))) +
-        kvRow('Verification confidence', l.verification_confidence != null ? num(l.verification_confidence) : null) +
-        kvRow('Address confidence', l.address_confidence != null ? num(l.address_confidence) : null) +
+        kvRow('Verification confidence', isFinite(parseFloat(l.verification_confidence)) ? num(l.verification_confidence) : null) +
+        kvRow('Address confidence', isFinite(parseFloat(l.address_confidence)) ? num(l.address_confidence) : null) +
         kvRow('Duplicates seen', l.duplicate_count != null ? String(l.duplicate_count) : null) + '</dl>';
-      if (sourceURL) html += '<a class="insp-link" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Cross-check the source listing ↗</a>';
+      if (sourceURL) html += '<a class="insp-link" href="' + esc(sourceURL) + '" target="_blank" rel="noopener noreferrer">Cross-check the source listing ' + C.icon('external') + '</a>';
 
       /* Hand the check over when VERA could not make it.
          Verification needs a house number, and 87% of the net does not

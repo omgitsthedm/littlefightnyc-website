@@ -359,9 +359,9 @@
   }
 
   function popupStatus(listing) {
-    if (C.isScam(listing)) return 'Scam wall';
+    if (C.isScam(listing)) return 'Looks like a scam';
     if (C.needsVerify(listing)) return 'Needs verification';
-    return C.isFullFit(listing) ? 'Clears the bar' : 'No scam signs';
+    return C.isFullFit(listing) ? 'Passed our checks' : 'No scam signs';
   }
 
   function popupNode(listing, onOpen) {
@@ -754,7 +754,7 @@
       var canvas = map.getCanvas && map.getCanvas();
       if (canvas) {
         canvas.setAttribute('tabindex', '0');
-        canvas.setAttribute('aria-label', 'Atlas listing map. Use arrow keys to move the map; press Enter to inspect the listing nearest the center.');
+        canvas.setAttribute('aria-label', 'Listing map. Use arrow keys to move the map; press Enter to inspect the listing nearest the center.');
         canvas.setAttribute('title', 'Arrow keys move the map. Enter inspects the listing nearest the center.');
         canvas.addEventListener('keydown', function (event) {
           if (event.key !== 'Enter' && event.key !== ' ') return;
