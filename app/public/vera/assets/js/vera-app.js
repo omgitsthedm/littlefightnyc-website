@@ -4,6 +4,8 @@
    nothing else. The Ledger (per-listing flyout) lives in vera-ledger.js. */
 (function () {
   'use strict';
+  // Keyboard hint only where there is a keyboard and a mouse; touch screens just get the count.
+  function galKeyHint() { return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? ' · use arrow keys' : ''; }
 
   var C = window.__VERAC;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -236,7 +238,7 @@
       var status = host && $('[data-gal-status]', host);
       var dots = host && $('.gal__dots', host);
       if (dots) dots.innerHTML = remaining.map(function (_, index) { return '<span class="gal__dot' + (index === 0 ? ' is-on' : '') + '"></span>'; }).join('');
-      if (status) status.textContent = remaining.length ? 'Photo 1 of ' + remaining.length + ' · use arrow keys' : 'Listing photos could not be loaded.';
+      if (status) status.textContent = remaining.length ? 'Photo 1 of ' + remaining.length + galKeyHint() : 'Listing photos could not be loaded.';
       if (remaining.length < 2 && host) {
         $$('.gal__btn,.gal__dots,[data-gal-status]', host).forEach(function (control) { control.remove(); });
       }
@@ -721,7 +723,7 @@
         '<button type="button" class="gal__btn gal__btn--next" data-gal-step="1" aria-label="Next photo">' + C.icon('arrow') + '</button>' +
         '<span class="gal__dots" aria-hidden="true">' + urls.map(function (u, i) {
           return '<span class="gal__dot' + (i === 0 ? ' is-on' : '') + '"></span>';
-        }).join('') + '</span><span class="gal__n" data-gal-status role="status" aria-live="polite">Photo 1 of ' + urls.length + (sourceCount > urls.length ? ' · showing ' + urls.length + ' of ' + sourceCount : '') + ' · use arrow keys</span>' : '');
+        }).join('') + '</span><span class="gal__n" data-gal-status role="status" aria-live="polite">Photo 1 of ' + urls.length + (sourceCount > urls.length ? ' · showing ' + urls.length + ' of ' + sourceCount : '') + galKeyHint() + '</span>' : '');
   }
 
   /* ---------- full-screen photo viewer (shared by every gallery) ---------- */
@@ -918,7 +920,7 @@
       var m2 = median(peers);
       var d2 = Math.round((m2 - rent) / m2 * 100);
       if (d2 === 0) return null;
-      return { pct: Math.abs(d2), under: d2 > 0, label: Math.abs(d2) + '% ' + (d2 > 0 ? 'under' : 'over') + ' other ' + hood + ' ' + unitWord + 's in the net', against: 'other ' + hood + ' ' + unitWord + 's in the net', src: 'net-internal, ' + unitWord + 's only', peers: peers.length };
+      return { pct: Math.abs(d2), under: d2 > 0, label: Math.abs(d2) + '% ' + (d2 > 0 ? 'under' : 'over') + ' other ' + hood + ' ' + unitWord + 's VERA checked', against: 'other ' + hood + ' ' + unitWord + 's VERA checked', src: 'net-internal, ' + unitWord + 's only', peers: peers.length };
     }
     return null;
   }
@@ -1090,8 +1092,12 @@
       return w && (!/fresh listing discovered/i.test(w) || C.isFresh(l));
     }).slice(0, 3);
     if (!whys.length) whys = String(l.why_this_listing || '').split(/\s*Note:/)[0].split(/\.\s+/).filter(Boolean).slice(0, 3);
-    if (!whys.length) whys = ['Clears every gate VERA can check from public data'];
-    var flaw = (l.trust_caveats || [])[0] || (l.what_to_verify_before_applying || [])[0];
+    if (!whys.length) whys = ['Passed every check VERA can make from public records'];
+    /* The one thing to ask. A warning every listing carries ("found on one site") tells a
+       renter nothing here, so a real warning leads, then the broker fee when the post is
+       silent on it, then the first thing to verify. */
+    var realCaveats = (l.trust_caveats || []).filter(function (c) { return !/only found this on one site|single source/i.test(c); });
+    var flaw = realCaveats[0] || (/not stated/i.test(String(m.fee && m.fee.short)) ? 'Is there a broker fee? The post does not say' : (l.what_to_verify_before_applying || [])[0]);
     var addr = addressOf(l);
     var unit = C.unitOf(l) === 'studio' ? 'Studio' : C.unitOf(l) === '1br' ? 'One bedroom' : esc(l.unit_type || 'Apartment');
     var place = window.__VERAG && window.__VERAG.ready() ? window.__VERAG.placeRead(l) : null;
@@ -1120,6 +1126,16 @@
     var name = addr || C.charName(l);
     var saved = !!(caseOf(l.listing_uid) && caseOf(l.listing_uid).stage !== 'dead');
     var careful = String(l.recommendation || '').toLowerCase() !== 'pursue';
+    /* The approved card: the photo, the price, one plain sentence per fact with an icon,
+       one thing to ask, one main button. Everything else waits behind "More details". */
+    var kind = C.transitRead(l, t).kind || 'the train';
+    var graded = C.gradeRead(stew).graded;
+    var violationNote = C.openViolationNote(l);
+    var buildingLine = graded
+      ? 'Building is ' + esc(stew.word) + ' (grade ' + stew.grade + ')' + (violationNote ? '. ' + esc(violationNote.charAt(0).toUpperCase() + violationNote.slice(1)) : '')
+      : C.isJersey(l) ? 'New Jersey does not publish building violations, so there is no grade'
+      : 'We could not match this building to city records';
+    var unitPlain = C.unitOf(l) === 'studio' ? 'Studio' : C.unitOf(l) === '1br' ? 'One bedroom' : esc(l.unit_type || 'Apartment');
     return '<article class="dropcard"' + bearing + ' data-drop-uid="' + esc(l.listing_uid) + '" style="--i:' + i + '">' +
       '<div class="dropcard__hit">' +
         '<span class="dropcard__media">' + gallery(l) + freshBadge +
@@ -1127,45 +1143,53 @@
           '<span class="dropcard__no" aria-hidden="true">' + (i + 1) + '</span></span>' +
         '<div class="dropcard__body">' +
           '<div class="dropcard__main">' +
-            '<div class="dropcard__verdict">' + (careful
-              ? '<span class="verdict verdict--care">' + C.icon('warning') + 'Passed our checks · go carefully</span>'
-              : '<span class="verdict verdict--go">' + C.icon('check') + 'Cleared every check</span>') +
-              (l.overall_score != null ? '<span class="dropcard__score"><small aria-hidden="true">VERA score</small>' + scoreRing(l.overall_score) + '</span>' : '') + '</div>' +
-            '<p class="dropcard__rent">' + money(l.rent) + '<small>/mo</small></p>' +
-            '<h2 class="dropcard__name">' + esc(name) + '</h2>' +
-            '<p class="dropcard__hood">' + C.icon('pin') + '<span>' + hoodLine + ' · ' + unit + '</span></p>' +
-            '<dl class="dropcard__facts">' +
-              factCell('train', C.transitRead(l, t).label,
-                t ? '≈' + t.mins + ' min walk' : 'No station matched',
-                t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
-              factCell('cash', 'Move-in cash', '≈ ' + money(m.total),
-                (m.jersey ? 'first month, a deposit of up to 1.5 months, up to ' + money(m.appFee) + ' to apply · ' : 'first month, deposit, ' + money(m.appFee) + ' screening · ') + esc(m.fee.short)) +
-              factCell('building', 'Building', C.gradeRead(stew).graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) + (C.openViolationNote(l) ? ' · ' + esc(C.openViolationNote(l)) : '') : 'Not graded',
-                (stew.score != null ? stew.score + '/100 · ' : '') + esc(stewLine), 'steward steward--' + stew.grade) +
-              factCell('owner', 'Landlord', esc(ownerName),
-                '<span class="tag ' + owner.cls + '">' + owner.label + '</span>', 'dropcard__owner') +
-            '</dl>' +
+            '<p class="dropcard__rent">' + money(l.rent) + '<small> a month</small></p>' +
+            '<h2 class="dropcard__name">' + unitPlain + ' in ' + esc(l.neighborhood || l.borough || 'New York') + '</h2>' +
+            '<p class="dropcard__hood">' + C.icon('pin') + '<span>' + esc(name) + (l.borough && l.borough !== l.neighborhood ? ', ' + esc(l.borough) : '') +
+              (place && !place.agrees ? ' <span class="dropcard__pinwarn">· pin sits in ' + esc(place.name) + '</span>' : '') + '</span></p>' +
+            '<ul class="dropcard__checks">' +
+              '<li>' + C.icon('train') + '<span>' + (t ? t.mins + ' minute walk to ' + esc(kind) + ' (' + esc(t.name) + ')' : 'No station found close by. Check the walk yourself') + '</span></li>' +
+              '<li class="' + (graded ? '' : 'is-ask') + '">' + C.icon('building') + '<span>' + buildingLine + '</span></li>' +
+              '<li>' + C.icon('cash') + '<span>About ' + money(m.total) + ' to move in</span></li>' +
+              (flaw ? '<li class="is-ask">' + C.icon('warning') + '<span>Ask first: ' + esc(String(flaw).replace(/\.$/, '')) + '</span></li>' : '') +
+            '</ul>' +
             commuteLines(l) +
-            '<ul class="dropcard__why" aria-label="Why it cleared">' + whys.map(function (w) {
-              return '<li>' + C.icon('check') + '<span>' + esc(String(w).replace(/\.$/, '')) + '</span></li>';
-            }).join('') + '</ul>' +
-            (flaw ? '<p class="dropcard__flaw">' + C.icon('warning') + '<span><b>Check first:</b> ' + esc(flaw) + '</span></p>' : '') +
             qualifyLine(l) +
-            '<span class="dropcard__chips">' +
-              valueChip(l) +
-              priceMoveTag(l) +
-              (l.voucher_signal ? '<span class="tag tag--blue" title="The listing text states this explicitly — VERA never infers it">vouchers welcomed (stated)</span>' : '') +
-              (st ? '<span class="tag ' + st.cls + '">' + st.label + '</span>' : '') +
-              (spatial ? '<span class="tag">' + esc(spatial) + '</span>' : '') +
-            '</span>' +
-            provenance(l) +
             '<div class="dropcard__actions">' +
+              '<button type="button" class="dropcard__open" data-open="' + esc(l.listing_uid) + '" aria-label="Open full report: ' + esc(name) + '"><span>See this apartment</span>' + C.icon('arrow', 'ico--end') + '</button>' +
               saveButton(l.listing_uid, saved) +
               '<button type="button" class="dropcard__share" data-share="' + esc(l.listing_uid) + '" aria-label="Share ' + esc(name) + '">' + C.icon('share') + '</button>' +
-              '<button type="button" class="dropcard__open" data-open="' + esc(l.listing_uid) + '" aria-label="Open full report: ' + esc(name) + '">' + C.icon('ledger') + '<span>Open full report</span>' + C.icon('arrow', 'ico--end') + '</button>' +
             '</div>' +
+            '<details class="dropcard__details"><summary><span>More details</span>' + C.icon('caret', 'ico--end') + '</summary>' +
+              '<div class="dropcard__verdict">' + (careful
+                ? '<span class="verdict verdict--care">' + C.icon('warning') + 'Passed our checks · go carefully</span>'
+                : '<span class="verdict verdict--go">' + C.icon('check') + 'Passed every check</span>') +
+                (l.overall_score != null ? '<span class="dropcard__score"><small aria-hidden="true">VERA score</small>' + scoreRing(l.overall_score) + '</span>' : '') + '</div>' +
+              '<dl class="dropcard__facts">' +
+                factCell('train', C.transitRead(l, t).label,
+                  t ? '≈' + t.mins + ' min walk' : 'No station matched',
+                  t ? C.lineBullets(t.lines) + ' ' + esc(t.name) : 'verify the walk yourself') +
+                factCell('cash', 'Move-in cash', '≈ ' + money(m.total),
+                  (m.jersey ? 'first month, a deposit of up to 1.5 months, up to ' + money(m.appFee) + ' to apply · ' : 'first month, deposit, ' + money(m.appFee) + ' screening · ') + esc(m.fee.short)) +
+                factCell('building', 'Building', graded ? 'Grade ' + stew.grade + ' · ' + esc(stew.word) + (violationNote ? ' · ' + esc(violationNote) : '') : 'Not graded',
+                  (stew.score != null ? stew.score + '/100 · ' : '') + esc(stewLine), 'steward steward--' + stew.grade) +
+                factCell('owner', 'Landlord', esc(ownerName),
+                  '<span class="tag ' + owner.cls + '">' + owner.label + '</span>', 'dropcard__owner') +
+              '</dl>' +
+              '<ul class="dropcard__why" aria-label="Why it passed">' + whys.map(function (w) {
+                return '<li>' + C.icon('check') + '<span>' + esc(String(w).replace(/\.$/, '')) + '</span></li>';
+              }).join('') + '</ul>' +
+              '<span class="dropcard__chips">' +
+                valueChip(l) +
+                priceMoveTag(l) +
+                (l.voucher_signal ? '<span class="tag tag--blue" title="The listing text states this explicitly — VERA never infers it">vouchers welcomed (stated)</span>' : '') +
+                (st ? '<span class="tag ' + st.cls + '">' + st.label + '</span>' : '') +
+                (spatial ? '<span class="tag">' + esc(spatial) + '</span>' : '') +
+              '</span>' +
+              provenance(l) +
+              (mini ? '<button type="button" class="dropcard__map" data-atlas-focus="' + esc(l.listing_uid) + '" aria-label="View on map: ' + esc(name) + ' street map">' + mini + '<span class="dropcard__mapaction">' + C.icon('atlas') + 'View on map</span></button>' : '') +
+            '</details>' +
           '</div>' +
-          (mini ? '<button type="button" class="dropcard__map" data-atlas-focus="' + esc(l.listing_uid) + '" aria-label="View on map: ' + esc(name) + ' street map">' + mini + '<span class="dropcard__mapaction">' + C.icon('atlas') + 'View on map</span></button>' : '') +
         '</div>' +
       '</div></article>';
   }
@@ -2498,7 +2522,7 @@
     var withPf = matched.filter(function (l) { return (l.landlord_portfolio || {}).bldgs; });
     var big = withPf.filter(function (l) { return +l.landlord_portfolio.bldgs >= 10; }).length;
     var pct = Math.round(100 * matched.length / pool);
-    return '<p>Of the <b>' + pool + '</b> listings in this sweep\'s net, VERA could match <b>' +
+    return '<p>Of the <b>' + pool + '</b> listings in today\'s listings, VERA could match <b>' +
       matched.length + '</b> — about <b>' + pct + '%</b> — to a building in the city\'s records. ' +
       'The rest are not hidden from you; they are in Browse. Most do not carry a usable house number, ' +
       'and others did not resolve strongly enough to a public record. Without a strong BBL match, ' +
@@ -3216,7 +3240,7 @@
     var status = gal.parentNode.querySelector('[data-gal-status]');
     var count = +gal.getAttribute('data-gal-count') || dots.length;
     var sourceCount = +gal.getAttribute('data-gal-source-count') || count;
-    if (status) status.textContent = 'Photo ' + Math.min(count, Math.max(1, idx + 1)) + ' of ' + count + (sourceCount > count ? ' · showing ' + count + ' of ' + sourceCount : '') + ' · use arrow keys';
+    if (status) status.textContent = 'Photo ' + Math.min(count, Math.max(1, idx + 1)) + ' of ' + count + (sourceCount > count ? ' · showing ' + count + ' of ' + sourceCount : '') + galKeyHint();
   }, true);
 
   window.addEventListener('hashchange', routeSmooth);

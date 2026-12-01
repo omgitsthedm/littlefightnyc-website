@@ -1210,6 +1210,8 @@ test(
     });
 
     await openVera(page, "today");
+    // The street map now waits behind the card's "More details".
+    await page.locator(".dropcard__details > summary").first().click();
     const mapButton = page.locator(".dropcard__map").first();
     await mapButton.scrollIntoViewIfNeeded();
     await expect(mapButton).toHaveAttribute("aria-label", /^View on map: .+ street map$/i);

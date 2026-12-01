@@ -555,8 +555,8 @@
     if (hpd != null) {
       known++;
       score -= Math.min(45, (+hpd) * 0.45);
-      if (+hpd >= 65) fail('a high housing-risk score', 'hpd');
-      else if (+hpd < 25) good('a low housing-risk score', 'hpd');
+      if (+hpd >= 65) fail('a high risk score in city housing records', 'hpd');
+      else if (+hpd < 25) good('a low risk score in city housing records', 'hpd');
     }
     var sv = +l.serious_open_violations || 0;
     if (l.serious_open_violations != null) {
@@ -583,7 +583,7 @@
     if (dob != null) {
       known++;
       score -= Math.min(12, (+dob) * 0.12);
-      if (+dob >= 65) fail('a high housing-violation burden', 'hpd');
+      if (+dob >= 65) fail('many building violations on file', 'hpd');
     }
 
     if (!known) return stewardUnknown('the matched record carries no figures');
