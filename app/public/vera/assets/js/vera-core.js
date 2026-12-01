@@ -77,6 +77,14 @@
     return open + ' open violation' + (open === 1 ? '' : 's') + ' on file, ' + (serious > 0 ? serious + ' serious' : 'none serious');
   }
 
+  /* The verdict in plain words, the same everywhere it is shown. */
+  function verdictWord(l) {
+    var rec = String((l && l.recommendation) || '').toLowerCase();
+    if (isScam(l)) return 'Looks like a scam';
+    if (isFullFit(l)) return rec === 'pursue' ? 'Passed our checks' : 'Passed · go carefully';
+    return rec === 'skip' ? 'Ruled out' : 'Needs a closer look';
+  }
+
   /* ---------- price brackets (the hunt's three lanes) ---------- */
 
   var BRACKETS = [
@@ -1201,7 +1209,7 @@
   function poly(points) { return points.map(function (p) { return pt(p[0], p[1]); }).join(' '); }
 
   window.__VERAC = {
-    esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL, sharpPhoto: sharpPhoto, plainPhoto: plainPhoto, openViolationNote: openViolationNote,
+    esc: esc, icon: icon, streetSnap: streetSnap, money: money, num: num, median: median, timeago: timeago, trustedURL: trustedURL, sharpPhoto: sharpPhoto, plainPhoto: plainPhoto, openViolationNote: openViolationNote, verdictWord: verdictWord,
     BRACKETS: BRACKETS, bracketOf: bracketOf, AREAS: AREAS, areaOf: areaOf,
     LINE_COLORS: LINE_COLORS, STATIONS: STATIONS, ISLAND_STATIONS: ISLAND_STATIONS, JERSEY_STATIONS: JERSEY_STATIONS,
     STATION_REACH: { fallbackMeters: FALLBACK_REACH_METERS, pathPreferredMeters: PATH_PREFERRED_METERS, sameComplexMeters: SAME_COMPLEX_METERS },

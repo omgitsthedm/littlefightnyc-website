@@ -330,9 +330,7 @@
   function render(l) {
     var app = A();
     var o = C.ownerRead(l);
-    /* The verdict in the same plain words the lists use, not the engine's label. */
-    var verdictWord = C.isScam(l) ? 'Looks like a scam' : C.isFullFit(l) ? (String(l.recommendation || '').toLowerCase() === 'pursue' ? 'Passed our checks' : 'Passed · go carefully')
-      : String(l.recommendation || '').toLowerCase() === 'skip' ? 'Ruled out' : 'Needs a closer look';
+    var verdictWord = C.verdictWord(l);
     $('[data-insp-kicker]').textContent = verdictWord.toUpperCase() + ' · score ' + (l.overall_score != null ? num(l.overall_score, 1) : '—');
     $('[data-insp-title]').textContent = app.addressOf(l) || C.charName(l);
     $('[data-insp-sub]').textContent = [money(l.rent), l.neighborhood, C.charName(l)].filter(Boolean).join(' · ');

@@ -1703,9 +1703,9 @@
           '<div><p class="kicker">All listings</p><h1 class="workspacehead__title">Every listing VERA checked</h1>' +
           '<p class="workspacehead__lede">Search once, compare the evidence, keep the city record beside the listing.</p></div>' +
           '<dl class="workspace-metrics" aria-label="Current VERA publication">' +
-            '<div><dt>Net</dt><dd>' + POOL.length + '</dd></div>' +
+            '<div><dt>Total</dt><dd>' + POOL.length + '</dd></div>' +
             '<div><dt>Shown</dt><dd data-browse-shown>' + f.length + '</dd></div>' +
-            '<div><dt>Clear</dt><dd>' + clearCount + '</dd></div>' +
+            '<div><dt>Passed</dt><dd>' + clearCount + '</dd></div>' +
             '<div><dt>Mapped</dt><dd>' + mappedCount + '</dd></div>' +
           '</dl>' +
         '</header>' +
@@ -2219,7 +2219,7 @@
           '<article class="casebook" aria-labelledby="casebook-title">' +
             '<header class="casebook__head"><div><p class="kicker">Selected listing</p><h2 id="casebook-title">' + esc(addressOf(selected) || C.charName(selected)) + '</h2>' +
               '<p>' + money(selected.rent) + ' · ' + esc(selected.neighborhood || (C.isJersey(selected) ? 'New Jersey' : 'NYC')) + ' · ' + esc(selected.source_name || 'public listing') + '</p></div>' +
-              '<div class="casebook-score"><span>VERA score</span><b>' + (selected.overall_score != null ? num(selected.overall_score, 1) : '—') + '</b><em>' + esc(selected.recommendation || 'Review') + '</em></div></header>' +
+              '<div class="casebook-score"><span>VERA score</span><b>' + (selected.overall_score != null ? num(selected.overall_score, 1) : '—') + '</b><em>' + esc(C.verdictWord(selected)) + '</em></div></header>' +
             '<div class="casebook__tabs" aria-label="Casebook actions"><span class="casebook__current" aria-current="page">Casebook</span>' +
               '<button type="button" data-open="' + esc(selected.listing_uid) + '">Open full report</button></div>' +
             moveInWatch +
