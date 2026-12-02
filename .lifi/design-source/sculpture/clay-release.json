@@ -1,11 +1,11 @@
 {
   "direction": "Owner-approved October 12 clay neighborhood, transparent tile artwork, handmade buttons and public copy pass.",
   "protectedVeraCopyOverrides": {
-    "vera/index.html": "bd58dc7eafea5e9aab2da2485c870c080a0dc201047f0db20ede8c13514b7a98",
-    "vera/sw.js": "1e4abd8ca6290ac5d36600cce476a7e3707845009c1f22768b9edebd6732dc38",
+    "vera/index.html": "bbdb3e2c108f17623dd0c2ff80e41d3aed0d6d2e5eaa8440887777cb4f59e9f5",
+    "vera/sw.js": "20260bfb6ff7cd1ae4b9efaa2ff0c0d8accb6c2153d998defb94c0e7784bac80",
     "vera/brand/index.html": "d8c20ef4b22abc561fe4d96cb21035a529cc7378fe3ab0f5fc54f5a0863bb3d7",
     "vera/assets/js/vera-core.js": "e70b94cda12dc365536c08d41a67c8421db9a50022779d00c9840cd392e81a99",
-    "vera/assets/js/vera-app.js": "9e36017283592318f747e184e984bec19846603e4c9951313d20dd2f7445b49a",
+    "vera/assets/js/vera-app.js": "e01c0d8c276e36f9a1dee2f29feced487e7f974c283da2565f4741abeccafcbb",
     "vera/assets/js/vera-ledger.js": "c98ffd4a4779f879519c1341e43db688ba2f3115097847af3eacee95164c424c",
     "vera/corrections/index.html": "5584e782f463f26b9516d5a45490714c4a31a0ddd525299f35a5f378f716d9f7",
     "vera/privacy/index.html": "29f0bd10908ce70543016597caa688123e249716002ff6bd4726dbe462613278",

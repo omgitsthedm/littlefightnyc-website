@@ -5,7 +5,7 @@
    badge the staleness instead of pretending the sweep just ran. */
 'use strict';
 
-var SHELL = 'vera-shell-v32';
+var SHELL = 'vera-shell-v33';
 var FEED = 'vera-feed-v2';
 /* Installation stores only the versioned UI shell. Publication data stays out
    of this list so its network-first, visibly timestamped fallback below remains
@@ -30,7 +30,7 @@ var SHELL_ASSETS = [
   '/vera/assets/js/vera-geo.js?v=61',
   '/vera/assets/js/vera-map.js?v=64',
   '/vera/assets/js/vera-ledger.js?v=70',
-  '/vera/assets/js/vera-app.js?v=76'
+  '/vera/assets/js/vera-app.js?v=77'
 ];
 /* The receipts were left out of this list, so an offline visitor got the
    drop but not the record of every previous drop — on a page whose whole

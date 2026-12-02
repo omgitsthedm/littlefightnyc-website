@@ -743,7 +743,7 @@
     var where = addressOf(l) || C.charName(l);
     var multi = urls.length > 1;
     return C.portrait(l, 640, 340, sweepHour()) +
-      '<span class="gal" data-gal data-gal-count="' + urls.length + '" data-gal-source-count="' + sourceCount + '" data-gal-where="' + esc(where) + '" role="region" tabindex="0" aria-label="Photo gallery for ' + esc(where) + ', showing ' + urls.length + (sourceCount > urls.length ? ' of ' + sourceCount : '') + ' photo' + (urls.length === 1 ? '' : 's') + '. Use the left and right arrow keys or the previous and next buttons to move; open a photo to view it full screen.">' + urls.map(function (u, i) {
+      '<span class="gal" data-gal data-gal-id="' + esc(String(l.listing_uid || l.id || '')) + '" data-gal-count="' + urls.length + '" data-gal-source-count="' + sourceCount + '" data-gal-where="' + esc(where) + '" role="region" tabindex="0" aria-label="Photo gallery for ' + esc(where) + ', showing ' + urls.length + (sourceCount > urls.length ? ' of ' + sourceCount : '') + ' photo' + (urls.length === 1 ? '' : 's') + '. Use the left and right arrow keys or the previous and next buttons to move; open a photo to view it full screen.">' + urls.map(function (u, i) {
         return '<button type="button" class="gal__slide" data-gal-shot="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + urls.length + ' for ' + esc(where) + ' full screen"><img class="gal__shot" ' + (i === 0 && lead !== false ? 'src="' + esc(C.plainPhoto(C.sharpPhoto(u))) + '"' + (C.plainPhoto(C.sharpPhoto(u)) !== C.sharpPhoto(u) ? ' data-sharp="' + esc(C.sharpPhoto(u)) + '"' : '') + ' loading="eager" fetchpriority="high"' : 'data-src="' + esc(C.sharpPhoto(u)) + '" loading="lazy"') + ' width="960" height="720" decoding="async" referrerpolicy="no-referrer" alt=""></button>';
       }).join('') + '</span>' +
       (multi ? '<button type="button" class="gal__btn gal__btn--prev" data-gal-step="-1" aria-label="Previous photo">' + C.icon('arrow', 'ico--flip') + '</button>' +
@@ -1128,9 +1128,6 @@
     var addr = addressOf(l);
     var unit = C.unitOf(l) === 'studio' ? 'Studio' : C.unitOf(l) === '1br' ? 'One bedroom' : esc(l.unit_type || 'Apartment');
     var place = window.__VERAG && window.__VERAG.ready() ? window.__VERAG.placeRead(l) : null;
-    var hoodLine = esc(l.neighborhood || (place && place.name) || '—');
-    if (l.borough && l.borough !== l.neighborhood) hoodLine += ', ' + esc(l.borough);
-    if (place && !place.agrees) hoodLine += ' <span class="dropcard__pinwarn">· pin sits in ' + esc(place.name) + '</span>';
     var mini = C.streetSnap(l, 360, 240, !addr);
     var stew = C.stewardOf(l);
     var spatial = C.spatialLine(l);
@@ -1172,7 +1169,7 @@
           '<div class="dropcard__main">' +
             '<p class="dropcard__rent">' + money(l.rent) + '<small> a month</small></p>' +
             '<h2 class="dropcard__name">' + unitPlain + ' in ' + esc(l.neighborhood || l.borough || 'New York') + '</h2>' +
-            '<p class="dropcard__hood">' + C.icon('pin') + '<span>' + esc(name) + (l.borough && l.borough !== l.neighborhood ? ', ' + esc(l.borough) : '') +
+            '<p class="dropcard__hood" data-place-uid="' + esc(l.listing_uid) + '">' + C.icon('pin') + '<span>' + esc(name) + (l.borough && l.borough !== l.neighborhood ? ', ' + esc(l.borough) : '') +
               (place && !place.agrees ? ' <span class="dropcard__pinwarn">· pin sits in ' + esc(place.name) + '</span>' : '') + '</span></p>' +
             '<ul class="dropcard__checks">' +
               '<li>' + C.icon('train') + '<span>' + (t ? t.mins + ' minute walk to ' + esc(kind) + ' (' + esc(t.name) + ')' : 'No station found close by. Check the walk yourself') + '</span></li>' +
@@ -3277,8 +3274,45 @@
 
   window.addEventListener('hashchange', routeSmooth);
 
-  /* Minimaps and place-truth arrive when the neighborhood polygons land. */
-  document.addEventListener('vera:geo', function () { if (D) renderRoute(); });
+  /* Minimaps and place-truth arrive when the neighborhood polygons land, after the
+     first paint. Carry the photo galleries already on screen across that redraw, so a
+     loaded photo is not thrown away and painted again (and a swipe keeps its place). */
+  document.addEventListener('vera:geo', function () {
+    if (!D) return;
+    /* On Today the outlines only add a "pin sits in" note beside an address; write that
+       note in place instead of redrawing the page under the reader. */
+    if (state.route === 'today') {
+      document.querySelectorAll('#main [data-page] [data-place-uid]').forEach(function (line) {
+        var l = byUid(line.getAttribute('data-place-uid'));
+        var place = l && window.__VERAG && window.__VERAG.ready() ? window.__VERAG.placeRead(l) : null;
+        var text = line.lastElementChild;
+        if (!place || place.agrees || !text || text.querySelector('.dropcard__pinwarn')) return;
+        var warn = document.createElement('span');
+        warn.className = 'dropcard__pinwarn';
+        warn.textContent = '· pin sits in ' + place.name;
+        text.appendChild(document.createTextNode(' '));
+        text.appendChild(warn);
+      });
+      return;
+    }
+    var kept = {};
+    document.querySelectorAll('#main [data-page] .gal[data-gal-id]').forEach(function (g) {
+      var id = g.getAttribute('data-gal-id');
+      // The whole photo block: slides, buttons, dots and the "Photo 2 of 4" line together.
+      if (id && !kept[id]) { kept[id] = g.parentNode; g.setAttribute('data-gal-left', String(g.scrollLeft)); }
+    });
+    renderRoute();
+    document.querySelectorAll('#main [data-page] .gal[data-gal-id]').forEach(function (g) {
+      var id = g.getAttribute('data-gal-id');
+      var old = kept[id], fresh = g.parentNode;
+      if (old && old !== fresh && !old.isConnected && old.className === fresh.className) {
+        fresh.parentNode.replaceChild(old, fresh);
+        var strip = old.querySelector('.gal[data-gal-left]');
+        if (strip) { strip.scrollLeft = +strip.getAttribute('data-gal-left') || 0; strip.removeAttribute('data-gal-left'); }
+        delete kept[id];
+      }
+    });
+  });
 
   /* ---------- boot ---------- */
 
