@@ -273,7 +273,7 @@ h1, h2, h3, h4 { text-wrap: balance; scroll-margin-top: 132px; }
 /* A grid item is as wide as its widest child unless told otherwise. Without this a
    sideways scroller inside a page pushed the whole page past the phone screen in Chrome. */
 .main { min-width: 0; min-height: 62vh; padding-bottom: 70px; }
-.page { padding-top: 8px; }
+.page { padding-top: 8px; display: flow-root; } /* children's top margins stay inside, so the page box never jumps when the placeholder is swapped out */
 
 .kicker {
   font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: 0.19em;

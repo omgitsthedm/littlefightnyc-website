@@ -262,8 +262,30 @@
     }
   }, true);
 
+  function wakeHeldPhotos(scope) {
+    (scope || document).querySelectorAll('img.gal__shot[data-src]').forEach(function (img) {
+      img.setAttribute('src', img.getAttribute('data-src'));
+      img.removeAttribute('data-src');
+    });
+  }
+  function isLeadPhoto(t) {
+    return t && t.tagName === 'IMG' && t.classList && t.classList.contains('gal__shot') && t.getAttribute('fetchpriority') === 'high';
+  }
+  document.addEventListener('error', function (e) { if (isLeadPhoto(e.target)) wakeHeldPhotos(); }, true);
+
   document.addEventListener('load', function (e) {
     var t = e.target;
+    if (isLeadPhoto(t)) {
+      wakeHeldPhotos();
+      var sharp = t.getAttribute('data-sharp');
+      if (sharp) {
+        t.removeAttribute('data-sharp');
+        var pre = new Image();
+        pre.referrerPolicy = 'no-referrer';
+        pre.onload = function () { if (t.isConnected) t.setAttribute('src', sharp); };
+        pre.src = sharp;
+      }
+    }
     if (t && t.tagName === 'IMG' && t.classList && t.classList.contains('gal__shot') && t.naturalHeight > t.naturalWidth) t.classList.add('is-tall');
   }, true);
 
@@ -709,7 +731,12 @@
     return isNaN(d.getTime()) ? null : (d.getUTCHours() + 20) % 24;
   }
 
-  function gallery(l) {
+  /* Only the first photo on the screen loads at once, first in line, from the lighter
+     600-wide file; the sharp copy replaces it as soon as it has arrived. Every other
+     photo is held (data-src) until then, so the first one gets the whole connection on a
+     slow phone; then they load lazily as they come near. Pass lead = false for cards
+     past the first. */
+  function gallery(l, lead) {
     var sourceCount = (l.image_urls || []).length;
     var urls = (l.image_urls || []).map(function (u) { return trustedURL(u, 'image'); }).filter(Boolean).slice(0, 12);
     if (!urls.length) return C.portrait(l, 640, 340, sweepHour());
@@ -717,7 +744,7 @@
     var multi = urls.length > 1;
     return C.portrait(l, 640, 340, sweepHour()) +
       '<span class="gal" data-gal data-gal-count="' + urls.length + '" data-gal-source-count="' + sourceCount + '" data-gal-where="' + esc(where) + '" role="region" tabindex="0" aria-label="Photo gallery for ' + esc(where) + ', showing ' + urls.length + (sourceCount > urls.length ? ' of ' + sourceCount : '') + ' photo' + (urls.length === 1 ? '' : 's') + '. Use the left and right arrow keys or the previous and next buttons to move; open a photo to view it full screen.">' + urls.map(function (u, i) {
-        return '<button type="button" class="gal__slide" data-gal-shot="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + urls.length + ' for ' + esc(where) + ' full screen"><img class="gal__shot" src="' + esc(C.sharpPhoto(u)) + '" width="960" height="720" loading="' + (i > 1 ? 'lazy' : 'eager') + '" decoding="async" referrerpolicy="no-referrer" alt=""></button>';
+        return '<button type="button" class="gal__slide" data-gal-shot="' + i + '" aria-label="Open photo ' + (i + 1) + ' of ' + urls.length + ' for ' + esc(where) + ' full screen"><img class="gal__shot" ' + (i === 0 && lead !== false ? 'src="' + esc(C.plainPhoto(C.sharpPhoto(u))) + '"' + (C.plainPhoto(C.sharpPhoto(u)) !== C.sharpPhoto(u) ? ' data-sharp="' + esc(C.sharpPhoto(u)) + '"' : '') + ' loading="eager" fetchpriority="high"' : 'data-src="' + esc(C.sharpPhoto(u)) + '" loading="lazy"') + ' width="960" height="720" decoding="async" referrerpolicy="no-referrer" alt=""></button>';
       }).join('') + '</span>' +
       (multi ? '<button type="button" class="gal__btn gal__btn--prev" data-gal-step="-1" aria-label="Previous photo">' + C.icon('arrow', 'ico--flip') + '</button>' +
         '<button type="button" class="gal__btn gal__btn--next" data-gal-step="1" aria-label="Next photo">' + C.icon('arrow') + '</button>' +
@@ -757,7 +784,7 @@
     if (!shots.length) return;
     lb.urls = Array.prototype.map.call(shots, function (shot) {
       var image = shot.querySelector('.gal__shot');
-      return image && (image.currentSrc || image.src);
+      return image && (image.getAttribute('data-sharp') || image.getAttribute('data-src') || image.currentSrc || image.src);
     }).filter(Boolean);
     if (!lb.urls.length) return;
     lb.idx = Math.min(lb.urls.length - 1, Math.max(0, idx || 0));
@@ -1138,7 +1165,7 @@
     var unitPlain = C.unitOf(l) === 'studio' ? 'Studio' : C.unitOf(l) === '1br' ? 'One bedroom' : esc(l.unit_type || 'Apartment');
     return '<article class="dropcard"' + bearing + ' data-drop-uid="' + esc(l.listing_uid) + '" style="--i:' + i + '">' +
       '<div class="dropcard__hit">' +
-        '<span class="dropcard__media">' + gallery(l) + freshBadge +
+        '<span class="dropcard__media">' + gallery(l, i === 0) + freshBadge +
           (i === 0 ? '<span class="dropcard__toppick">' + C.icon('grade') + 'Top pick</span>' : '') +
           '<span class="dropcard__no" aria-hidden="true">' + (i + 1) + '</span></span>' +
         '<div class="dropcard__body">' +
@@ -2695,6 +2722,10 @@
     else if (state.route === 'archive') renderArchive(page);
     else renderSystem(page);
     syncPressed(page);
+    /* A page with no lead photo, or one that never answers, still gets its photos. */
+    var leadShot = page.querySelector('img.gal__shot[fetchpriority="high"]');
+    if (!leadShot || leadShot.complete) wakeHeldPhotos();
+    else setTimeout(wakeHeldPhotos, 4000);
     applyReveals(page);
   }
 
@@ -3235,6 +3266,7 @@
     var idx = Math.round(gal.scrollLeft / gal.clientWidth);
     dots.forEach(function (d, i) { d.classList.toggle('is-on', i === idx); });
     /* Fetch the next two photos before they are swiped to, so none arrives blank. */
+    wakeHeldPhotos(gal);
     var ahead = gal.querySelectorAll('.gal__shot');
     for (var k = idx + 1; k <= idx + 2 && k < ahead.length; k++) ahead[k].loading = 'eager';
     var status = gal.parentNode.querySelector('[data-gal-status]');
