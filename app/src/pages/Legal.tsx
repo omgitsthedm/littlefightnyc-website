@@ -51,6 +51,9 @@ export default function Legal() {
             </p>
             <h2>Analytics</h2>
             <p>
+              Read <a href="https://business.safety.google/privacy/" target="_blank" rel="noreferrer">how Google processes personal information</a>, including cookies, identifiers, and IP addresses.
+            </p>
+            <p>
               Little Fight NYC uses Google Analytics to see which pages are useful and which contact paths work, and Microsoft Clarity heatmaps and session recordings to see where a page confuses people. Clarity masks what you type into forms and search. Through Clarity, Microsoft collects or receives personal data from this site, using cookies and similar technology, to provide Clarity and Microsoft Advertising. The TikTok Pixel is not active on this site. See Google’s <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">privacy policy</a> and Microsoft’s <a href="https://privacy.microsoft.com/en-us/privacystatement" target="_blank" rel="noreferrer">privacy statement</a> for how each company handles data.
             </p>
             <p>
