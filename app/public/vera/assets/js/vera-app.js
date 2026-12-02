@@ -267,6 +267,8 @@
       img.setAttribute('src', img.getAttribute('data-src'));
       img.removeAttribute('data-src');
     });
+    // The first photo is up (or never will be): the neighbourhood outlines may load now.
+    if (!scope) document.dispatchEvent(new CustomEvent('vera:lead'));
   }
   function isLeadPhoto(t) {
     return t && t.tagName === 'IMG' && t.classList && t.classList.contains('gal__shot') && t.getAttribute('fetchpriority') === 'high';

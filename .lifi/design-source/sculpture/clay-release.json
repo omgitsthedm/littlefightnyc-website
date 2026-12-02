@@ -1,11 +1,11 @@
 {
   "direction": "Owner-approved October 12 clay neighborhood, transparent tile artwork, handmade buttons and public copy pass.",
   "protectedVeraCopyOverrides": {
-    "vera/index.html": "bbdb3e2c108f17623dd0c2ff80e41d3aed0d6d2e5eaa8440887777cb4f59e9f5",
-    "vera/sw.js": "20260bfb6ff7cd1ae4b9efaa2ff0c0d8accb6c2153d998defb94c0e7784bac80",
+    "vera/index.html": "bf1ac1028a6f88ca0b106928dcea334475aa7e68cf7ee41ef4ba13e359afdd01",
+    "vera/sw.js": "8b5681b6dbd8fc1c1d36746a3f8154a7f8dbd0f5ff970ec26ebc06c551fa10df",
     "vera/brand/index.html": "d8c20ef4b22abc561fe4d96cb21035a529cc7378fe3ab0f5fc54f5a0863bb3d7",
     "vera/assets/js/vera-core.js": "e70b94cda12dc365536c08d41a67c8421db9a50022779d00c9840cd392e81a99",
-    "vera/assets/js/vera-app.js": "e01c0d8c276e36f9a1dee2f29feced487e7f974c283da2565f4741abeccafcbb",
+    "vera/assets/js/vera-app.js": "122a3b5a3ce65b13be3d47e20c69a514337b05cd86443104bfe2c32a63160778",
     "vera/assets/js/vera-ledger.js": "c98ffd4a4779f879519c1341e43db688ba2f3115097847af3eacee95164c424c",
     "vera/corrections/index.html": "5584e782f463f26b9516d5a45490714c4a31a0ddd525299f35a5f378f716d9f7",
     "vera/privacy/index.html": "29f0bd10908ce70543016597caa688123e249716002ff6bd4726dbe462613278",
@@ -20,7 +20,7 @@
     "vera/assets/icons/LICENSE-PHOSPHOR.txt": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11",
     "vera/assets/fonts/ibm-plex-serif-latin-400-normal.woff2": "cb2c5eee2c0a43ff30d2365407c7bc8b20e3bd90720a4a64102ba0b328022a02",
     "vera/manifest.webmanifest": "84f91e20d2cb1fbfc2590f79aa5f8a2f92c264f3417f38523b01b3592605eecb",
-    "vera/assets/js/vera-geo.js": "b80538f8862ba3782cf3d2016731929ce2228026027c23f56986eaff5a355b25"
+    "vera/assets/js/vera-geo.js": "b1e73433ab5dc409d64c59e44c6d9a1f6a10a1c1541e47de034a004d32509fb0"
   },
   "assets": {
     "app/public/assets/clay-library/environment-cloud-cumulus.webp": "3f5f0dfbc0abf5d99fff8cd0dd7dbba9128c299aaf5abef10e9709f698a4b15d",

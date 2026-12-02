@@ -111,10 +111,10 @@ for (const asset of [
   "./assets/css/vera.css?v=72",
   "./assets/js/vera-boot.js?v=1",
   "./assets/js/vera-core.js?v=64",
-  "./assets/js/vera-geo.js?v=61",
+  "./assets/js/vera-geo.js?v=62",
   "./assets/js/vera-map.js?v=64",
   "./assets/js/vera-ledger.js?v=70",
-  "./assets/js/vera-app.js?v=77",
+  "./assets/js/vera-app.js?v=78",
 ]) {
   mustContain("vera/index.html cache contract", index, asset);
   mustContain("vera/sw.js cache contract", serviceWorker, asset.replace("./", "/vera/"));
@@ -145,7 +145,7 @@ const glyphBytes = glyphStats.reduce((total, entry) => total + entry.size, 0);
 if (glyphBytes > 105_000_000) {
   failures.push(`Atlas glyph bundle exceeds its 105,000,000-byte release cap (${glyphBytes})`);
 }
-mustContain("vera/sw.js cache contract", serviceWorker, "vera-shell-v33");
+mustContain("vera/sw.js cache contract", serviceWorker, "vera-shell-v34");
 mustNotContain("vera-core.js", core, "before the lease is executed");
 mustNotContain("vera-app.js", app, "before the lease is executed");
 mustNotContain("vera-prerender.mjs", prerender, "before the lease is executed");

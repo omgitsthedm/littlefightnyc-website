@@ -35,6 +35,24 @@
     });
   }
 
+  /* On Today the outlines only add a small "pin sits in" note, so they wait until the
+     first photo is on screen (the app says so with 'vera:lead'), or four seconds at most.
+     Any other page, or leaving Today, starts them at once. */
+  var geoStarted = false;
+  function startGeo() {
+    if (geoStarted) return;
+    geoStarted = true;
+    loadGeo();
+  }
+  var hash = location.hash || '';
+  if (hash && !/^#\/?(today)?(\?.*)?$/.test(hash)) startGeo();
+  else {
+    document.addEventListener('vera:lead', startGeo);
+    window.addEventListener('hashchange', startGeo);
+    setTimeout(startGeo, 4000);
+  }
+
+  function loadGeo() {
   fetch('./assets/geo/hoods-full.json', { cache: 'force-cache' })
     .catch(function () { return fetch('./assets/geo/hoods.json', { cache: 'force-cache' }); })
     .then(function (r) { return r.json(); })
@@ -53,6 +71,7 @@
       document.dispatchEvent(new CustomEvent('vera:geo'));
     })
     .catch(function () { /* the app degrades to the abstract map */ });
+  }
 
   function inRing(lat, lng, ring) {
     var inside = false;
