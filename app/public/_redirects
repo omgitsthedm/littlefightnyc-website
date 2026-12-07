@@ -72,10 +72,10 @@ https://lab.littlefightnyc.com/*    https://littlefightnyc.com/examples/lab/  30
 
 # These are client onboarding tasks, not public search-answer pages. Preserve
 # old inbound links without exposing a client-specific collection checklist.
-/answers/help/web-content-collection/  /services/custom-local-websites/  301
-/answers/help/web-content-collection   /services/custom-local-websites/  301
-/answers/help/web-homepage-priority/   /services/custom-local-websites/  301
-/answers/help/web-homepage-priority    /services/custom-local-websites/  301
+/answers/help/web-content-collection/  /services/custom-local-websites/  301!
+/answers/help/web-content-collection   /services/custom-local-websites/  301!
+/answers/help/web-homepage-priority/   /services/custom-local-websites/  301!
+/answers/help/web-homepage-priority    /services/custom-local-websites/  301!
 
 # --- Instant-scan retirement (2026-07-19): one audit door
 /audit/                  /tech-audit/                      301
