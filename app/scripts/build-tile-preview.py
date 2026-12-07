@@ -65,7 +65,9 @@ RETIRED_PUBLISHED_ASSETS = (
     'assets/proof/case-public-house-creative.webp',
     'assets/proof/optimized/tile-public-house-creative-480.webp',
 )
-RETIRED_PUBLISHED_DIRECTORIES = ('brand-kit',)
+# The Brand Kit is a self-contained, public static experience. Vite does not
+# copy it through the tile output, so preserve it explicitly from public/.
+PRESERVED_PUBLISHED_DIRECTORIES = ('brand-kit',)
 
 INDEXED_HELP_ANSWERS = frozenset(json.loads((APP/'preview-content/search-policy.json').read_text())['indexedHelpAnswers'])
 INDEXED_WEBSITE_MARKETS = frozenset(json.loads((APP/'preview-content/search-policy.json').read_text())['indexedWebsiteMarkets'])
@@ -192,6 +194,29 @@ pages.update(review_reader_pages(reviews, review_families))
 for filename in ['live-pages.json','answer-pages.json','market-pages.json','qr-pages.json']:
     for p in load(filename): pages[p['path']] = p
 for p in load('pages.json'): pages[p['path']] = p
+
+def visible_faq_pairs(blocks, section_heading):
+    """Use only the visible H3 question and following paragraph answer pairs."""
+    pairs=[]
+    in_section=False
+    for index, block in enumerate(blocks):
+        if block.get('type') == 'h2':
+            in_section = block.get('text') == section_heading
+            continue
+        if not in_section or block.get('type') != 'h3':
+            continue
+        answer = next((candidate.get('text', '') for candidate in blocks[index + 1:]
+                       if candidate.get('type') == 'p'), '')
+        if not answer:
+            raise RuntimeError(f'{section_heading}: question is missing its visible answer')
+        pairs.append({'question': block['text'], 'answer': answer})
+    return pairs
+
+ongoing_care = pages.get('/services/ongoing-care/')
+if ongoing_care:
+    ongoing_care['faqs'] = visible_faq_pairs(ongoing_care.get('contentBlocks', []), 'Ongoing support questions')
+    if len(ongoing_care['faqs']) != 4:
+        raise RuntimeError('Ongoing website support must expose exactly four visible FAQ pairs')
 topic_tiles = load('topic-tiles.json')
 for tile in topic_tiles:
     path = '/answers/help/'+tile['id']+'/'
@@ -609,8 +634,13 @@ def article(p):
     if path=='/services/custom-local-websites/':
         body+=(CONTENT/'website-reference.html').read_text()
         body+=(CONTENT/'website-body.html').read_text()
+        body+=sections_html([{'heading':'A useful first website question','links':[
+            {'label':'Does my small business need a website?', 'href':'/answers/does-my-small-business-need-a-website/'}]}])
     elif path in anchor_paths:
         body+=anchor_bodies[anchor_paths[path]]['body']
+        if path=='/services/business-systems/':
+            body+=sections_html([{'heading':'Choosing a point-of-sale system','links':[
+                {'label':'How do I pick a POS system?', 'href':'/answers/how-to-pick-a-pos-system/'}]}])
     elif p.get('_homeGroup'):
         body+=render_group_sections(p['_homeGroup'],link)
     elif p.get('_answerGuide'):
@@ -923,7 +953,7 @@ def head(q, home=False):
 
 def topbar(home=False):
     question_link='<a class="start-button" href="/tech-audit/" data-reader-link><span>Get help</span><span class="help-button__plus" aria-hidden="true">+</span></a>'
-    services=''  # The current master has Websites and Our work in the header.
+    services=link('Services','/services/')
     return '<header class="topbar"><a class="wordmark pill" href="/" aria-label="Little Fight NYC homepage">'+steam_mark()+'<span>little fight <span class="nyc">NYC</span></span></a><nav class="primary-nav" aria-label="Main navigation">'+link('Websites','/services/custom-local-websites/')+services+link('Our work','/examples/')+question_link+'</nav><button class="explore-toggle pill" id="explore-toggle" aria-controls="explore-menu" aria-haspopup="dialog" aria-expanded="false" aria-label="Search answers and services"><span class="explore-label">Search answers</span><span class="nav-symbol" aria-hidden="true" style="--nav-asset:url(/assets/mineral/magnifying-glass-duotone.svg)"></span></button><button class="mobile-menu-toggle" id="menu-toggle" aria-controls="explore-menu" aria-haspopup="dialog" aria-expanded="false" aria-label="Explore services and work"><span class="nav-symbol" aria-hidden="true" style="--nav-asset:url(/assets/mineral/list-duotone.svg)"></span></button></header>'
 
 def contact_dock():
@@ -976,7 +1006,7 @@ def site_footer(path=None):
     return '<footer class="site-footer"><nav class="utility-nav" aria-label="More Little Fight">'+''.join(link(label,url) for label,url in [('Answers','/library/'),('Your business','/industries/'),('Reviews','/reviews/'),('About','/about/')])+('<button class="privacy-control" type="button" data-production-open-consent>Privacy choices</button>' if PRODUCTION else link('Privacy choices','/legal/'))+'</nav>'+'<nav class="utility-nav" aria-label="Little Fight NYC profiles">'+profiles+'</nav>'+languages+'<nav class="utility-nav utility-nav--places" aria-label="Where we work"><span class="utility-nav__label">Where we work</span>'+''.join(link(label,url) for label,url in WHERE_WE_WORK)+'</nav></footer>'
 
 def shell_end(home=False, path=None):
-    menu = '''<dialog id="explore-menu" aria-labelledby="explore-title"><div class="menu-panel"><button type="button" class="menu-close" aria-label="Close services and search">×</button><h2 id="explore-title">What brings you here?</h2><label class="sr-only" for="preview-search">Search questions, services and work</label><input id="preview-search" type="search" autocomplete="off" placeholder="Websites, booking, email, tech support…"><div id="search-results" aria-live="polite"></div><button class="motion pill" id="motion-toggle" aria-pressed="false" aria-label="Pause animations and image rotation"><span class="motion-label">Pause motion &amp; slideshows</span> <span aria-hidden="true">◌</span></button><nav class="preview-filters" aria-label="Explore by service"><button data-filter="web">Websites</button><button data-filter="it">Tech support</button><button data-filter="software">Software</button><button data-filter="consulting">Consulting</button><button data-filter="all" aria-pressed="true">All tiles</button></nav><nav class="menu-links">'''+''.join(link(label,url) for label,url in [('Website design','/services/custom-local-websites/'),('For your business','/industries/'),('See our work','/examples/'),('Read our reviews','/reviews/'),('Ask us a question','/tech-audit/')])+'''</nav></div></dialog>'''
+    menu = '''<dialog id="explore-menu" aria-labelledby="explore-title"><div class="menu-panel"><button type="button" class="menu-close" aria-label="Close services and search">×</button><h2 id="explore-title">What brings you here?</h2><label class="sr-only" for="preview-search">Search questions, services and work</label><input id="preview-search" type="search" autocomplete="off" placeholder="Websites, booking, email, tech support…"><div id="search-results" aria-live="polite"></div><button class="motion pill" id="motion-toggle" aria-pressed="false" aria-label="Pause animations and image rotation"><span class="motion-label">Pause motion &amp; slideshows</span> <span aria-hidden="true">◌</span></button><nav class="preview-filters" aria-label="Explore by service"><button data-filter="web">Websites</button><button data-filter="it">Tech support</button><button data-filter="software">Software</button><button data-filter="consulting">Consulting</button><button data-filter="all" aria-pressed="true">All tiles</button></nav><nav class="menu-links">'''+''.join(link(label,url) for label,url in [('Website design','/services/custom-local-websites/'),('Services','/services/'),('For your business','/industries/'),('See our work','/examples/'),('Read our reviews','/reviews/'),('Ask us a question','/tech-audit/')])+'''</nav></div></dialog>'''
     reader = '<dialog id="detail" aria-labelledby="detail-title"><section class="detail-window lf-reader reader-longform">'+workbench_header(family=None, contacts=channels(), dialog=True)+'<div id="detail-body" class="detail-body"></div><nav class="reader-navigation" aria-label="Reader navigation"><button type="button" id="reader-previous">Previous</button><button type="button" id="reader-hub">Back to home +</button><button type="button" id="reader-next">Next +</button></nav></section></dialog></body></html>'
     return ('' if home else site_footer(path)) + menu + reader
 
@@ -1136,16 +1166,16 @@ for relative in RETIRED_PUBLISHED_ASSETS:
     target = OUT / relative
     if target.is_file():
         target.unlink()
-for relative in RETIRED_PUBLISHED_DIRECTORIES:
+for relative in PRESERVED_PUBLISHED_DIRECTORIES:
     target = OUT / relative
     if target.is_dir():
         shutil.rmtree(target)
+    source = APP / 'public' / relative
+    if source.is_dir():
+        shutil.copytree(source, target)
 # Vite copies public/_redirects before this compiler runs. Keep the protected
-# source record locally, but do not publish a redirect to an omitted directory.
+# source record locally, including the redirect to the preserved Brand Kit.
 redirects = OUT / '_redirects'
-if redirects.is_file():
-    lines = redirects.read_text().splitlines()
-    redirects.write_text('\n'.join(line for line in lines if not line.lstrip().startswith('/brand-kit')) + '\n')
 total_tiles=Links();total_tiles.feed(home)
 missing=[t['href'] for t in total_tiles.tiles if t.get('href','').startswith('/') and urlsplit(t['href']).path not in pages]
 if missing:raise RuntimeError('Missing tile routes: '+str(missing))

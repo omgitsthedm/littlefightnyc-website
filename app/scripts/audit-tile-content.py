@@ -49,8 +49,8 @@ NAVIGATION_AFFORDANCE = re.compile(r"[↗↘↙↖→←↑↓➜➔⤴]")
 # credit remains readable while its license and original-source links stay in
 # the generated figure.
 UNSAFE_PHOTO_CREDIT = re.compile(r"<|>|\.mw-parser-output|@(?:media|import)|[{}]", re.I)
-# This must mirror the compiler's preserved-app boundary.  A reader companion
-# may be generated under /_readers/, while the public application itself keeps
+# This must mirror the compiler's preserved-app boundary. A reader companion
+# may be generated under /_readers/, while a public static experience keeps
 # its own document, robots policy, and byte-for-byte source copy.
 STANDALONE = ("/vera/", "/examples/audit/", "/examples/lab/", "/ads/", "/myspace-demo/")
 NOINDEX_PREFIXES = ("/markets/", "/photos/", "/answers/help/", "/_readers/")
@@ -69,8 +69,8 @@ RETIRED_PUBLISHED_ASSETS = (
     "assets/proof/case-public-house-creative.webp",
     "assets/proof/optimized/tile-public-house-creative-480.webp",
 )
-RETIRED_PUBLISHED_DIRECTORIES = ("brand-kit",)
-RETIRED_PUBLISHED_PATH_MARKERS = ("/brand-kit",)
+RETIRED_PUBLISHED_DIRECTORIES: tuple[str, ...] = ()
+RETIRED_PUBLISHED_PATH_MARKERS: tuple[str, ...] = ()
 FORBIDDEN_PUBLISHED_MARKERS = (
     "public house creative",
     "public-house-creative",
@@ -1073,6 +1073,7 @@ def audit(dist: Path, release: bool) -> tuple[list[str], dict[str, int]]:
         failures.append(f"only {stats['imported_sources']} imported sources and {stats['authored_guides']} authored guides were checked; expected at least 68 in total")
 
     for directory, label in (
+        (PUBLIC / "brand-kit", "Brand Kit"),
         (PUBLIC / "vera", "VERA"),
         (PUBLIC / "examples/lab", "Labs"),
         (PUBLIC / "examples/audit", "Audit"),
