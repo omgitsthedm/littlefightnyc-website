@@ -65,6 +65,7 @@ _GROUPS = (
             "/answers/google-business-profile-tips/", "/answers/google-business-profile-suspended/",
             "/journal/how-to-answer-google-reviews-nyc-business/", "/journal/how-to-get-your-business-into-chatgpt-answers/",
             "/journal/what-google-looks-for-business-website/",
+            "/journal/google-business-profile-photos-for-nyc-shops/",
         }),
     },
     {
@@ -206,8 +207,8 @@ def render_retained_answers(
     # 2026-10-17 consolidation: 12 overlapping answers and 4 journal notes now
     # 301 to the page that answers them; 2026-10-19: 3 more answers and 14 thin
     # journal notes folded into deepened articles (public/_redirects).
-    if len(answers) != 89 or len(journals) != 19:
-        raise ValueError(f"answer hub expected 89 answers and 19 journal notes, found {len(answers)} and {len(journals)}")
+    if len(answers) != 89 or len(journals) != 20:
+        raise ValueError(f"answer hub expected 89 answers and 20 journal notes, found {len(answers)} and {len(journals)}")
     groups = _group_paths(paths)
     # The map starts compact. All links remain in the document, but a visitor
     # sees six recognizable decisions instead of an undifferentiated link wall.

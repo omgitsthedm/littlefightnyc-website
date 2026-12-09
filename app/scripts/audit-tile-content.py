@@ -43,7 +43,8 @@ EXPECTED_REVIEW_DISTRIBUTION = {
 # One cost answer added: /answers/what-drives-the-cost-of-a-small-business-website-nyc/ (2026-12-09).
 # One redesign checklist answer added: /answers/website-redesign-checklist-small-business/ (2026-12-09).
 # One managed-IT comparison answer added: /answers/managed-it-vs-break-fix-small-business/ (2026-12-09).
-EXPECTED_ROUTE_COUNT = 402 - 17 - 17 + len(LAB_CATALOG) + 1 + EXPECTED_REVIEW_TILE_COUNT + 2 + 1 + 1 + 1
+# One profile-photos journal post added: /journal/google-business-profile-photos-for-nyc-shops/ (2026-12-09).
+EXPECTED_ROUTE_COUNT = 402 - 17 - 17 + len(LAB_CATALOG) + 1 + EXPECTED_REVIEW_TILE_COUNT + 2 + 1 + 1 + 1 + 1
 EXPECTED_CONSOLIDATED_GROUP_COUNT = 19
 NAVIGATION_AFFORDANCE = re.compile(r"[↗↘↙↖→←↑↓➜➔⤴]")
 # Credits are public attribution, not imported source markup.  A malformed
