@@ -72,9 +72,11 @@ PRESERVED_PUBLISHED_DIRECTORIES = ('brand-kit',)
 INDEXED_HELP_ANSWERS = frozenset(json.loads((APP/'preview-content/search-policy.json').read_text())['indexedHelpAnswers'])
 INDEXED_WEBSITE_MARKETS = frozenset(json.loads((APP/'preview-content/search-policy.json').read_text())['indexedWebsiteMarkets'])
 
-# Places we work (owner, 2026-10-19: restore direct links). Hubs and their question pages are
-# indexable; short town pages stay noindex unless replaced by a reviewed, distinct website offer.
-MARKET_INDEXABLE = re.compile(r'^/markets/(?:[a-z0-9-]+/(?:answers/[a-z0-9-]+/)?)?$')
+# Places we work (owner, 2026-10-19: restore direct links). Only the proven
+# markets (NYC, Martha's Vineyard, Arizona) and their question pages are
+# indexable; other town pages stay noindex unless replaced by a reviewed,
+# distinct website offer with real client proof there.
+MARKET_INDEXABLE = re.compile(r'^/markets/(?:(?:nyc|marthas-vineyard|arizona)/(?:answers/[a-z0-9-]+/)?)?$')
 WHERE_WE_WORK = [('New York City','/markets/nyc/'),('Martha’s Vineyard','/markets/marthas-vineyard/'),
                  ('Phoenix','/markets/arizona/phoenix/'),('All places','/markets/')]
 
@@ -1108,7 +1110,7 @@ write('search-index.json',json.dumps(rows,ensure_ascii=False,separators=(',',':'
 reader_routes = {path: reader_companion(path) or path for path in sorted(pages) if path != '/'}
 write('reader-routes.json', json.dumps(reader_routes, ensure_ascii=False, separators=(',', ':')))
 if PRODUCTION:
-    write('robots.txt','User-agent: *\nAllow: /\nDisallow: /.netlify/\nDisallow: /vera/data/\nSitemap: '+ORIGIN+'/sitemap-index.xml\n')
+    write('robots.txt','User-agent: *\nAllow: /\nDisallow: /.netlify/\nDisallow: /vera/data/\nSitemap: '+ORIGIN+'/sitemap-index.xml\nSitemap: '+ORIGIN+'/sitemap.xml\nSitemap: '+ORIGIN+'/image-sitemap.xml\n')
     urls=sorted(path for path in pages if indexable(path) and not path.startswith(STANDALONE))
     write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+E(p)+'</loc></url>' for p in urls)+'</urlset>')
     write('image-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+''.join('<url><loc>'+ORIGIN+'/case-studies/'+slug+'/</loc><image:image><image:loc>'+ORIGIN+'/'+E(c['image'].lstrip('/'))+'</image:loc></image:image></url>' for slug,c in cases.items() if c.get('image') and indexable('/case-studies/'+slug+'/'))+'</urlset>')

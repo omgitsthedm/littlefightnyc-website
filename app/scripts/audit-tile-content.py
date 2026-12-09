@@ -448,8 +448,9 @@ def indexable(route: str, meta: dict[str, dict]) -> bool:
         return True
     if route in INDEXED_WEBSITE_MARKETS:
         return True
-    # Mirrors the compiler: market hubs and their question pages are indexable (2026-10-19).
-    if re.match(r"^/markets/(?:[a-z0-9-]+/(?:answers/[a-z0-9-]+/)?)?$", route):
+    # Mirrors the compiler: only proven-market hubs and their question pages
+    # are indexable (NYC, Martha's Vineyard, Arizona).
+    if re.match(r"^/markets/(?:(?:nyc|marthas-vineyard|arizona)/(?:answers/[a-z0-9-]+/)?)?$", route):
         return True
     if route in ("/thanks/", "/404/") or route.startswith(NOINDEX_PREFIXES):
         return False
