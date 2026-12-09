@@ -185,6 +185,16 @@ export const SOURCE_CATALOG = {
     href: "https://wordpress.org/about/features/",
     note: "Official open-source software feature source.",
   },
+  wordpressHosting: {
+    label: "WordPress.org Hosting — checked Dec. 9, 2026",
+    href: "https://wordpress.org/hosting/",
+    note: "Self-hosted WordPress runs on hosting you choose; WordPress.com is the separate hosted service.",
+  },
+  wordpressSecurity: {
+    label: "WordPress.org Security — checked Dec. 9, 2026",
+    href: "https://wordpress.org/about/security/",
+    note: "WordPress powers more than 43% of the web; core security runs through a reviewed, team-led process.",
+  },
   squareOffline: {
     label: "Square: Process offline payments",
     href: "https://squareup.com/help/us/en/article/7777-process-card-payments-with-offline-mode",
