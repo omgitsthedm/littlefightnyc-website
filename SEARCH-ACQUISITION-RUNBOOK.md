@@ -343,7 +343,11 @@ in this table does not prove they need another page.
 `/journal/cybersecurity-for-small-business/`, `/about/`.
 Rotate in that order; record the last refreshed page and date here:
 
-- last refreshed: `/services/it-support/` 2026-12-09
+- last refreshed: `/areas/soho/` 2026-12-09 (ZIP codes 10012/10013 added to
+  description; `updated` bumped with it)
+- previously: `/areas/upper-east-side/` 2026-12-09 (ZIP codes
+  10021/10028/10065/10075 added to description; `updated` bumped)
+- previously: `/services/it-support/` 2026-12-09
   (summary and description now name the 9am–9pm Eastern response window and
   small-business audience; `updated` bumped with it)
 - previously: `/journal/wordpress-vs-webflow-vs-custom-nyc/` 2026-12-09
