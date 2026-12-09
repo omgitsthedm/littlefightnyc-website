@@ -312,7 +312,7 @@ assume a fixed daily allowance or repeat a queued request.
 | covered 2026-10-20 | wordpress vs custom website small business | /journal/wordpress-vs-webflow-vs-custom-nyc/ — [consolidation decision](https://github.com/omgitsthedm/littlefightnyc-website/pull/30#issuecomment-6262750124) |
 | done 2026-12-09 | how much does a small business website cost nyc (no prices: what drives cost, how to compare quotes) | /answers/what-drives-the-cost-of-a-small-business-website-nyc/ |
 | done 2026-12-09 | website redesign checklist small business | /answers/website-redesign-checklist-small-business/ |
-| pending | managed it services vs break fix small business | /answers/managed-it-vs-break-fix-small-business/ |
+| done 2026-12-09 | managed it services vs break fix small business | /answers/managed-it-vs-break-fix-small-business/ |
 | pending | google business profile photos tips (nyc storefront) | journal post |
 | pending | small business wifi keeps dropping (shop / restaurant) | /answers/small-business-wifi-keeps-dropping/ |
 | pending | it support brooklyn small business | /answers/it-support-brooklyn-small-business/ |
