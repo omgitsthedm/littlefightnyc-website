@@ -33,6 +33,7 @@ https://www.dakota.littlefightnyc.com/*  /.netlify/functions/retired-host  200!
 # serving duplicate copies of the entire site under retired Audit/Lab hosts.
 https://audit.littlefightnyc.com/*  https://littlefightnyc.com/examples/lab/  301!
 https://lab.littlefightnyc.com/*    https://littlefightnyc.com/examples/lab/  301!
+https://hey.littlefightnyc.com/*    https://littlefightnyc.com/:splat  301!
 
 # --- Service-slug renames (May 2026 — four-category restructure)
 /services/websites/      /services/custom-local-websites/  301
