@@ -297,6 +297,7 @@ assume a fixed daily allowance or repeat a queued request.
 - The nine refreshed case pages are live, self-canonical, indexable, and present in the sitemap. Google's current indexed results include Hair By Rachel Charles and Chromatic Painting & Design; CC Films, ClearHelp, Logan Loans and Grand Funding LLC were discovered but not indexed; The Break Room, Easy Tiger and The Tarot Hotline were unknown before recrawl requests.
 - Bing's five sitemap records had no reported errors or warnings; its main sitemap/index last-crawl date was August 19. URL counts overlap. Rachel's live test was indexable but its indexed record had not been crawled.
 - Bing AI Performance showed no citation data for June 29–September 28. This is the selected report's observation, not proof of zero citations on every engine.
+- Dec. 9, 2026: IndexNow submissions returned HTTP 200 for every changed/new/removed URL in the overhaul batches (31 first batch, then each batch after). The Webmaster Tools property selector (`venuecircuit.app/` shown by default) did not open to automated clicks in five attempts across separate windows (coordinate clicks, keyboard tabs, accessibility press, direct site URL) — selection is view-only state in the dashboard; ingestion through IndexNow and the submitted sitemaps is unaffected. A human click on the selector remains the only outstanding step.
 - Record accepted indexing requests separately from actual indexing. IndexNow acceptance also establishes a notification, not a crawl or citation. Do not repeat unchanged notifications as a maintenance loop.
 
 ### Query queue
@@ -343,7 +344,15 @@ in this table does not prove they need another page.
 `/journal/cybersecurity-for-small-business/`, `/about/`.
 Rotate in that order; record the last refreshed page and date here:
 
-- last refreshed: `/areas/soho/` 2026-12-09 (ZIP codes 10012/10013 added to
+- last refreshed: `/about/` 2026-12-09 (founded-2021/direct-accountability
+  sentence added; `updated` bumped with it)
+- previously: `/answers/help/it-security-basics/` 2026-12-09 (cybersecurity
+  journal URL already consolidates here; key-accounts sentence added)
+- previously: `/website-check/` 2026-12-09 (no-passwords/no-commitment line
+  surfaced in description)
+- previously: `/nationwide/` 2026-12-09 (free-first-look and response-window
+  lines added to description)
+- previously: `/areas/soho/` 2026-12-09 (ZIP codes 10012/10013 added to
   description; `updated` bumped with it)
 - previously: `/areas/upper-east-side/` 2026-12-09 (ZIP codes
   10021/10028/10065/10075 added to description; `updated` bumped)

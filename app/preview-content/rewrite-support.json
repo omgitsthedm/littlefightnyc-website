@@ -625,7 +625,7 @@
       "category": "it",
       "question": "What security basics should a small business check first?",
       "answer": "Start with a separate login for each person, a second sign-in step, current software, and a backup you have tested.",
-      "detail": "Give staff a clear way to report a strange message. These steps lower risk; they cannot remove it. Check who can change the key accounts and how the business would get back in. Little Fight NYC can check these basics with you and explain what each one protects.",
+      "detail": "Give staff a clear way to report a strange message. These steps lower risk. Check who can change the key accounts and how the business would get back in. Little Fight NYC can check these basics with you and explain each one. Start with email, domain, banking and payments.",
       "nextStep": "Bring the accounts and devices you most need to protect.",
       "guide": {
         "steps": [

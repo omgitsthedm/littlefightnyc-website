@@ -34,7 +34,7 @@ export default function About() {
             One studio <span className="lf-em">for all of it.</span>
           </>
         }
-        dek="The website, the fixes when things break, and the software you own. One person stays accountable, from the free first look to the final files."
+        dek="The website, the fixes when things break, and the software you own. One person stays accountable, from the free first look to the final files. Founded in 2021, David Marsh runs the studio directly, so the person who scopes the work builds it and supports it."
         pillars={[
           "A real person answers, 9am–9pm Eastern",
           "The tools the chains use, sized for your shop",
