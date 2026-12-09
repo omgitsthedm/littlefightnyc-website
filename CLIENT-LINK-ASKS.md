@@ -1,39 +1,34 @@
-# Client link asks — drafts for David to send
+# Client footer credits — audit result (Dec. 9, 2026)
 
-Prepared Dec. 9, 2026. Send only with each client's existing contact route.
-Ask once, politely. No incentives. A footer credit is the goal:
-"Madesite by Little Fight NYC" linking to https://littlefightnyc.com/
+David confirmed full permission on every footer. Live audit (footer
+region checked on each production homepage):
 
-## Template (email or text)
+Already credited in the footer (no ask needed):
+- Hair By Rachel Charles — hairbyrachelcharles.com
+- Chromatic Painting & Design — chromaticaz.com
+- CC Films — ccfilms.net
+- ClearHelp — clearhelp.org
+- Grand Funding LLC — grandfundingllc.com
+- Logan Loans — logan.loans
+- After Hours Agenda (owned) — afterhoursagenda.com
+- Brothers Pizzeria — brothers-pizza.netlify.app
+- Pole Position IT — pole-position-it.netlify.app
+- Legacy Music Group — legacy-music-group.netlify.app (credit in bundle)
+- Easy Tiger — easytigerglendale.com
+- The Break Room — thebreakroompoolhall.com
+- The Tarot Hotline — thetarothotline.com
+- Stephenie Powers — stepheniepowershair.com
+- Hiraya Group — hirayagroup.net
+- All Pets Animal Hospital — credit present in source footer;
+  README production URL currently 404s (hosting fix is separate work)
 
-Subject: Quick favor — a small credit link?
-
-Hi [Name] — hope [business] is running well.
-
-We're doing a cleanup of our own website so new customers can find us.
-Would you be open to a small footer credit on [site], like
-"Website by Little Fight NYC" linking to littlefightnyc.com?
-
-No rush and no pressure if the design doesn't allow it — just reply
-either way and we'll leave it there. Happy to send the exact line of
-code or a ready-made footer snippet if useful.
-
-Thanks,
-David — Little Fight NYC
-
-## Who to ask (live public client sites)
-
-1. Hair By Rachel Charles — hairbyrachelcharles.com — booking path case study
-2. Chromatic Painting & Design — chromaticaz.com — Phoenix contractor site
-3. CC Films — ccfilms.net — official film site
-4. ClearHelp — clearhelp.org — help service, three sites one backend
-5. Grand Funding LLC — grandfundingllc.com — top Google query already
-6. Logan Loans — logan.loans — Arizona lending site
-
-## Own properties (no ask needed — add directly when touched)
-
-- After Hours Agenda — afterhoursagenda.com — add footer credit next site update
-- VenueCircuit — venuecircuit.app — add "Built by Little Fight NYC" credit next update
+Deliberately not credited:
+- VenueCircuit — venuecircuit.app has NO credit. Its AGENTS.md line 20
+  records the owner's corrected brief: custom-domain projects must not
+  receive LFNYC branding, and production there is manual-deploy only.
+  Needs an explicit VenueCircuit-specific override before any change.
+- DeckSpace (archived), Surviving Game / Army & Navy Bags (no live
+  public site) — nothing to credit.
 
 ## Google Business Profile — December post draft
 
