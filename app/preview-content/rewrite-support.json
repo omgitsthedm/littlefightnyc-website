@@ -31,7 +31,7 @@
       "category": "it",
       "question": "Why does the Wi-Fi work in one room but not another?",
       "answer": "A strong signal in one room can turn weak in another because walls, distance, or nearby devices get in the way.",
-      "detail": "Test near the router, then in the room where work stops. Note which devices fail. At Little Fight NYC, we can check whether the cause is the placement, the equipment, or your internet service.",
+      "detail": "Test near the router, then where work stops. Note which devices fail. Then restart modem, wait, then router before judging the signal; a one-day fix points to upkeep, not placement. We can check placement, equipment or service.",
       "nextStep": "Tell us where the connection drops."
     },
     {
