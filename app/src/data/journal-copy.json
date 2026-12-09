@@ -231,6 +231,29 @@
       "next": ["Write ten ugly rush-hour orders and the nightly close.", "Run them on the exact hardware and plan quoted.", "Read payment, term, cancellation, support, and replacement terms.", "Document network, offline, cash, and escalation procedures."],
       "fit": "We help NYC venues map, test, network, and document the complete setup. We do not sell either POS and will not declare a winner from a feature grid.",
       "sources": ["toastOverview", {"label": "Clover POS systems", "href": "https://www.clover.com/pos-systems", "note": "Official Clover product source; confirm the exact seller and contract separately."}]
+    },
+    {
+      "slug": "google-business-profile-photos-for-nyc-shops",
+      "title": "Photos that help a shop get chosen",
+      "description": "Real photos of your storefront, work and team help nearby customers choose you. What to upload, what to skip, and how Google reviews them.",
+      "answer": "Add real photos of the entrance, the work, products and people — uploaded through Photos, Add photos on your profile. Google reviews uploads against its photo policies, so skip stock images and text-heavy graphics.",
+      "meaning": "Customers decide from the map and the photos before they call. A clear entrance photo, current work photos and a real interior answer “is this the place, and is it open?” faster than any paragraph. Google lets owners add photos and videos from Search or Maps and reviews them before they publish well.",
+      "watch": [
+        "Stock photos that make the shop look like somewhere else.",
+        "Old photos showing a past menu, past hours or staff who moved on.",
+        "Text-heavy graphics instead of the actual place and work.",
+        "Customer photos you never review after they appear."
+      ],
+      "next": [
+        "Photograph the entrance from the street in daylight, with the sign readable.",
+        "Add current work, products and team photos through Photos, Add photos.",
+        "Set a cover photo and logo separately so the profile header is unmistakable.",
+        "Check the profile monthly and remove anything outdated."
+      ],
+      "fit": "We set up the profile, website and photos as one consistent listing — same name, hours, phone and pictures across Google and your site. You keep the accounts.",
+      "sources": [
+        "googlePhotos"
+      ]
     }
   ]
 }

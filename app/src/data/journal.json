@@ -506,5 +506,28 @@
     "answer": "Usually not. Toast hardware only runs Toast, and Clover hardware is tied to the payment account it was sold with. Plan on new hardware when you switch, and factor that into how carefully you choose the first time."
    }
   ]
+ },
+ {
+  "slug": "google-business-profile-photos-for-nyc-shops",
+  "category": "guide",
+  "title": "Google Business Profile Photos for NYC Shops",
+  "description": "Real photos of your storefront, work and team help nearby customers choose you. What to upload, what to skip, and how Google reviews them.",
+  "published": "December 9, 2026",
+  "updated": "December 9, 2026",
+  "html": "<p>Short answer: <strong>Real photos of the entrance, the work, products and team help nearby customers choose you.</strong> Add them through Photos, Add photos on your profile. Google reviews uploads against its photo and video policies, so current, honest pictures beat stock images and text-heavy graphics.</p>\n\n<h2>What this means for your business</h2>\n<p>Customers decide from the map and the photos before they call. A clear entrance photo, current work photos and a real interior answer “is this the place, and is it open?” faster than any paragraph. Google lets owners add photos and videos from Search or Maps and reviews them before they publish well.</p>\n\n<h2>What to watch</h2><ul><li>Stock photos that make the shop look like somewhere else.</li><li>Old photos showing a past menu, past hours or staff who moved on.</li><li>Text-heavy graphics instead of the actual place and work.</li><li>Customer photos you never review after they appear.</li></ul>\n\n<h2>Do this next</h2>\n<ol><li>Photograph the entrance from the street in daylight, with the sign readable.</li><li>Add current work, products and team photos through Photos, Add photos.</li><li>Set a cover photo and logo separately so the profile header is unmistakable.</li><li>Check the profile monthly and remove anything outdated.</li></ol>\n\n<h2>When Little Fight fits</h2>\n<p>We set up the profile, website and photos as one consistent listing — same name, hours, phone and pictures across Google and your site. You keep the accounts.</p>\n<p><a href=\"/tech-audit/\">Get a plain-English second opinion</a></p>\n<section class=\"lf-post__sources\" aria-labelledby=\"journal-sources\"><h2 id=\"journal-sources\">Sources and further reading</h2><p>Product features and rules can change. Use the linked source as the current word.</p><ul><li><a href=\"https://support.google.com/business/answer/6103862\" target=\"_blank\" rel=\"noreferrer\">Google Business Profile Help: Manage your Business Profile photos &amp; videos — checked Dec. 9, 2026</a> — Add photos and videos from Search or Maps; uploads are reviewed against Google's photo and video policies.</li></ul></section>",
+  "faq": [
+   {
+    "question": "How many photos should a shop add?",
+    "answer": "Enough to answer the visit questions: entrance, work, products, team and interior. A focused set of current photos beats a large stale album. Add new ones as work, menu or space changes."
+   },
+   {
+    "question": "Can I use stock photos on my profile?",
+    "answer": "Google reviews uploads against its photo and video policies, and stock imagery misrepresents the actual place. Use real photos of the business; keep stock imagery, if any, off the profile."
+   },
+   {
+    "question": "Who can remove a bad customer photo?",
+    "answer": "You can delete your own uploads from the profile. For customer-added photos you can request removal through the profile when a photo violates policy or misrepresents the business."
+   }
+  ]
  }
 ]

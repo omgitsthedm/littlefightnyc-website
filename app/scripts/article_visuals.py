@@ -48,6 +48,7 @@ ARTICLES = {
     '/journal/how-to-answer-google-reviews-nyc-business/': ('Google & Maps', 'object-mail'),
     '/answers/is-local-seo-worth-it/': ('Local search', 'object-yellow-taxi-v1'),
     '/journal/what-google-looks-for-business-website/': ('Local search', 'object-map-red-pin'),
+    '/journal/google-business-profile-photos-for-nyc-shops/': ('Local search', 'object-map-red-pin'),
     '/journal/how-to-get-your-business-into-chatgpt-answers/': ('AI search', 'symbol-browser'),
     '/journal/questions-nyc-owners-actually-ask-us-about-ai/': ('AI search', 'object-rubber-duck'),
     '/journal/ada-website-lawsuits-nyc-small-business/': ('Accessibility', 'object-desk-workstation'),

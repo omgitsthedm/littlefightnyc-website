@@ -85,6 +85,11 @@ export const SOURCE_CATALOG = {
     href: "https://support.google.com/business/answer/2911778",
     note: "Official claim and verification instructions.",
   },
+  googlePhotos: {
+    label: "Google Business Profile Help: Manage your Business Profile photos & videos — checked Dec. 9, 2026",
+    href: "https://support.google.com/business/answer/6103862",
+    note: "Add photos and videos from Search or Maps; uploads are reviewed against Google's photo and video policies.",
+  },
   googleReviews: {
     label: "Google: Manage customer reviews",
     href: "https://support.google.com/business/answer/3474050?hl=en",

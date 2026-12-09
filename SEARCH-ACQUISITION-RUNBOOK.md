@@ -313,7 +313,7 @@ assume a fixed daily allowance or repeat a queued request.
 | done 2026-12-09 | how much does a small business website cost nyc (no prices: what drives cost, how to compare quotes) | /answers/what-drives-the-cost-of-a-small-business-website-nyc/ |
 | done 2026-12-09 | website redesign checklist small business | /answers/website-redesign-checklist-small-business/ |
 | done 2026-12-09 | managed it services vs break fix small business | /answers/managed-it-vs-break-fix-small-business/ |
-| pending | google business profile photos tips (nyc storefront) | journal post |
+| done 2026-12-09 | google business profile photos tips (nyc storefront) | /journal/google-business-profile-photos-for-nyc-shops/ |
 | pending | small business wifi keeps dropping (shop / restaurant) | /answers/small-business-wifi-keeps-dropping/ |
 | pending | it support brooklyn small business | /answers/it-support-brooklyn-small-business/ |
 | pending | web design brooklyn small business | /answers/web-design-brooklyn-small-business/ |
