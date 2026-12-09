@@ -40,6 +40,7 @@ const ARCHETYPE_BY_SLUG: Record<string, AnswerArchetype> = {
   "how-to-find-good-it-guy-reddit": "versus",
   "squarespace-vs-hiring-web-designer-reddit": "versus",
   "wix-vs-custom-website-reddit": "versus",
+  "website-redesign-checklist-small-business": "versus",
   "web-developer-ghosted-me-reddit": "versus",
   "best-pos-system-small-business-reddit": "versus",
   "square-vs-toast-reddit": "versus",
@@ -154,6 +155,7 @@ export const ANSWER_CLUSTERS: AnswerCluster[] = [
       "when-custom-business-system-beats-saas",
       "does-my-small-business-need-a-website-reddit",
       "instagram-instead-of-a-website-nyc-shop",
+      "website-redesign-checklist-small-business",
     ],
   },
   {

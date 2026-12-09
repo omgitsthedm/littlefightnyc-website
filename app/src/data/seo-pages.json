@@ -468,6 +468,29 @@
       ]
     },
     {
+      "path": "/answers/website-redesign-checklist-small-business/",
+      "title": "Website Redesign Checklist for Small Businesses | Little Fight NYC",
+      "description": "Before you redesign, test the call, booking and form paths on a phone, protect your page addresses, and confirm who owns the accounts. A checklist in the right order.",
+      "h1": "Website redesign checklist: what to check before you rebuild",
+      "shortAnswer": "Short answer: check the customer path before the pages. Call, booking and form paths, mobile speed, account ownership, and what content moves — in that order. Most redesigns fail on ownership and upkeep, not colors.",
+      "type": "Article",
+      "image": "/assets/hero-laptop.webp",
+      "faq": [
+        {
+          "question": "How much does a redesign cost compared with a new site?",
+          "answer": "It depends on what carries over: content, connections and addresses. A redesign that keeps working booking and content usually reuses more than a from-scratch build. Compare written scopes, not labels."
+        },
+        {
+          "question": "Will a redesign hurt my Google traffic?",
+          "answer": "It can if addresses change without forwards or content disappears. Plan the address list first and forward every moved page, then ask Google to re-check the changed pages."
+        },
+        {
+          "question": "How long does a redesign take?",
+          "answer": "A website can be ready in six weeks or less when scope and materials are agreed, under our standard written plan. Your timeline depends on content readiness and the connections involved."
+        }
+      ]
+    },
+    {
       "path": "/answers/what-drives-the-cost-of-a-small-business-website-nyc/",
       "title": "What a Small Business Website Costs in NYC | Little Fight NYC",
       "description": "Website quotes vary because scopes vary. Pages, booking, payments, copy, photos and care drive the cost — how to compare written scopes before you buy.",
