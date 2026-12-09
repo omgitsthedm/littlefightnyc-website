@@ -343,7 +343,10 @@ in this table does not prove they need another page.
 `/journal/cybersecurity-for-small-business/`, `/about/`.
 Rotate in that order; record the last refreshed page and date here:
 
-- last refreshed: `/journal/wordpress-vs-webflow-vs-custom-nyc/` 2026-12-09
+- last refreshed: `/services/it-support/` 2026-12-09
+  (summary and description now name the 9am–9pm Eastern response window and
+  small-business audience; `updated` bumped with it)
+- previously: `/journal/wordpress-vs-webflow-vs-custom-nyc/` 2026-12-09
   (sourced WordPress.org Hosting and Security facts added — powers more
   than 43% of the web; self-hosted WordPress needs chosen hosting;
   `updated` bumped with it)
