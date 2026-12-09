@@ -344,7 +344,10 @@ in this table does not prove they need another page.
 `/journal/cybersecurity-for-small-business/`, `/about/`.
 Rotate in that order; record the last refreshed page and date here:
 
-- last refreshed: `/about/` 2026-12-09 (founded-2021/direct-accountability
+- last refreshed: `/` 2026-12-09 (cycle 2: hero paragraph now says
+  remotely across the United States, matching the meta description;
+  `updated` bumped with it)
+- previously: `/about/` 2026-12-09 (founded-2021/direct-accountability
   sentence added; `updated` bumped with it)
 - previously: `/answers/help/it-security-basics/` 2026-12-09 (cybersecurity
   journal URL already consolidates here; key-accounts sentence added)
