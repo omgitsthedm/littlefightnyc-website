@@ -344,7 +344,10 @@ in this table does not prove they need another page.
 `/journal/cybersecurity-for-small-business/`, `/about/`.
 Rotate in that order; record the last refreshed page and date here:
 
-- last refreshed: `/services/` 2026-12-09 (cycle 2: stale
+- last refreshed: `/services/custom-local-websites/` 2026-12-09 (cycle 2:
+  summary and meta description aligned to NYC + nationwide wording with
+  response-window line; `updated` bumped with it)
+- previously: `/services/` 2026-12-09 (cycle 2: stale
   capture-date caption removed from the work wall; `updated` bumped)
 - previously: `/` 2026-12-09 (cycle 2: hero paragraph now says
   remotely across the United States, matching the meta description;
