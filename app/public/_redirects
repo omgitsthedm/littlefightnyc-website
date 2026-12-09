@@ -34,6 +34,8 @@ https://www.dakota.littlefightnyc.com/*  /.netlify/functions/retired-host  200!
 https://audit.littlefightnyc.com/*  https://littlefightnyc.com/examples/lab/  301!
 https://lab.littlefightnyc.com/*    https://littlefightnyc.com/examples/lab/  301!
 https://hey.littlefightnyc.com/*    https://littlefightnyc.com/:splat  301!
+https://littlefightnyc.netlify.app/*  https://littlefightnyc.com/:splat  301!
+https://main--littlefightnyc.netlify.app/*  https://littlefightnyc.com/:splat  301!
 
 # --- Service-slug renames (May 2026 — four-category restructure)
 /services/websites/      /services/custom-local-websites/  301
