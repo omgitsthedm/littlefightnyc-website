@@ -314,9 +314,9 @@ assume a fixed daily allowance or repeat a queued request.
 | done 2026-12-09 | website redesign checklist small business | /answers/website-redesign-checklist-small-business/ |
 | done 2026-12-09 | managed it services vs break fix small business | /answers/managed-it-vs-break-fix-small-business/ |
 | done 2026-12-09 | google business profile photos tips (nyc storefront) | /journal/google-business-profile-photos-for-nyc-shops/ |
-| pending | small business wifi keeps dropping (shop / restaurant) | /answers/small-business-wifi-keeps-dropping/ |
-| pending | it support brooklyn small business | /answers/it-support-brooklyn-small-business/ |
-| pending | web design brooklyn small business | /answers/web-design-brooklyn-small-business/ |
+| covered 2026-12-09 | small business wifi keeps dropping (shop / restaurant) | /answers/help/wifi/ — journal page already consolidated here (301); guide refreshed with ordered modem/router restart step instead of a duplicate answer page |
+| covered 2026-12-09 | it support brooklyn small business | /areas/ hub via the /areas/brooklyn/ 301 fold — 1 Brooklyn impression in GSC (Dec 2026); reopen only if Brooklyn demand appears |
+| covered 2026-12-09 | web design brooklyn small business | /areas/ hub via the /areas/brooklyn/ 301 fold — same GSC evidence as above; no look-alike Brooklyn pages |
 
 WordPress comparison reconciliation, 2026-10-20: before this review, the
 canonical journal guide was already integrated in `main` at
