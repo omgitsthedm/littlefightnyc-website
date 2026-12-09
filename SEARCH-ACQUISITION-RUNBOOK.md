@@ -343,7 +343,11 @@ in this table does not prove they need another page.
 `/journal/cybersecurity-for-small-business/`, `/about/`.
 Rotate in that order; record the last refreshed page and date here:
 
-- last refreshed: `/services/custom-local-websites/` 2026-10-20
+- last refreshed: `/journal/wordpress-vs-webflow-vs-custom-nyc/` 2026-12-09
+  (sourced WordPress.org Hosting and Security facts added — powers more
+  than 43% of the web; self-hosted WordPress needs chosen hosting;
+  `updated` bumped with it)
+- previously: `/services/custom-local-websites/` 2026-10-20
   ([PR #32](https://github.com/omgitsthedm/littlefightnyc-website/pull/32):
   added a phone-based cleanup-versus-rebuild check, named update and backup
   responsibilities, and a dated WordPress source; authored date updated)
