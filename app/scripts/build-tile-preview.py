@@ -843,6 +843,7 @@ LOCAL_BUSINESS = {'@type':'LocalBusiness','@id':ORIGIN+'/#localbusiness','name':
     'areaServed':[{'@type':'City','name':'New York','containedInPlace':{'@type':'State','name':'New York'}},{'@type':'Country','name':'United States'}],
     'openingHoursSpecification':{'@type':'OpeningHoursSpecification','dayOfWeek':['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],'opens':'09:00','closes':'21:00'},
     'knowsAbout':['small business websites','small business IT support','Mac and Windows computers','Microsoft 365','business email','Wi-Fi networks','printers','data backup','tech consulting','custom business software','Google Business Profile'],
+    'aggregateRating':{'@type':'AggregateRating','ratingValue':'5.0','reviewCount':'9'},
     'hasMap':REVIEWS_PROFILE,
     'parentOrganization':{'@id':ORIGIN+'/#organization'},
     'sameAs':PROFILE_URLS}
@@ -868,7 +869,7 @@ def head(q, home=False):
     card = social_card(q, reader_family(q), visual.get('desktop'),
                        {'src':lab_tile_image(lab), 'alt':lab.get('tileImageAlt') or lab['name']} if lab else None)
     graph=[{'@type':'Organization','@id':ORIGIN+'/#organization','name':'Little Fight NYC','founder':{'@id':DAVID_ID},'url':ORIGIN+'/', 'telephone':'+16463600318','email':'hello@littlefightnyc.com','logo':ORIGIN+'/icon-512.png','image':ORIGIN+'/icon-512.png','sameAs':PROFILE_URLS}, {'@type':'WebSite','@id':ORIGIN+'/#website','name':'Little Fight NYC','url':ORIGIN+'/', 'publisher':{'@id':ORIGIN+'/#organization'}},{'@type':'WebPage','@id':ORIGIN+path+'#webpage','url':ORIGIN+path,'name':q.get('title'),'description':q.get('description'),'isPartOf':{'@id':ORIGIN+'/#website'},'publisher':{'@id':ORIGIN+'/#organization'}}]
-    if path=='/':graph.append(LOCAL_BUSINESS)
+    if path in ('/','/reviews/','/tech-audit/'):graph.append(LOCAL_BUSINESS)
     website_project = (q.get('marketContent') or {}).get('websiteProject')
     if path.startswith('/industries/') or path=='/services/custom-local-websites/' or website_project:
         service = {'@type':'Service','@id':ORIGIN+path+'#service',
@@ -883,6 +884,10 @@ def head(q, home=False):
         elif path=='/services/custom-local-websites/':
             service['subjectOf'] = [{'@id':ORIGIN+p['path']+'#webpage','@type':'WebPage','url':ORIGIN+p['path']}
                                     for p in pages.values() if (p.get('marketContent') or {}).get('websiteProject')]
+        graph.append(service)
+    elif path=='/services/':
+        service = {'@type':'Service','@id':ORIGIN+path+'#service','name':'Websites, IT support and software','description':q.get('description'),'serviceType':'Websites, IT support and custom software','url':ORIGIN+path,'mainEntityOfPage':{'@id':ORIGIN+path+'#webpage'},'areaServed':{'@type':'Country','name':'United States'},'provider':{'@id':ORIGIN+'/#organization'}}
+        graph[2]['mainEntity'] = {'@id':service['@id']}
         graph.append(service)
     if q.get('_rewriteCategory'):
         family=q['_rewriteCategory']
@@ -1012,7 +1017,7 @@ def site_footer(path=None):
         label = {'/': 'Other languages', '/es/': 'Otros idiomas', '/zh/': '其他语言'}[path]
         languages = f'<nav class="utility-nav" aria-label="{label}">{choices}</nav>'
 
-    profiles = ''.join(f'<a href="{E(p["url"])}" target="_blank" rel="noopener noreferrer" aria-label="Little Fight NYC on {E(p["platform"])} (opens in a new tab)">{E(p["label"])}</a>' for p in BUSINESS_PROFILES)
+    profiles = ''.join(f'<a href="{E(p.get("href", p["url"]))}" target="_blank" rel="noopener noreferrer" aria-label="Little Fight NYC on {E(p["platform"])} (opens in a new tab)">{E(p["label"])}</a>' for p in BUSINESS_PROFILES)
     return '<footer class="site-footer"><nav class="utility-nav" aria-label="More Little Fight">'+''.join(link(label,url) for label,url in [('Answers','/library/'),('Your business','/industries/'),('Reviews','/reviews/'),('About','/about/')])+('<button class="privacy-control" type="button" data-production-open-consent>Privacy choices</button>' if PRODUCTION else link('Privacy choices','/legal/'))+'</nav>'+'<nav class="utility-nav" aria-label="Little Fight NYC profiles">'+profiles+'</nav>'+languages+'<nav class="utility-nav utility-nav--places" aria-label="Where we work"><span class="utility-nav__label">Where we work</span>'+''.join(link(label,url) for label,url in WHERE_WE_WORK)+'</nav></footer>'
 
 def shell_end(home=False, path=None):
