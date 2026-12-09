@@ -44,3 +44,16 @@ Link: https://littlefightnyc.com/journal/wordpress-vs-webflow-vs-custom-nyc/
 
 Post in the Little Fight profile (Business Profile → Posts), attach a
 real work photo (salon or painter site screenshot), no stock imagery.
+
+## January post — ready to publish (composed Dec 9, 2026)
+
+Composed in the profile Posts panel with the Chromatic Painting photo
+attached; the final Post button did not take automated clicks in two
+attempts on Dec 9, so it was not published remotely. Publish manually
+from this text (photo: share-chromatic-painting-design.jpg):
+
+Start the year with a website that brings calls. Send us your website
+address for a free, private check in plain English: what may stop
+customers, what to fix first, and what can wait. No passwords, no
+commitment, and the first 30 minutes are free either way. Start here:
+littlefightnyc.com/website-check/
