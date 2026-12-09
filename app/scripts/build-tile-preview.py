@@ -80,7 +80,15 @@ MARKET_INDEXABLE = re.compile(r'^/markets/(?:(?:nyc|marthas-vineyard|arizona)/(?
 WHERE_WE_WORK = [('New York City','/markets/nyc/'),('Martha’s Vineyard','/markets/marthas-vineyard/'),
                  ('Phoenix','/markets/arizona/phoenix/'),('All places','/markets/')]
 
+# Industries with no live client proof (Dec 2026): pages stay live but
+# noindex until a real client in the trade exists, mirroring the market trim.
+NOINDEX_INDUSTRIES = frozenset({
+    '/industries/law-firms/', '/industries/medical-wellness-practices/',
+    '/industries/plumbers/', '/industries/roofing/',
+})
+
 def indexable(path):
+    if path in NOINDEX_INDUSTRIES:return False
     if path in INDEXED_HELP_ANSWERS:return True
     if path in INDEXED_WEBSITE_MARKETS:return True
     if MARKET_INDEXABLE.match(path):return True

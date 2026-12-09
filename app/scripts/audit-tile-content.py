@@ -447,7 +447,15 @@ def route_meta() -> dict[str, dict]:
     return {page["path"]: page for page in data["pages"]}
 
 
+# Mirrors the compiler: industries with no live client proof stay noindex.
+NOINDEX_INDUSTRIES = frozenset({
+    "/industries/law-firms/", "/industries/medical-wellness-practices/",
+    "/industries/plumbers/", "/industries/roofing/",
+})
+
 def indexable(route: str, meta: dict[str, dict]) -> bool:
+    if route in NOINDEX_INDUSTRIES:
+        return False
     if route in INDEXED_HELP_ANSWERS:
         return True
     if route in INDEXED_WEBSITE_MARKETS:
