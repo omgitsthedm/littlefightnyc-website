@@ -18,7 +18,7 @@ import { HELLO_EMAIL, PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from "@/data/contact
  * action, the mobile menu, and the footer all carry it, and a seventh link
  * overflows the header against the logo at 1280px. */
 const NAV_LINKS = [
-  { label: "Websites", to: "/services/custom-local-websites/" },
+  { label: "Services", to: "/services/" },
   { label: "Fix something", to: "/services/it-support/" },
   { label: "Software You Own", to: "/services/business-systems/" },
   { label: "First look", to: "/website-check/" },

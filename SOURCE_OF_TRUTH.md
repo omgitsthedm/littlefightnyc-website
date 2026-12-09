@@ -170,6 +170,42 @@ SMS requires an `explicit_inquiry` or `existing_relationship` SMS route accepted
 
 Stored drafts are bounded, URL-free plain text. Dakota appends the verified booking link only when it builds an approved outbound email body for Gmail or manual copy; it never stores that URL in the draft. Copying text, opening Gmail, Voice, or Calendar, and copying or opening the booking link have no server-side effect and are not conversions. Contact, reply, meeting, proposal, signature, payment, and onboarding evidence enter the record only after the operator confirms the real-world action.
 
+## Cold email through Harvey (owner decision 2026-10-30)
+
+The owner approved cold email to public business addresses through Harvey, a
+separate local sales agent at
+`/Users/davidmarsh/Code/LiFi NYC/Little Fight NYC Business/Internal/harvey`
+(upstream `github.com/ethanplusai/harvey`). It is not part of this repository,
+build, or Netlify property, and it does not change Dakota: everything above
+about Dakota's manual-only outreach and contact-route consent still holds.
+
+Harvey's boundaries:
+
+- It sends from `hello@littlefightnyc.com` (owner decision 2026-10-30: an
+  established Google Workspace mailbox with SPF, DKIM and DMARC in place), at
+  most five emails a day. Harvey reads that inbox's last seven days only to
+  match replies to its own prospects; it ignores everyone else and changes no
+  labels.
+- Every email, including replies, waits for human approval in Harvey's outbox
+  (`require_approval: true`).
+- The emails ask owners genuine questions about how their business runs; they
+  are not pitches. They end with a plain "Little Fight NYC" sign-off and carry
+  no footer, postal address, or opt-out line (owner decision 2026-10-30, made
+  after being told CAN-SPAM requires both on commercial email). A "no thanks",
+  "stop" or "unsubscribe" reply is still honored permanently.
+- Current clients and the agency's own properties are on its do-not-contact list.
+- It writes only to independent single-site businesses inside the five boroughs:
+  the free map search is bounded to each borough, and businesses whose own sites
+  show a chain, franchise, multi-city group, large firm, or an address outside
+  New York City are removed and added to the do-not-contact list (2026-10-31).
+- Free services wired on 2026-10-31: Reoon and ZeroBounce (email checks), Serper
+  and TinyFish (search). No paid tool is in use.
+- Its copy follows `VOICE.md`, `COPY-CONTRACT.md`, and the claim ledger: the
+  company voice, no personal name, and no unsourced numbers or promises.
+
+Its Little Fight configuration lives in `harvey.local.yaml` and
+`skills/product_knowledge.md` in that folder; both are gitignored there.
+
 ## On-demand business and brand evidence
 
 These files remain current but are not mandatory startup reading:
@@ -196,3 +232,15 @@ Read only the document relevant to the task.
   is a new Git release; historical Netlify deploys are not recovery sources.
 
 Independent Little Fight Lab, brand, template, demo, and experiment repositories are separate fleet properties or cold storage. This website repository must not absorb or replace them without an explicit source-map change.
+
+### Homepage phone tile removal — 2026-11-07
+
+Removed the “Hard to use on a phone?” homepage tile and expanded the adjacent review. Production site 0907d8fe-7018-48db-a6be-1f906e4b2619, commit da3ab237fb4da72accb4ba800fc23070212a9bd4, deploy https://app.netlify.com/sites/0907d8fe-7018-48db-a6be-1f906e4b2619/deploys/6aeed8c13632a228f56b3cf6, published 2026-11-07 07:54:14 UTC. One production build; actual credit use not independently measured. Live revision and Chrome desktop/mobile layout verified.
+
+### Organization schema image — 2026-11-07
+
+Added the existing brand image to organization schema. Site 0907d8fe-7018-48db-a6be-1f906e4b2619, commit c1eebe9ce16305cf76490c3f3c8c65494d29954b, deploy https://app.netlify.com/sites/0907d8fe-7018-48db-a6be-1f906e4b2619/deploys/6aeee831f586195ff484c057, published 2026-11-07 08:59:34 UTC. One production build; actual deployment credits not independently measured. Google live Rich Results Test detected four valid items and the image warning cleared. Address and price-range warnings remain optional. Full release suite passed on retry after a card-library timeout.
+
+### Vanity domain redirect — 2026-11-07
+
+Both littlefight.com and www.littlefight.com use permanent redirects to matching littlefightnyc.com paths. Netlify site 0907d8fe-7018-48db-a6be-1f906e4b2619, commit 770dce95c4eae1ff20e766c674c2bae69cf5baa4, deploy https://app.netlify.com/sites/0907d8fe-7018-48db-a6be-1f906e4b2619/deploys/6aeeeeeaea767b4dae4042e7, published 2026-11-07 09:28:09 UTC. One production build; actual deployment credits not independently measured. Live HTTP and HTTPS, path and query preservation verified.

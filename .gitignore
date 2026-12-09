@@ -45,4 +45,5 @@ backup/
 deploy-*.zip
 *.zip
 !app/public/brand-kit/assets/downloads/little-fight-nyc-brand-kit.zip
+!app/public/brand-kit/assets/downloads/little-fight-nyc-motion-kit.zip
 _qa/

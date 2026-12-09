@@ -85,13 +85,20 @@ function AnswerOwnerMath({ slug }: { slug: string }) {
   if (slug === "website-form-not-working-small-business") return <MoneyLeakMeter />;
   if (slug === "website-down-emergency-nyc" || slug === "pos-system-down-restaurant-nyc") return <DowntimeClock />;
   if (slug === "reduce-monthly-software-costs-small-business" || slug === "hair-salon-save-money-software") return <SubscriptionStack />;
-  if (slug === "wix-vs-custom-website-reddit" || slug === "does-my-small-business-need-a-website-reddit") return <BreakEvenCustomerCount />;
+  if (slug === "wix-vs-custom-website-reddit" || slug === "does-my-small-business-need-a-website") return <BreakEvenCustomerCount />;
   return null;
 }
+
+const LEGACY_ANSWER_SLUGS: Record<string, string> = {
+  "best-pos-system-small-business-reddit": "how-to-pick-a-pos-system",
+  "does-my-small-business-need-a-website-reddit": "does-my-small-business-need-a-website",
+};
 
 export default function AnswerGuide() {
   const { slug } = useParams();
   const { pathname } = useLocation();
+  const canonicalSlug = slug ? LEGACY_ANSWER_SLUGS[slug] : undefined;
+  if (canonicalSlug) return <Navigate to={`/answers/${canonicalSlug}/`} replace />;
   const guide = answerGuides.find((item) => item.slug === slug);
 
   if (!guide) return <Navigate to="/examples/#answers" replace />;

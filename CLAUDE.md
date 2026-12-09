@@ -2,6 +2,8 @@
 
 `AGENTS.md` is the controlling agent contract for this repository. Read it first and follow it without restating it here.
 
+For VERA work, read [VERA’s Desktop changelog](</Users/davidmarsh/Desktop/VERA-App-Changelog.md>) before starting and update that same file before finishing. Follow the shared handoff instructions in `AGENTS.md`.
+
 Use `SOURCE_OF_TRUTH.md` for the current GitHub, Netlify, domain, branch, deploy, and recovery map. Load `app/DESIGN.md` and `app/src/styles/editorial/tokens.css` only for product or visual work. Load voice, evidence, acquisition, or brand documents only when the task needs them.
 
 Work from the canonical physical root:

@@ -248,10 +248,6 @@
         {
           "question": "What if Little Fight is not currently supporting my site?",
           "answer": "Start with a free first look. We review the actual customer path, explain what matters, and put any paid work in writing before it starts."
-        },
-        {
-          "question": "Who owns the site if ongoing website support stops?",
-          "answer": "You do. The domain, code, content, accounts, business data, and material change record remain yours."
         }
       ]
     },
@@ -659,11 +655,11 @@
       ]
     },
     {
-      "path": "/answers/best-pos-system-small-business-reddit/",
-      "title": "How to Pick a POS for a Small Business | Little Fight NYC",
-      "description": "Reddit recommends Square for simplicity and Toast for restaurants \u2014 fair. What the threads miss: the right POS is the one that connects to everything else.",
-      "h1": "Best POS for a Small Business: What Reddit Recommends",
-      "shortAnswer": "Short answer: Reddit’s shorthand is a fine starting point. Square for simplicity, Toast for restaurants, and read the processing terms before signing anything. What the threads miss: the right POS depends on what it must connect to, not the logo on the terminal.",
+      "path": "/answers/how-to-pick-a-pos-system/",
+      "title": "How to Pick a POS System for a Small Business | Little Fight NYC",
+      "description": "Choose a POS around the actual shift, staff, hardware, and customer path. Test integrations, permissions, refunds, support, and offline limits before switching.",
+      "h1": "How Do I Pick a POS System?",
+      "shortAnswer": "Short answer: Pick the POS that fits the actual shift, staff, hardware, and customer path. Test the flow before you sign or switch.",
       "type": "Article",
       "image": "/assets/interior-grocery.webp",
       "faq": [
@@ -751,11 +747,11 @@
       ]
     },
     {
-      "path": "/answers/does-my-small-business-need-a-website-reddit/",
+      "path": "/answers/does-my-small-business-need-a-website/",
       "title": "Does My Small Business Need a Website? | Little Fight NYC",
-      "description": "Reddit is split on whether small businesses need websites. In 2026, search engines and AI assistants answer customers by reading them. The honest call.",
-      "h1": "Do I Even Need a Website? Reddit vs Reality in 2026",
-      "shortAnswer": "Short answer: Reddit is split \u2014 half say a Google profile and Instagram are enough, half say own your own ground. In 2026 the tiebreaker is that search engines and AI assistants answer customers by reading websites. If you are not there, someone else is the answer.",
+      "description": "A website gives new customers a stable place to verify the business and act. Start with current facts, a clear offer, and one obvious next step.",
+      "h1": "Does My Small Business Need a Website?",
+      "shortAnswer": "Short answer: Yes, if a new customer ever needs a stable place to verify you and act. Most do.",
       "type": "Article",
       "image": "/assets/nyc-street.webp",
       "faq": [
