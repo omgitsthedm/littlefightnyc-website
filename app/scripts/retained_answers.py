@@ -83,7 +83,7 @@ _GROUPS = (
         "title": "Keep the business moving.",
         "summary": "Plain help for an interruption, a tool, or the tech behind the counter.",
         "paths": frozenset({
-            "/journal/gmail-vs-google-workspace-small-business/", "/journal/why-small-business-tech-should-be-boring/",
+            "/journal/gmail-vs-google-workspace-small-business/", "/journal/why-small-business-tech-should-be-boring/", "/answers/managed-it-vs-break-fix-small-business/",
         }),
     },
     {
@@ -206,8 +206,8 @@ def render_retained_answers(
     # 2026-10-17 consolidation: 12 overlapping answers and 4 journal notes now
     # 301 to the page that answers them; 2026-10-19: 3 more answers and 14 thin
     # journal notes folded into deepened articles (public/_redirects).
-    if len(answers) != 88 or len(journals) != 19:
-        raise ValueError(f"answer hub expected 88 answers and 19 journal notes, found {len(answers)} and {len(journals)}")
+    if len(answers) != 89 or len(journals) != 19:
+        raise ValueError(f"answer hub expected 89 answers and 19 journal notes, found {len(answers)} and {len(journals)}")
     groups = _group_paths(paths)
     # The map starts compact. All links remain in the document, but a visitor
     # sees six recognizable decisions instead of an undifferentiated link wall.

@@ -468,6 +468,29 @@
       ]
     },
     {
+      "path": "/answers/managed-it-vs-break-fix-small-business/",
+      "title": "Managed IT Services vs Break-Fix for Small Business | Little Fight NYC",
+      "description": "Break-fix pays when something breaks. Managed care pays monthly to prevent and watch. Compare downtime cost, update ownership, backups and response time before you choose.",
+      "h1": "Managed IT services or break-fix: which fits your business?",
+      "shortAnswer": "Short answer: break-fix pays only when something breaks. Managed care pays monthly to prevent, patch and watch. Choose by who owns updates, backups and response time — not by the label.",
+      "type": "Article",
+      "image": "/assets/hero-laptop.webp",
+      "faq": [
+        {
+          "question": "Is managed IT worth it for a very small business?",
+          "answer": "When one outage costs more than a month of care, often yes. When a single laptop is the whole setup, scheduled check-ins plus on-call help may be enough."
+        },
+        {
+          "question": "What should managed care include?",
+          "answer": "A named owner, update and backup routines, account access records, and an agreed response path. Ask for the list in writing before signing."
+        },
+        {
+          "question": "Can I mix managed care and break-fix?",
+          "answer": "Yes. Many businesses keep break-fix for rare issues and pay a small monthly amount for updates, backups and checks. The mix fails only when nobody owns the scheduled work."
+        }
+      ]
+    },
+    {
       "path": "/answers/website-redesign-checklist-small-business/",
       "title": "Website Redesign Checklist for Small Businesses | Little Fight NYC",
       "description": "Before you redesign, test the call, booking and form paths on a phone, protect your page addresses, and confirm who owns the accounts. A checklist in the right order.",
