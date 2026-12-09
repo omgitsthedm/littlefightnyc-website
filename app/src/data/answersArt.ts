@@ -30,6 +30,7 @@ const ARCHETYPE_BY_SLUG: Record<string, AnswerArchetype> = {
   "google-business-profile-tips-reddit": "pin",
   // Money-saving — bill/scissors motif
   "reduce-monthly-software-costs-small-business": "bill",
+  "what-drives-the-cost-of-a-small-business-website-nyc": "bill",
   "hair-salon-save-money-software": "bill",
   // Comparisons and choosing help — versus motif
   "when-custom-business-system-beats-saas": "versus",
@@ -135,6 +136,7 @@ export const ANSWER_CLUSTERS: AnswerCluster[] = [
       "hair-salon-save-money-software",
       "local-pharmacy-website-community-support",
       "website-design-for-small-business-nyc",
+      "what-drives-the-cost-of-a-small-business-website-nyc",
     ],
   },
   {

@@ -1097,7 +1097,7 @@ mosaic,homepage_inventory=apply_homepage_groups(mosaic,home_groups,hidden_home_i
 mosaic,sculpture_inventory=sculptural_mosaic(mosaic)
 write('sculpture-inventory.json',json.dumps(sculpture_inventory,ensure_ascii=False,indent=2)+'\n')
 write('homepage-inventory.json',json.dumps(homepage_inventory,ensure_ascii=False,indent=2)+'\n')
-q={'path':'/','title':'Small Business Website Design | Little Fight NYC','description':'Custom websites for small and medium businesses in New York City, Phoenix and Martha’s Vineyard. See real client work. First 30 minutes free.'}
+q={'path':'/','title':'Small Business Website Design | Little Fight NYC','description':'Custom websites for small and medium businesses in New York City and across the United States. See real client work. First 30 minutes free.'}
 # The homepage paints immediately; only the tile canvas waits for its layout (site-boot.css).
 boot=''
 home=head(q,True)+'<body class="mosaic-home">'+boot+'<a class="skip-to-finder" href="#canvas">Skip to the tiles</a><div class="app-shell">'+topbar(True)+sculptural_hero()+'<main class="topic-canvas" id="canvas" aria-label="Explore Little Fight NYC by topic">'+mosaic+'</main>'+site_footer('/')+contact_dock()+'</div>'+shell_end(True)+help_panel()
