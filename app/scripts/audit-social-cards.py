@@ -54,6 +54,13 @@ required = ['og:title', 'og:description', 'og:type', 'og:url', 'og:site_name', '
             'twitter:image', 'twitter:image:alt']
 for file in sorted(ROOT.rglob('*.html')):
     relative = file.relative_to(ROOT).as_posix()
+    # Editable animation fragments are source assets, not shared pages.
+    if relative in {'brand-kit/assets/motion/editable-source/index.html',
+                    'brand-kit/assets/motion/editable-source/compositions/steam-scene.html'}:
+        continue
+    if relative in {'brand-kit/index.html', 'brand-kit/little-fight-nyc-brand.html'}:
+        if '<meta name="robots" content="noindex, nofollow, noarchive">' in file.read_text():
+            continue
     if relative in EXCLUDED:
         continue
     checked += 1
