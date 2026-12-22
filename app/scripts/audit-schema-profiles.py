@@ -143,7 +143,7 @@ for file in ROOT.rglob('*.html'):
     footer = Document(source.split('<footer class="site-footer">', 1)[1].split('</footer>', 1)[0])
     links = {a.get('href'): a for a in footer.links}
     for profile in PROFILES:
-        link = links.get(profile['url'], {})
+        link = links.get(profile.get('href', profile['url']), {})
         if not link or link.get('target') != '_blank' or 'noopener' not in link.get('rel', '') or profile['platform'] not in link.get('aria-label', ''):
             failures.append(f'{file.relative_to(ROOT)}: missing accessible {profile["platform"]} footer link')
 
