@@ -18,7 +18,7 @@ const expectedConsolidatedGroups = 19;
 // 17 consolidated routes now 301 (public/_redirects, 2026-10-17); 17 more thin
 // articles folded into deepened articles (2026-10-19). Two client case studies
 // added (Stephenie Powers, Hiraya Group, 2026-10-27).
-const expectedRouteCount = 391;
+const expectedRouteCount = 396;
 
 function git(args, fallback = "") {
   try {
