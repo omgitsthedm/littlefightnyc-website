@@ -118,7 +118,7 @@ for entry in ET.parse(ROOT / 'sitemap.xml').getroot():
             channel = node.get('availableChannel', {}).get('serviceUrl', '')
             parts = urlsplit(channel)
             query = parse_qs(parts.query)
-            if parts.netloc != 'littlefightnyc.com' or parts.path != '/tech-audit/' or query.get('source') != [route] or query.get('intent', [''])[0] not in ('website', 'support', 'consulting', 'systems'):
+            if parts.netloc != 'littlefightnyc.com' or parts.path != '/tech-audit/' or query.get('source') != [route] or query.get('intent', [''])[0] not in (('general',) if route == '/services/' else ('website', 'support', 'consulting', 'systems')):
                 failures.append(f'{route}: service inquiry route is missing or inconsistent')
             if not any(urlsplit(a.get('href', '')).path == '/tech-audit/' and parse_qs(urlsplit(a.get('href', '')).query) == query for a in doc.links):
                 failures.append(f'{route}: service inquiry URL is not a visible page link')
