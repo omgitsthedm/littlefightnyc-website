@@ -29,7 +29,7 @@ const labs = JSON.parse(fs.readFileSync(path.join(app, 'preview-content', 'labs.
 const workIndexClientSlugs = [
   'easy-tiger', 'hair-by-rachel-charles', 'the-tarot-hotline', 'grand-funding-llc',
   'the-break-room', 'stephenie-powers', 'clearhelp', 'logan-loans', 'cc-films',
-  'chromatic-painting-design', 'hiraya-group', 'legacy-music-group',
+  'chromatic-painting-design', 'hiraya-group', 'legacy-music-group', 'between-the-grain-creations',
 ];
 const workIndexConceptSlugs = ['army-navy-bags', 'brothers-pizzeria', 'deckspace'];
 const workIndexProductSlugs = [];
