@@ -44,7 +44,7 @@ async function main() {
         check(`${width} ${route} readable without horizontal overflow`, await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         check(`${width} ${route} one primary heading`, await page.locator('h1').count()===1);
         const profileLinks = page.locator('footer nav[aria-label="Little Fight NYC profiles"] a');
-        check(`${width} ${route} all verified profiles are visible links`, await profileLinks.evaluateAll((links, expected) => links.length === expected.length && links.every((link, index) => link.href === expected[index].url && link.getBoundingClientRect().height >= 44 && link.target === '_blank' && link.rel.includes('noopener') && link.getAttribute('aria-label').includes(expected[index].platform)), profiles));
+        check(`${width} ${route} all verified profiles are visible links`, await profileLinks.evaluateAll((links, expected) => links.length === expected.length && links.every((link, index) => link.href === (expected[index].href || expected[index].url) && link.getBoundingClientRect().height >= 44 && link.target === '_blank' && link.rel.includes('noopener') && link.getAttribute('aria-label').includes(expected[index].platform)), profiles));
         await staticMark(page, `${width} ${route} complete static mark for reduced motion`);
         if (width===390 || (width===1440 && route==='/')) await page.screenshot({path:path.join(out, `${width}-${route==='/'?'home':route.split('/').filter(Boolean).pop()}.png`),fullPage:route!=='/'});
         if (width===390 && route.startsWith('/markets/')) {
