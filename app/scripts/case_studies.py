@@ -67,7 +67,7 @@ def project_card(case, visuals, *, featured=False):
 
 CLIENT_ORDER = ['easy-tiger', 'hair-by-rachel-charles', 'the-tarot-hotline', 'grand-funding-llc', 'the-break-room',
                 'stephenie-powers', 'clearhelp', 'logan-loans', 'cc-films', 'chromatic-painting-design', 'hiraya-group',
-                'legacy-music-group']
+                'legacy-music-group', 'between-the-grain-creations']
 MARKET_LABELS = {'/markets/arizona/phoenix/': 'More Phoenix-area work'}
 PROOF_ICON = '/assets/mineral/{}.svg'
 

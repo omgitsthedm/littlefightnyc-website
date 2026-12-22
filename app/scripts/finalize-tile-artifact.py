@@ -20,6 +20,8 @@ guided = guided_paths(rewrite) | {path for path, category in rewrite['categories
 
 def lastmod(path):
     """Only pages whose copy changed on a recorded date carry one."""
+    if path in {'/case-studies/between-the-grain-creations/', '/examples/'}:
+        return '<lastmod>2026-12-22</lastmod>'
     if path in guided:
         return '<lastmod>' + GUIDE_UPDATED + '</lastmod>'
     if path in articles:

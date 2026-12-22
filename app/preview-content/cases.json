@@ -1279,5 +1279,41 @@
     "url": "https://littlefightnyc.com/case-studies/deckspace/",
     "family": "software",
     "publicType": "Design concept"
+  },
+  {
+    "id": "between-the-grain-creations",
+    "slug": "between-the-grain-creations",
+    "name": "Between the Grain Creations",
+    "type": "Live client website",
+    "publicType": "Website design",
+    "statusLabel": "CLIENT WORK",
+    "publicUrl": "https://betweenthegraincreations.com/",
+    "location": "Phoenix, Arizona",
+    "summary": "A Phoenix furniture maker needed a way to turn “I like that one” into a conversation about a piece made to fit.",
+    "metaDescription": "How Little Fight built a custom furniture portfolio and commission process for Between the Grain Creations in Phoenix, Arizona.",
+    "challenge": [
+      "A designer may have a measured drawing. A homeowner might have a photo of a record console and a wall in mind. Both need to see what Gabe can build before they ask for a quote."
+    ],
+    "approach": [
+      "We paired photographs of finished pieces with close views of the joinery. On a pair of white oak nightstands, for example, you can follow the grain across both drawer fronts.",
+      "We gave designers a place to start with a project brief and set smaller gifts apart from custom commissions."
+    ],
+    "delivered": [
+      "Someone standing in a client’s home can open the portfolio on a phone, show a detail and start an inquiry while the dimensions are still handy."
+    ],
+    "outcome": [
+      "A visitor can now go from a particular piece to a request for one of their own. Gabe gets a starting point for the first conversation."
+    ],
+    "scope": [
+      "Brand identity",
+      "Furniture portfolio",
+      "Commission inquiries",
+      "Social campaign"
+    ],
+    "url": "https://littlefightnyc.com/case-studies/between-the-grain-creations/",
+    "image": "assets/portfolio/between-the-grain-creations-desktop.webp",
+    "imageAlt": "Between the Grain Creations homepage on desktop.",
+    "imageWidth": 1440,
+    "imageHeight": 980
   }
 ]

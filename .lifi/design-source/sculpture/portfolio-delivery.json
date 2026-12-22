@@ -495,6 +495,32 @@
         "height": 1111,
         "alt": "Hiraya Group estimating website on desktop."
       }
+    },
+    "between-the-grain-creations": {
+      "desktop": {
+        "src": "/assets/portfolio/between-the-grain-creations-desktop.webp",
+        "width": 1440,
+        "height": 980,
+        "alt": "Between the Grain Creations homepage on desktop."
+      },
+      "social": {
+        "src": "/assets/portfolio/between-the-grain-creations-social.webp",
+        "width": 1200,
+        "height": 630,
+        "alt": "Between the Grain Creations homepage on desktop."
+      },
+      "mobile": {
+        "src": "/assets/portfolio/between-the-grain-creations-mobile.webp",
+        "width": 390,
+        "height": 844,
+        "alt": "Between the Grain Creations homepage on a phone."
+      },
+      "screen": {
+        "src": "/assets/portfolio/between-the-grain-creations-desktop.webp",
+        "width": 1440,
+        "height": 980,
+        "alt": "Between the Grain Creations homepage on desktop."
+      }
     }
   },
   "replacements": {
