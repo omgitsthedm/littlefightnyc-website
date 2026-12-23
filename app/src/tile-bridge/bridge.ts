@@ -1,3 +1,4 @@
+import { offerVisitChoice } from "./visit-choice";
 import {
   getAnalyticsConsent,
   installConsentDefaults,
@@ -318,6 +319,7 @@ export function bootTileBridge() {
   installConsentDefaults();
   listenForStaticEvents();
   listenForMeasurementConsent();
+  offerVisitChoice();
   mountIslands();
   onIdle(installMeasurement);
 }
